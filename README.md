@@ -666,11 +666,30 @@ Goal: measure the module's behavior without disturbing the potted block. Reprodu
 
 ### Phase 2: visual + netlist extraction
 
-Goal: capture the topology of the visible (non-potted) circuitry on the daughter board.
+Goal: capture the topology of the visible (non-potted) circuitry on the daughter board so the README's "Visible components" descriptions can move from inferred to verified.
 
-1. High-resolution photographs of both sides of the daughter board, with consistent lighting and orthogonal angles.
-2. Manual netlist extraction using continuity testing or visual trace following. Document each visible component and its connections.
-3. Identify the function of each visible opamp (RC4559 ×2, TL072) and discrete transistor by tracing inputs and outputs.
+#### Next bench session — quick "complete the documentation" pass
+
+Three small tasks that together convert the prose description into something a reader can audit. Module can stay on its current rig (no rewiring needed); power off the ±15 V before handling.
+
+1. **Photographs of both sides.** Top and bottom views, square-on (camera parallel to board), consistent diffuse lighting (window or lightbox, no harsh single-source shadows), at least 1500 px on the long edge. Aim is "every component package and resistor band visible" — phone macro mode is fine. Save as e.g. `photo_top.jpg` / `photo_bot.jpg` in this directory and reference from this section. Useful diagnostic: includes any visible factory trim positions, which should be recorded before any further disturbance to the module.
+
+2. **Resistor value table.** Read every resistor's 4-band colour code (or use a magnifier app on the photos from step 1). Number them R1, R2, … in some consistent scheme (e.g. by physical position top-left to bottom-right) and tabulate in this section as:
+
+   | Tag | Value | Tolerance | Location / role (if obvious) |
+   |---|---|---|---|
+
+   This converts "numerous 1 % metal-film resistors" in the Visible Components section into actual numbers that anyone modelling the V-to-I divider, trim summing node, or bias regulator can use directly. ~15–30 min for the typical ~15–30 resistors.
+
+3. **Identify the "2× small red components."** Currently the README hedges between film cap and zener diode. Out-of-circuit DMM diode-test would settle it (ratchet the test leads both ways: a zener shows ~0.6 V one way and reverse-breakdown above its rated voltage the other; a film cap shows OL both ways). If easier, an in-circuit capacitance reading will distinguish caps from non-caps even without lifting a leg. ~2 min.
+
+After this session: edit this Phase-2 subsection with the photo filenames, the resistor table, and the red-component verdict. Then move on to (or defer) the deeper netlist-extraction tasks below.
+
+#### Deeper netlist extraction (later sessions)
+
+4. **Power-pin continuity check** for each visible opamp (RC4559 ×2, TL072). Verify each gets +15 V on its expected V+ pin, −15 V on V−, and ground reference where appropriate. Confirms our power-distribution assumption and catches any local regulation or decoupling we haven't accounted for. ~5 min with a beeper.
+5. **Edge-connector → visible-opamp pin continuity trace.** Pin-by-pin from the 12-pin edge connector backwards into the visible circuitry. Identify which RC4559 channel sits on the differential input, which sits on the output / bias path, where the TL072 connects, and which TO-92 transistors are in series with which signals. ~30 min if methodical. Output: a hand-drawn or KiCad-captured schematic of the non-potted portion, with the potted block as a single labelled block.
+6. **Potted-block lead naming.** Count exposed legs on the potted block, sketch their physical positions, and note which trace each connects to on the daughter board. Doesn't require decapsulation — just naming the leads (and inferring "this looks like a base, that looks like an emitter" from how they connect to bias resistors and the rest of the circuit) gives a topology hypothesis we can later test.
 
 ### Phase 3: characterizing the matched array
 
