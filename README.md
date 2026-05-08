@@ -92,7 +92,7 @@ Configuration: as above, plus NE5532-equivalent I-to-V converter on pin 17 (R216
 | Pin 4 voltage (input) | 48.54 mV AC | Source 100 mV after divider with submodule's input impedance. |
 | I-to-V output | 74.72 mV AC | Output of bench I-to-V converter. Clean sine. |
 | Voltage gain (pin 4 → I-to-V out) | +3.75 dB | Idle gain at 0 V CV with untrimmed CV ADJ. **Note: this is bench-rig gain; with 3.3 kΩ I-to-V feedback (per parent), absolute number would be 0.83 dB higher.** |
-| Idle output noise (no signal) | 1.1 mV AC | Bench noise floor with flying leads. Mostly mains pickup. |
+| Idle output noise (no signal) | 1.1 mV AC | Bench noise floor with flying leads — mostly mains pickup, **not the DUT**. Bench session 4 with a proper rig measured the actual DUT-intrinsic output noise at ~140 µV (see noise floor characterisation section). |
 
 ### Caution observed: pin 1 floating
 
@@ -132,17 +132,17 @@ Measured during bench session 2 with full rig in operation: 1 kHz sine on pin 4 
 - 0 → +2 V: 9.63 dB/V
 - −1 → +1 V: 9.54 dB/V
 
-Symmetric to within measurement uncertainty, confirming clean log-domain behavior.
+Symmetric to within measurement uncertainty, confirming clean log-domain behavior. **Refined in bench session 5 to 9.74 dB/V** with proper drive-level matching across +1 V → +4 V; the 9.6 dB/V figure here is an average across the full range that includes a small near-zero knee (see bench 5 for details).
 
-**Active CV range:** approximately **−4 V to +4 V at pin 1** for usable gain control. Outside this range:
+**Active CV range:** approximately **−4 V to +4 V at pin 1** for usable gain control as initially observed. Outside this range:
 - Negative side: gain falls below the bench measurement noise floor (~1.1 mV AC = roughly −40 dB referenced to baseline). The VCA itself probably continues to attenuate further; the noise floor masks it.
-- Positive side: I-to-V converter clips at the rails (~12.9 V AC = ~13 V peak limit on ±15 V supply). The VCA itself might continue to amplify further; the I-to-V conversion limits the measurement.
+- Positive side: I-to-V converter clips at the rails (~12.9 V AC = ~13 V peak limit on ±15 V supply). **Bench session 5 confirmed there is no saturation at +4 V CV** — the gain extrapolates linearly to at least +39 dB; the original "+4 V active range" claim was rig-limited, not DUT-limited.
 
 **Idle gain at 0 V CV:** approximately 0 dB referenced to today's baseline (104 mV in, 104 mV out at 1 kHz). Note the absolute idle gain depends on the CV ADJ trim setting (pin 2). With pin 2 grounded (no trim adjustment), the idle gain is whatever the module produces uncalibrated. Calibration to a specific reference would happen by setting CV = 0 V and adjusting the external trim pot for desired output level.
 
 ### Interpretation
 
-The 9.6 dB/V slope is much shallower than the canonical Blackmer 6 mV/dB. This indicates Studer divided the external CV by approximately **17×** before reaching the internal log core's control port. Internal core probably runs at the standard 6 mV/dB; external interface sees ~104 mV/dB.
+The 9.6–9.74 dB/V slope is much shallower than the canonical Blackmer 6 mV/dB. This indicates Studer divided the external CV by approximately **17×** before reaching the internal log core's control port. Internal core probably runs at the standard 6 mV/dB; external interface sees ~103 mV/dB.
 
 This division provides:
 - Better noise immunity on the CV line (17× less sensitive to noise than direct drive)
@@ -285,9 +285,9 @@ The 2.3 dB gap in `noise_floor_dbfs` is the contribution of DAC-amplified noise 
 
 ### Noise on the CV line itself
 
-Bench DMM in AC-V mode at the CV PSU node (= pin 1 directly) reads **2.94 mVrms residual AC** at idle with PSU set to 0 V. This is noise on the CV path that, through the 9.6 dB/V slope, modulates audio gain at any non-zero signal level:
+Bench DMM in AC-V mode at the CV PSU node (= pin 1 directly) reads **2.94 mVrms residual AC** at idle with PSU set to 0 V. This is noise on the CV path that, through the 9.74 dB/V slope, modulates audio gain at any non-zero signal level:
 
-- AM modulation depth ≈ (CV noise) × (slope in nat/V) = 2.94 mV × ln(10)/20 × 9.6 = 3.25 × 10⁻³ ≈ **−49.8 dBc**
+- AM modulation depth ≈ (CV noise) × (slope in nat/V) = 2.94 mV × ln(10)/20 × 9.74 = 3.30 × 10⁻³ ≈ **−49.6 dBc**
 
 So at typical signal levels, expect AM-noise sidebands at roughly −50 dBc from the CV PSU's residual AC. A simple RC low-pass on the CV input (e.g., 1 kΩ + 100 nF, fc ≈ 1.6 kHz — well above audio CV slewing requirements for compression) would cut this dramatically. A cleaner bench PSU would do the same job at the source.
 
@@ -633,49 +633,21 @@ Purpose: enable measurement.
 
 Goal: measure the module's behavior without disturbing the potted block. Reproducible from external pins only.
 
-1. **DC operating point baseline.** Record all pin voltages at idle, as a fingerprint of healthy operation. Compare across modules to identify any unit-to-unit variation. **Done** — see "Verified DC operating points" section above.
+| Item | Status | Where documented |
+|---|---|---|
+| 1. DC operating point baseline | ✅ done | "Verified DC operating points" section |
+| 2. CV-to-gain transfer function (coarse) | ✅ done bench 2 | "CV-to-gain transfer function (measured)" section |
+| 3. CV-to-gain transfer function (fine, stitched-drive) | ✅ done bench 5 | "Extended high-CV gain characterization" section |
+| 4. Frequency response at multiple CV settings | ✅ done bench 3 | "Frequency response and THD characterization" section |
+| 5. THD vs. signal level at fixed CV | ✅ done bench 6 | "THD vs. signal level" section |
+| 6. Output noise vs. CV | ✅ done bench 4 | "Noise floor characterization" section |
+| 7. Control feedthrough (CV-to-output bleed at no-signal) | open | — |
+| 8. Distortion null trim adjustment (R132) | open | — |
 
-2. **CV-to-gain transfer function — coarse exploratory sweep.** Find the active range and polarity of CV control before committing to fine resolution.
+**Items 7 and 8 remaining:**
 
-   Setup:
-   - 1 kHz sine at moderate level (100 mV RMS source) into pin 4 through 3 kΩ series, pin 3 grounded
-   - Pin 1 driven by DC source through 1 kΩ series resistor, with 10 kΩ pulldown to ground left in place (redundant safety against source disconnect)
-   - Measure output at I-to-V converter
-   
-   Procedure:
-   - Quick scan: CV = 0, ±0.1 V, ±0.5 V, ±1 V, ±5 V (9 points)
-   - Identify: polarity (which sign reduces gain), saturation points, approximate active range
-   - Refine sweep over the active region with 100 mV steps
-
-3. **CV-to-gain transfer function — automated sweep with 33250A + 34461A.**
-
-   Hardware setup:
-   - Agilent 33250A function generator drives pin 1 through 1 kΩ series resistor (10 kΩ pulldown still in place)
-   - 33250A: triangle waveform, very slow (e.g., 0.001 Hz = 500-second period), ±10 V amplitude, 0 V offset, high-Z output mode
-   - 33250A Sync Out → 34461A external trigger (optional, for phase-locked sampling)
-   - 34461A: AC V mode, range to suit (start 1 V), NPLC = 1 (20 ms aperture) or higher for stability
-   - 34461A in data logger mode, capturing readings continuously through the ramp
-   - 1 kHz, 100 mV RMS sine continuously applied to pin 4 throughout
-   
-   Stepped alternative for cleaner data: 33250A in arbitrary waveform mode with staircase profile, dwelling at each CV level for 1 s, 50 levels covering ±10 V. DMM readings during dwell periods give clean per-level data.
-   
-   Output: CSV from 34461A → plot output level (dB) vs. CV → extract V/dB slope, range, polarity.
-
-4. **Frequency response at multiple CV settings.** Sweep frequency 10 Hz – 100 kHz with `thd_tool` at 0 dB, −10 dB, −20 dB, −30 dB gain reduction. Look for bandwidth narrowing at higher GR (typical of log-domain VCAs).
-   - Expected: +0/−0.5 dB 30 Hz to 15 kHz at unity gain (per parent datasheet)
-
-5. **THD vs. signal level at fixed CV.** Sweep input level −40 dBu to +20 dBu in 6 dB steps. Record THD and harmonic distribution. Repeat at several CV settings.
-   - Class-A behavior: THD relatively constant vs. CV
-   - Class-AB/B behavior: THD changes with CV (often improves at higher CV due to higher idle current)
-   - 2nd harmonic dominant → log core asymmetry; 3rd harmonic dominant → bandwidth or feedback-related
-
-6. **Output noise vs. CV.** Input grounded, sweep CV, measure output noise floor (A-weighted and unweighted). Distinguishes class:
-   - Class-A: noise floor approximately constant vs. CV
-   - Blackmer-class (THAT2180-style): noise scales with gain (lower noise at attenuation, higher at unity)
-
-7. **Control feedthrough.** Input grounded, modulate CV with low-frequency sine (10 Hz, ~100 mV pp). Measure CV signal appearing at output. Quantifies how much CV bleeds into audio.
-
-8. **Distortion null trim adjustment.** With moderate signal level (e.g., +10 dBu) and modest gain reduction (~10 dB), adjust R132 (distortion null trim, on parent or replicated externally) for minimum 2nd harmonic. Document trim setting.
+- **Control feedthrough.** Input grounded, modulate CV with low-frequency sine (10 Hz, ~100 mV pp). Measure CV signal appearing at output. Quantifies how much CV bleeds into audio. Bench 4 already gives a related number (−50 dBc AM from 2.94 mVrms CV-line residual at typical signal levels) but a dedicated low-frequency CV modulation test would directly characterise the bleed transfer function at idle.
+- **Distortion null trim.** With moderate signal level (e.g., +10 dBu) and modest gain reduction (~10 dB), adjust R132 (distortion null trim, on parent or replicated externally) for minimum 2nd harmonic. Useful for the PCB design (whether to include the trim and how sensitive it is); not yet measured because the bench rig has no R132 trim network installed.
 
 ### Phase 2: visual + netlist extraction
 
@@ -703,7 +675,7 @@ Goal: produce a reusable artifact for the audio-engineering community.
 
 ## Open questions / verification needed
 
-These items remain inferred from the parent schematic and architectural reasoning, but not yet directly verified:
+History-keeping list. Items already verified are kept (struck-through with a result note) so that anyone tracing the project can see what was originally hypothesised vs. measured. Items still open are at the bottom.
 
 1. ~~**Pin 18/19 direction.**~~ **VERIFIED:** outputs at ±9.19 V symmetric.
 2. **Internal topology of the potted block.** Hypothesis: Blackmer-class translinear cell with four matched BC337 NPN. Verification: requires netlist extraction of daughter board and possibly decapsulation of potting. **Not required for 500-series build use.**
