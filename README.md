@@ -465,16 +465,31 @@ Compact and feasible for single-slot mono or dual-slot stereo 500-series build.
 
 ## Visualisation
 
-The `analyze_plots.py` script (run with `uv run analyze_plots.py` from the working directory) consumes every CSV in this directory and emits four PNGs summarising the characterisation:
+The `analyze_plots.py` script (`uv run analyze_plots.py` from the working directory) consumes every CSV in this directory and emits the four PNGs below. Self-contained (stdlib `csv` + matplotlib via `uv` script-header dependency declaration); rerun any time new CSVs are added.
 
-| Figure | What it shows |
-|---|---|
-| `fig_cv_vs_gain.png` | CV-to-gain transfer function combining bench 2 (DC) and bench 5 (AC stitched-drive) on a single axis with a 9.74 dB/V reference line. Confirms reproducibility across measurement methods and shows the small knee around CV ≈ 0 V. |
-| `fig_freq_response.png` | Bench 3 frequency response, four CV settings overlaid. Demonstrates flatness across 100 Hz – 12 kHz at every gain. |
-| `fig_noise_vs_cv.png` | Bench 4 DUT-intrinsic output noise vs. CV. Shows the plateau from CV = −1 to +2 V and the cliff at CV = −2 V. |
-| `fig_thd_vs_level.png` | Bench 6 THD vs. signal level at CV = 0 V and CV = +1 V (log-y). Shows the 3–6× THD reduction at higher gain and the rail-clip at +10.5 dBu. |
+### CV-to-gain transfer function
 
-The script is self-contained (stdlib `csv` + matplotlib via `uv` script-header dependency declaration); rerun it any time new CSVs are added.
+![CV-to-gain transfer function](fig_cv_vs_gain.png)
+
+Bench 2 (DC, single-frequency sweep, PSU-commanded CV) and bench 5 (AC stitched-drive, DMM-verified pin 1) overlaid on a 9.74 dB/V reference line. The two methods agree everywhere except the small knee around CV ≈ 0 V. No saturation at +4 V CV.
+
+### Frequency response across CV settings
+
+![Frequency response](fig_freq_response.png)
+
+Bench 3, four CV settings overlaid. Flat ±0.5 dB across 100 Hz – 12 kHz at every gain. The +1 V trace (red) is at the rig's ADC clipping ceiling, hence the slight low-frequency droop — that's the analyser, not the module.
+
+### DUT-intrinsic output noise vs. CV
+
+![Output noise vs CV](fig_noise_vs_cv.png)
+
+Bench 4 (input shorted, DAC unplugged). Plateau at ~130–160 µV across CV = −1 V to +2 V (a 30 dB gain span where noise barely budges), cliff drop to 39 µV at CV = −2 V. Pattern indicates a fixed post-gain noise floor rather than Blackmer-class input-referred noise.
+
+### THD vs. signal level
+
+![THD vs level](fig_thd_vs_level.png)
+
+Bench 6, log-y. CV = 0 V (blue) sits on a 0.025–0.033 % THD floor; CV = +1 V (orange) sits 3–6× lower at 0.005–0.013 %. Both spike up at output ≈ +9 to +10 dBu — the I-to-V's NE5532 hitting its ±15 V rails, not DUT clipping.
 
 ## Bench rig component deviations from schematic
 
