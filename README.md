@@ -200,6 +200,8 @@ Below 100 Hz the analyser noise/artefact floor dominates (see THD note below) an
 | ≥100 Hz | <0.1% THD | Genuine DUT performance band. Clean. |
 | ≥12 kHz | tool reports `−0.0` | Higher harmonics outside Nyquist; not measurable with this rig. |
 
+**Caveat — untrimmed THD.** The bench rig has no R131/R132/R133/R134/R135 distortion-null feedback network from the parent schematic (see "Distortion null trim network" subsection). Numbers here represent the *untrimmed* 2nd-harmonic floor; with the trim correctly set the THD floor is expected to drop roughly an order of magnitude.
+
 **Diagnostic for the LF artefact:** the 20 Hz / 25–65 Hz THD numbers are essentially identical across all four CV settings. If the LF distortion were the DUT, it would track CV-controlled gain. It doesn't, so the LF numbers should not be used to characterise the module until the analyser side can be improved (longer FFT window, mains-aware harmonic exclusion, or a different LF excitation method).
 
 ### Noise floor
@@ -389,6 +391,8 @@ Output files: `level-cv0-1khz-5p5mV.csv`, `level-cv1-1khz-985p85mV.csv`.
 ### Headline finding: THD scales **inversely** with CV
 
 At +10 dB gain, THD is **3–6× lower** than at unity. The translinear log-domain core's bias current scales with gain, so the cell operates at higher Vbe and runs more linearly when amplifying. By extrapolation, the module distorts *more* under attenuation — but at heavy GR the signal level itself is reduced, so absolute distortion power at the output remains low.
+
+**Caveat — untrimmed THD.** All numbers in this section are with the rig as-built, which omits the parent schematic's distortion-null feedback network (R131/R132/R133/R134/R135 — see the "Distortion null trim network" subsection in External circuit requirements). The parent application uses this network to cancel the log core's 2nd-harmonic asymmetry. With the trim correctly set, the THD floor is expected to drop roughly an order of magnitude (untrimmed 0.025–0.033 % at unity → trimmed ≲ 0.005 % plausibly). The shape of the THD-vs-level curve and the rail-clip ceiling will still hold; only the floor moves.
 
 This is an unusually friendly characteristic for a compressor application: minimum distortion happens during make-up gain (when signal level is highest at the output) and during heavy attenuation the increased % THD is masked by signal-level reduction.
 
@@ -589,6 +593,24 @@ Opamp output is the measurement point. NE5532 is the original parent choice; LF3
 | R129 | 330 kΩ | From trim wiper to pin 2 of submodule (CV ADJ) |
 
 Set wiper to mechanical center for initial power-up. Adjust during calibration.
+
+### Distortion null trim network (parent application; recommended for PCB design)
+
+Audio-feedback path that nulls the log-core's 2nd-harmonic asymmetry by injecting a small, polarity-matched copy of the output signal back into the active CV summing node. **Not present on the bench rig** — therefore the THD numbers in bench sessions 3 and 6 (0.025–0.033 % at unity gain) are *untrimmed* and represent a worst-case for this module class. With the trim correctly set, expected improvement is roughly an order of magnitude (i.e. THD floor ≲ 0.005 % is plausible).
+
+| Component | Value | Connection |
+|---|---|---|
+| Coupling cap | 1 µF film (or per parent) | I-to-V converter output (= NE5532 audio output) → series with R135 |
+| R135 | 10 kΩ | Coupling cap → tap node |
+| R133 | 10 kΩ | Tap node → wiper of R132 |
+| R132 (trim pot) | 10 kΩ | Distortion null trim. End A through R131 (22 kΩ) to pin 19 of submodule (−9.19 V ref); end B through R134 (680 Ω) to GND |
+| R131 | 22 kΩ | R132 end A to pin 19 |
+| R134 | 680 Ω | R132 end B to GND |
+| (Active summing) | — | The "tap" node sums into the active CV summing circuitry alongside the sidechain detector output and the R130 (CV trim) wiper. In a 500-series compressor PCB this is typically an inverting summing amp ahead of pin 1. |
+
+**Service note:** R132 needs per-unit calibration — log-core matching tolerances vary across modules and over time. Make R132 a service-accessible trim on the PCB, not a fixed divider. Calibration procedure: feed a clean 1 kHz tone at typical operating level (~0 dBu output), set CV for moderate gain reduction (~10 dB), adjust R132 for minimum 2nd harmonic on a spectrum analyser or THD meter.
+
+**Skipping it:** the module works without this network — bench session 6 demonstrates ~0.03 % THD at unity, plenty for many applications. But for an audiophile-grade compressor, the trim is meaningful (an order of magnitude lower distortion).
 
 ### Signal input network (matching Dual Limiter application)
 
