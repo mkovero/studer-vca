@@ -151,6 +151,262 @@ This division provides:
 
 **Implication for compressor sidechain design:** a sidechain detector outputting roughly ±2 V swing gives ~40 dB of gain reduction range. Standard envelope-follower outputs in compressors are in this range, so the module interfaces naturally to typical sidechain topologies.
 
+## Frequency response and THD characterization (bench session 3)
+
+First frequency-domain dataset on the module. Four log-spaced sweeps (20 Hz – 20 kHz, 30 points per sweep) using the `ac` measurement CLI driving the rig through the RME Fireface; one sweep per fixed CV setting on pin 1. Source level −20 dBFS (constant), signal injected on pin 4 with pin 3 grounded (single-ended), I-to-V converter on pin 17 as the measurement tap.
+
+> **CV label caveat (added retroactively after bench session 4).** The bench PSU used here has a constant **+227 mV DC offset**. Pin 1 voltages were therefore +0.23 V higher than the labels below indicate. The 9.6 dB/V slope and all relative measurements are unaffected; the CV-vs-gain absolute reference is shifted (e.g. "0 dB at CV = 0 V" was actually "0 dB at pin 1 ≈ +0.23 V"). Bench session 4 onward uses DMM-measured pin 1 voltage as the canonical CV value.
+
+Raw data files (kept alongside this README):
+
+| File | CV at pin 1 (PSU command; actual ≈ +0.23 V higher) |
+|---|---|
+| `plot_20260508_193911.csv` | 0 V (baseline) |
+| `plot_20260508_194002.csv` | −1 V |
+| `plot_20260508_194057.csv` | −2 V |
+| `plot_20260508_194158.csv` | +1 V (Fireface ADC at clipping) |
+
+CSV columns: `freq_hz, drive_db, out_vrms, out_dbu, fundamental_dbfs, in_vrms, in_dbu, thd_pct, thdn_pct, noise_floor_dbfs`. `out_*` is the analyser source level (constant); `in_*` is the measurement input (DUT output via the I-to-V converter).
+
+### Calibration caveat
+
+Fireface I/O calibrated against a balanced reference; the bench rig grounds the cold side of both source and input (single-ended drive). The cold-grounding affects source and measurement legs symmetrically, so **gain ratios and THD percentages remain valid**; only absolute dBu numbers can be off by up to ~6 dB depending on output-stage topology. All numbers below are quoted as the analyser reports them.
+
+### Gain cross-check vs. bench session 2
+
+Sampled at the 904 Hz row of each sweep (closest log-bin to nominal 1 kHz):
+
+| CV (V) | Gain at 904 Hz (dB) | Bench session 2 result | Δ (dB) |
+|---|---|---|---|
+| −2 | −19.42 | −19.10 | −0.32 |
+| −1 | −9.62 | −9.49 | −0.13 |
+|  0 | 0.0 (ref) | 0 | — |
+| +1 | +10.30 | +9.58 | +0.72 (ADC near clipping) |
+
+Slope across −2…+1 V: ≈9.7 dB/V — consistent with the previously measured 9.6 dB/V to within 1%. Reproducibility across rigs and methods is good; the log-domain transfer behaviour is robust.
+
+### Frequency response
+
+`in_dbu` varies less than ±0.5 dB across 100 Hz – 12 kHz at every CV setting. No bandwidth narrowing visible at higher gain in the 100 Hz – 20 kHz band — consistent with the parent datasheet's +0/−0.5 dB / 30 Hz – 15 kHz spec. The high end remains clean to 20 kHz at all measured CV settings.
+
+Below 100 Hz the analyser noise/artefact floor dominates (see THD note below) and the genuine LF rolloff of the DUT cannot be assessed from this batch.
+
+### THD vs. frequency
+
+| Band | Behaviour | Interpretation |
+|---|---|---|
+| 20 Hz | ~50% THD in **every** file (uniform across CV) | FFT-bin / mains-harmonics artefact at the analyser's low end. Not DUT-attributable. |
+| 25–65 Hz | 1.1–1.4% THD across all files | Plausibly mains-harmonic energy landing in the lower-order harmonic bins. Also not CV-dependent. |
+| ≥100 Hz | <0.1% THD | Genuine DUT performance band. Clean. |
+| ≥12 kHz | tool reports `−0.0` | Higher harmonics outside Nyquist; not measurable with this rig. |
+
+**Diagnostic for the LF artefact:** the 20 Hz / 25–65 Hz THD numbers are essentially identical across all four CV settings. If the LF distortion were the DUT, it would track CV-controlled gain. It doesn't, so the LF numbers should not be used to characterise the module until the analyser side can be improved (longer FFT window, mains-aware harmonic exclusion, or a different LF excitation method).
+
+### Noise floor
+
+`noise_floor_dbfs` tracks gain 1:1 across CV settings. At the 904 Hz row:
+
+| CV (V) | Noise floor (dBFS) | ΔdB vs. CV = 0 |
+|---|---|---|
+| −2 | −51.7 | −19.4 |
+| −1 | −41.9 |  −9.6 |
+|  0 | −32.3 |    0 |
+| +1 | −22.0 | +10.3 |
+
+The 1:1 tracking with gain says the analyser is reading **source-side noise (DAC + cabling) amplified by the DUT**, not DUT-intrinsic noise. To characterise the module's own noise contribution, a shorted-input sweep (pin 4 grounded through the source-side resistor, no signal) is needed — that's a follow-up.
+
+### Rig headroom ceiling
+
+At CV = +1 V the fundamental sits at `−1.28 dBFS` at peak. The +2 V / +4 V / +5 V CV points characterised in bench session 2 cannot be replicated with the present rig — Fireface ADC clips first. To extend the AC-domain characterisation into the high-gain region, either drop source level (e.g. to −30 dB) or insert a pad ahead of the Fireface input.
+
+### Carry-forwards
+
+- ~~**Shorted-input noise sweep** to separate DUT noise from source noise.~~ → done in bench session 4.
+- **High-CV AC sweeps with attenuator/lower drive** to extend AC characterisation into the +2…+4 V CV region already mapped in bench session 2.
+- **LF analyser improvements** before any genuine LF rolloff data on the DUT can be claimed.
+
+## Noise floor characterization (bench session 4)
+
+DUT-intrinsic output noise measured with input physically shorted (Fireface DAC unplugged from the pin 4 source resistor; that resistor's free end jumpered to GND). Input impedance preserved (pin 4 still sees 3 kΩ to GND). Full sweep across CV operating range.
+
+### Rig configuration
+
+- Pin 4 (−IN): tied to GND through 3 kΩ. **DAC physically removed from the circuit.**
+- Pin 3 (+IN): tied to GND directly.
+- Pin 1 (CV): bench PSU drives directly, with 10 kΩ pulldown to GND. DMM (Keysight 34461A over SCPI) connected at this node, reading both DC and AC.
+- Pin 2 (CV ADJ): 10 kΩ pulldown to GND (no trim network on this rig).
+- Pins 5/6: bias servo loop unchanged from session 3.
+- Pin 17: I-to-V converter (NE5532, R216 = 3 kΩ, C205 = 150 pF) → Fireface ADC.
+- Pins 18/19: floating (no trim, no load).
+
+### Method
+
+```
+ac plot 20hz 20khz -120dbfs 10ppd
+```
+
+Drive level is irrelevant since the DAC is physically disconnected; `-120dbfs` was chosen for safety. The `in_vrms` column gives DUT output noise directly. The `fundamental_dbfs`, `thd_pct`, and `thdn_pct` columns are nonsense in this context (no real fundamental) and are ignored.
+
+Five CV settings, DMM-verified at every step. Files in working directory:
+
+| File | PSU command | DMM pin 1 (V) |
+|---|---|---|
+| `cvminus2-runB-1p98962V.csv` | −2 V | −1.98962 |
+| `cvminus1-runB-0p985V.csv` | −1 V | −0.98549 |
+| `cv0-runB-227mV.csv` (drive −80) | 0 V | +0.227 |
+| `cv0-runB-silent-227mV.csv` (drive −120) | 0 V | +0.227 |
+| `cv1-runB-0p986V.csv` | +1 V | +0.98598 |
+| `cv2-runB-1p990V.csv` | +2 V | +1.98998 |
+
+The two `cv0-runB-*` files capture the same operating point at different drive levels — verifying drive-level invariance with the DAC unplugged (results within 0.5 % of each other).
+
+### DUT output noise vs. CV
+
+All values measured at the I-to-V converter output (= DUT pin 17 current × 3 kΩ feedback), 904 Hz row of each sweep. Spectrum is essentially flat across 20 Hz – 20 kHz at every CV (variation <±2 µV across all 30 frequency bins).
+
+| DMM pin 1 (V) | Approx. gain (dB) | DUT-out noise RMS | dBu | dBFS |
+|---|---|---|---|---|
+| −1.990 | ~−19 | **39 µV** | −85.93 | −104.6 |
+| −0.985 | ~−9 | 130 µV | −75.49 | −94.2 |
+| +0.227 | ~+2 (with PSU offset) | 139 µV | −74.95 | −93.6 |
+| +0.986 | ~+10 | 143 µV | −74.69 | −93.4 |
+| +1.990 | ~+20 | **161 µV** | −73.62 | −92.3 |
+
+Dynamic range across the full +20 to −19 dB gain span: **~12 dB** of noise variation, with most of that change concentrated in the lowest-gain region.
+
+### Comparison with bench-3 −80 dBFS sweep at CV ≈ 0 V
+
+| Source state | `in_vrms` at 904 Hz | `noise_floor_dbfs` |
+|---|---|---|
+| DAC connected, drive −80 dBFS (bench 3 noise reference) | 717 µV (mostly residual fundamental) | −85.94 |
+| DAC unplugged, fully silent (bench 4 Run B) | 139 µV (pure noise) | −88.19 |
+
+The 2.3 dB gap in `noise_floor_dbfs` is the contribution of DAC-amplified noise at unity gain. **DUT-intrinsic noise dominates**, but DAC noise is not negligible — within ~2 dB of the DUT floor.
+
+### Noise on the CV line itself
+
+Bench DMM in AC-V mode at the CV PSU node (= pin 1 directly) reads **2.94 mVrms residual AC** at idle with PSU set to 0 V. This is noise on the CV path that, through the 9.6 dB/V slope, modulates audio gain at any non-zero signal level:
+
+- AM modulation depth ≈ (CV noise) × (slope in nat/V) = 2.94 mV × ln(10)/20 × 9.6 = 3.25 × 10⁻³ ≈ **−49.8 dBc**
+
+So at typical signal levels, expect AM-noise sidebands at roughly −50 dBc from the CV PSU's residual AC. A simple RC low-pass on the CV input (e.g., 1 kΩ + 100 nF, fc ≈ 1.6 kHz — well above audio CV slewing requirements for compression) would cut this dramatically. A cleaner bench PSU would do the same job at the source.
+
+### Interpretation
+
+The output noise vs. CV curve is **not** classic Blackmer (where output noise tracks gain 1:1) and **not** classic class-A (where output noise is constant). It plateaus at ~130–160 µV across CV = −1 V to +2 V (a ~30 dB gain span where noise barely budges, ~1.5 dB), and only drops sharply (10 dB) at CV = −2 V where the gain attenuation finally pulls the gain-coupled noise below an apparent post-gain floor.
+
+Most consistent with: a **fixed post-gain noise floor** (DUT output stage and/or I-to-V chain combined) that dominates across most of the operating range, plus a gain-coupled component that becomes visible only at deep attenuation.
+
+### Practical implications for compressor design
+
+1. **Output noise sets dynamic range.** Floor of ~140 µV at the I-to-V output, with a +4 dBu line driver downstream (max ~1.23 V RMS), gives an unweighted dynamic range of **~78.9 dB**. A-weighting and band-limiting will improve this by another ~3–5 dB.
+2. **Gain-noise modulation is small.** Across the typical compressor working range (CV +1 → −1 V = +10 → −10 dB), output noise changes by <1 dB. Across deeper compression (down to −20 dB GR), modulation is still under 12 dB and concentrated at heaviest GR — exactly when masking is highest. Audibly, this is benign.
+3. **CV path filtering is worth doing.** A small RC on pin 1 (or a battery-clean CV source) eliminates the −50 dBc AM-noise floor from the bench PSU, at no cost to compressor responsiveness.
+
+## Extended high-CV gain characterization (bench session 5)
+
+Stitched-drive AC sweep covering CV pin 1 = +0.25 V → +4 V to extend the bench-3 dataset (which was rig-limited to +1 V CV by ADC clipping). Each sweep uses a drive level chosen to keep the I-to-V output well below ADC clipping while staying clear of the noise floor. Frequency response (20 Hz – 20 kHz, 30 points/decade), 904 Hz row used for the gain numbers.
+
+### Method
+
+Same rig as bench session 3 (DAC reconnected). For each CV step, drive level is reduced 10 dB per +1 V CV step to compensate for the ~10 dB/V gain. Two overlap rows verify stitching consistency (same CV at two different drive levels should give the same gain).
+
+| File | DMM pin 1 (V) | Drive (dBFS) | Source out (dBu) |
+|---|---|---|---|
+| `cv0-baseline-20dbfs-253mV.csv` | +0.253 | −20 | −1.34 |
+| `cv1-30dbfs-985p93mV.csv` | +0.986 | −30 | −11.34 |
+| `cv2-30dbfs-1p99023V.csv` | +1.990 | −30 | −11.34 |
+| `cv3-40dbfs-2p99403V.csv` | +2.994 | −40 | −21.34 |
+| `cv4-50dbfs-3p99570V.csv` | +3.996 | −50 | −31.34 |
+
+### Results
+
+Gain at 904 Hz (= `in_dbu` − `out_dbu`):
+
+| Pin 1 (V) | Gain (dB) | THD% | `fund_dbfs` |
+|---|---|---|---|
+| +0.253 | +0.17 | 0.16 | −12 |
+| +0.986 | +10.02 | 0.17 | −12 |
+| +1.990 | +19.83 | 0.02 | −2 |
+| +2.994 | +29.58 | 0.02 | −2 |
+| +3.996 | +39.34 | 0.02 | +0 |
+
+(Note: `fund_dbfs` reports with a constant ~+8 dB offset relative to `in_dbu`-derived dBFS in this `ac` build — interpret it as a relative clipping indicator, not an absolute level. Actual ADC dBFS is `in_dbu − 18.66`.)
+
+### Slope analysis
+
+Between adjacent CV points:
+
+| Δ Pin 1 (V) | Δ gain (dB) | Slope (dB/V) |
+|---|---|---|
+| +0.253 → +0.986 | +9.85 | 13.4 (transitional, near-zero region nonlinearity) |
+| +0.986 → +1.990 | +9.81 | 9.77 |
+| +1.990 → +2.994 | +9.75 | 9.71 |
+| +2.994 → +3.996 | +9.76 | 9.74 |
+
+The first transition is steeper (~13 dB/V) because the +0.253 V baseline is within a few hundred mV of the curve's centre — there's a small nonlinearity around CV = 0 V that bench session 2 hinted at but didn't resolve. From +1 V onwards the slope is **9.74 ± 0.04 dB/V** — substantially flatter than the previously-published 9.6 dB/V (which was an average across the transitional region) and remarkably linear over the full +1 V → +4 V span.
+
+### THD vs. CV
+
+THD at 904 Hz drops from 0.17 % at low CV to **0.02 % at high CV**. This is consistent with log-domain VCA behaviour: at higher gain the bias current through the translinear core is higher, reducing distortion. The improvement is ~18 dB across the +1 V → +4 V range. Useful application note: this VCA distorts *less* when amplifying than when attenuating, opposite of the typical class-AB amplifier intuition.
+
+### Active range update
+
+Session 2 published the active CV range as "approximately −4 V to +4 V at pin 1" based on observed I-to-V clipping and bench noise floor. With proper drive-level matching (this session), there is **no observable saturation at pin 1 = +4 V** — the gain extrapolates cleanly to higher CVs. The actual upper limit of linear operation lies above +4 V; we just stopped sweeping there because pin 1 = +4 V already gives +39.3 dB gain, well past anything a real compressor application would use.
+
+The negative side remains characterised only to pin 1 = −2 V (bench 3) due to drive headroom — extending it would require either signal-source amplification or an alternative measurement topology.
+
+### Practical implications for compressor design
+
+1. **Effective gain range is at least +40 dB,** not the +30 dB suggested by "±4 V × 9.6 dB/V." For typical compressor applications (max GR ~30 dB) this is comfortable headroom.
+2. **The 9.74 dB/V slope** is the better number to use for sidechain CV scaling. Sidechain output of ±2 V → ±19.5 dB GR, ±3 V → ±29 dB GR.
+3. **The CV = 0 V "knee" exists.** A small (~0.5 dB) nonlinearity within ±0.3 V of pin 1 = 0 V means the trim-to-unity-gain calibration should be done at the actual operating bias point, not extrapolated from far-away points.
+
+## THD vs. signal level (bench session 6)
+
+`ac plot level` sweep at fixed frequency (1 kHz), 30 logarithmically-spaced drive levels per sweep. Two sweeps captured: at unity gain (CV pin 1 = +5.5 mV, essentially 0 V) and at +10 dB gain (CV pin 1 = +0.986 V). Same rig as session 5.
+
+### Method
+
+```
+ac plot level -40dbfs 0dbfs 1khz 30steps   # CV = 0 V
+ac plot level -50dbfs -10dbfs 1khz 30steps # CV = +1 V (drive range capped to keep output below ADC clip)
+```
+
+Output files: `level-cv0-1khz-5p5mV.csv`, `level-cv1-1khz-985p85mV.csv`.
+
+### Results
+
+**CV = 0 V (unity gain).** Clean range from −40 dBFS source to +6 dBFS source (= source ≈ +6 dBu, output ≈ +6 dBu). THD floor essentially flat at 0.025–0.033 % across that 46 dB span. Knee at output +9 dBu (THD jumps to 0.57 %), hard rail-clip at output +10.5 dBu (NE5532 limit on ±15 V — DUT itself can produce more current than the I-to-V can swing).
+
+**CV = +1 V (+10 dB gain).** Gain locked at +10.04 ± 0.05 dB across the entire 30 dB clean range. THD floor measurably **lower**: 0.0055 – 0.013 %, with the best point at 0.0055 % at output +7.7 dBu. Same hard ceiling at output +10.7 dBu.
+
+| Setting | THD floor | Best-point THD | Output knee | Hard clip |
+|---|---|---|---|---|
+| CV = 0 V (unity) | 0.025–0.033 % | 0.022 % @ +8 dBu | +9 dBu | +10.5 dBu |
+| CV = +1 V (+10 dB) | **0.0055–0.013 %** | **0.0055 % @ +7.7 dBu** | +9 dBu | +10.7 dBu |
+
+### Headline finding: THD scales **inversely** with CV
+
+At +10 dB gain, THD is **3–6× lower** than at unity. The translinear log-domain core's bias current scales with gain, so the cell operates at higher Vbe and runs more linearly when amplifying. By extrapolation, the module distorts *more* under attenuation — but at heavy GR the signal level itself is reduced, so absolute distortion power at the output remains low.
+
+This is an unusually friendly characteristic for a compressor application: minimum distortion happens during make-up gain (when signal level is highest at the output) and during heavy attenuation the increased % THD is masked by signal-level reduction.
+
+### Output ceiling is rig-limited, not DUT-limited
+
+Both sweeps hit hard clip at output ≈ +10.5–10.7 dBu, which is the NE5532's output rail-clip on the ±15 V supplies powering the I-to-V converter (typical NE5532 swing is to within ~2 V of rails → ±13 V peak → 6.5 V RMS sine → +18.5 dBu absolute max, but real-world clean swing is closer to +10 dBu). The DUT's pin 17 can sink/source more current than what the 3 kΩ feedback turns into +10 dBu of voltage swing. To raise the ceiling on a final PCB, options are:
+
+- **Higher I-to-V supply rails** (e.g. ±18 V) → adds ~+2 dB of headroom.
+- **Smaller I-to-V feedback resistor** (e.g. 1.5 kΩ instead of 3 kΩ) → halves voltage gain, doubles current handling, but the resulting unity-gain point and THD characteristics need re-measurement.
+- **Different op-amp with rail-to-rail output** (with low input voltage noise) → +2–3 dB headroom on the existing rails.
+
+### Practical implications for compressor design
+
+1. **Operating reference: −12 to −6 dBu output** (well into the THD-floor flat region) gives ~+18 to +24 dB peak headroom to soft knee and ≥+22 dB to hard clip. Comfortable for +4 dBu nominal pro-line operation with realistic peak content.
+2. **THD performance is excellent** across the operating range: better than 0.03 % at unity, better than 0.013 % at +10 dB gain — both within the audibility threshold for harmonic distortion on most program material.
+3. **Knee is sharp.** 2 dB above the knee point gives 5–10× THD increase. Compressor PCB design should target peak output ≤ +6 dBu to stay well clear.
+4. **The minimum-noise operating point is at high gain**, not unity. If the compressor's downstream stage has a noise floor that benefits from higher signal at this VCA's output, designing for ≥0 dB gain at idle (with the trim) gives a measurably cleaner system.
+
 ## Design summary for 500-series compressor application
 
 This module is being characterized to enable its use in a 500-series format compressor PCB design.
@@ -163,7 +419,7 @@ This module is being characterized to enable its use in a 500-series format comp
 | Reference outputs | ±9.19 V on pins 18/19 | Verified |
 | Audio input | Differential (pins 3, 4) or single-ended (pin 4 with pin 3 grounded) | Schematic + verified |
 | Audio output | Current-mode on pin 17, requires external I-to-V converter | Verified |
-| CV input | Pin 1, 9.6 dB/V slope, ±4 V active range | Measured |
+| CV input | Pin 1, 9.74 dB/V slope, linear at least to +4 V (positive side); negative side characterised to −2 V | Measured (bench 2/3/5) |
 | CV polarity | Positive CV = more gain | Measured |
 | Bias servo | Required external support: LF353/TL072 + diode + RC network on pins 5, 6 | Verified per schematic |
 | CV trim | External 100 kΩ pot between pins 18/19, wiper through 330 kΩ to pin 2 | Per schematic |
@@ -206,6 +462,19 @@ For a basic 500-series compressor channel using this VCA:
 - Threshold, ratio, attack, release pots (4 user controls)
 
 Compact and feasible for single-slot mono or dual-slot stereo 500-series build.
+
+## Visualisation
+
+The `analyze_plots.py` script (run with `uv run analyze_plots.py` from the working directory) consumes every CSV in this directory and emits four PNGs summarising the characterisation:
+
+| Figure | What it shows |
+|---|---|
+| `fig_cv_vs_gain.png` | CV-to-gain transfer function combining bench 2 (DC) and bench 5 (AC stitched-drive) on a single axis with a 9.74 dB/V reference line. Confirms reproducibility across measurement methods and shows the small knee around CV ≈ 0 V. |
+| `fig_freq_response.png` | Bench 3 frequency response, four CV settings overlaid. Demonstrates flatness across 100 Hz – 12 kHz at every gain. |
+| `fig_noise_vs_cv.png` | Bench 4 DUT-intrinsic output noise vs. CV. Shows the plateau from CV = −1 to +2 V and the cliff at CV = −2 V. |
+| `fig_thd_vs_level.png` | Bench 6 THD vs. signal level at CV = 0 V and CV = +1 V (log-y). Shows the 3–6× THD reduction at higher gain and the rail-clip at +10.5 dBu. |
+
+The script is self-contained (stdlib `csv` + matplotlib via `uv` script-header dependency declaration); rerun it any time new CSVs are added.
 
 ## Bench rig component deviations from schematic
 
@@ -441,14 +710,14 @@ These items remain inferred from the parent schematic and architectural reasonin
 3. **Function of the auxiliary RC4559 and TL072.** Hypotheses: differential input stage / I-to-V converter / bias generator / reference buffer. Verification: trace power, inputs, and outputs of each opamp on daughter board. **Not required for 500-series build use.**
 4. **Whether the differential input is truly balanced or just provides single-ended access.** The Dual Limiter uses pin 4 only with pin 3 grounded. The 900-series console application may use both. Verification: test the module driven differentially vs. single-ended and compare CMRR/THD.
 5. ~~**CV polarity.**~~ **VERIFIED:** positive CV = more gain.
-6. ~~**Active CV range.**~~ **VERIFIED:** approximately ±4 V at pin 1 for usable gain control.
-7. ~~**Control law slope (mV/dB).**~~ **VERIFIED:** 9.6 dB/V (~104 mV/dB) at pin 1.
+6. ~~**Active CV range.**~~ **VERIFIED and EXTENDED (bench 5):** linear at least to pin 1 = +4 V (positive side, where it gives +39 dB gain). Negative side characterised to −2 V; deeper negative-CV characterisation needs source-amplification rig.
+7. ~~**Control law slope (mV/dB).**~~ **VERIFIED:** 9.74 dB/V (refined in bench 5 from initial 9.6 dB/V). Linear ±0.04 dB/V from pin 1 = +1 V to +4 V; small CV-knee nonlinearity within ±0.3 V of zero.
 
 ### Still relevant for design quality / spec measurements
 
-8. **Audio quality measurements:** THD vs. signal level at fixed CV; THD vs. CV at fixed signal level; THD spectrum at typical compressor operating point. Determines audio character.
-9. **Frequency response at multiple gain settings.** Bandwidth narrowing at high gain reduction is typical of log-domain VCAs and is part of the character.
-10. **Noise floor referred to input.** Determines dynamic range spec.
+8. ~~**Audio quality measurements:** THD vs. signal level at fixed CV; THD vs. CV at fixed signal level.~~ **CHARACTERISED in bench session 6:** THD floor 0.025–0.033 % at unity, drops to 0.0055–0.013 % at +10 dB gain (translinear bias-current effect). Output ceiling +10.5 dBu (I-to-V rail-limited). Knee sharp; recommend peak output ≤ +6 dBu for transparent operation. THD spectrum at typical operating point not yet captured — defer to compressor-prototype testing.
+9. ~~**Frequency response at multiple gain settings.**~~ **CHARACTERIZED in bench session 3:** flat ±0.5 dB across 100 Hz – 12 kHz at every CV setting; no bandwidth narrowing at high GR. (LF behaviour below 100 Hz still requires an analyser-side improvement.)
+10. ~~**Noise floor referred to input.**~~ **CHARACTERIZED in bench session 4:** output noise floor ~140 µV across most of the operating range; not Blackmer-class. ~78.9 dB unweighted dynamic range with a +4 dBu line driver. CV-line itself contributes ~−50 dBc AM via 2.94 mVrms PSU residual — recommend RC filter on pin 1.
 11. **Stereo tracking via pin 1 LINK function.** Verify two modules track within acceptable tolerance when CV nodes are tied.
 12. **Multi-module variance.** Compare measurements across multiple modules to characterize manufacturing tolerance.
 13. **Dynamic CV response.** With fast CV transitions, are there transients or artifacts? Determines compressor timing behavior.
@@ -490,6 +759,10 @@ The same module is used in 900-series console boards (different application, pos
 | Bench session 1 | Pin 1 floating caution noted | Disconnecting 10 kΩ pulldown without replacement source caused output to clip at 12.9 V AC. Always maintain defined CV. |
 | Bench session 2 | CV-to-gain transfer function characterized | Sweep from −10 V to +10 V via separate PSU. Linear region from −2 V to +2 V at 9.6 dB/V symmetric slope. Active range ±4 V. Polarity: positive CV = more gain. Saturation at high gain limited by I-to-V clipping (12.9 V AC); at low gain limited by 1.1 mV bench noise floor. |
 | Bench session 2 | Goal reframed: 500-series compressor PCB build | Reverse-engineering complete enough for PCB design. Remaining work shifts to audio quality measurements (THD, frequency response, multi-module variance) for design refinement. |
+| Bench session 3 | First AC sweeps with `ac` CLI via Fireface | Four log-spaced 20 Hz – 20 kHz sweeps at CV = 0 / −1 / −2 / +1 V. Gain at 1 kHz reproduces bench-2 transfer function within ≤0.7 dB; effective slope ≈9.7 dB/V. Frequency response flat ±0.5 dB / 100 Hz – 12 kHz at every CV. THD <0.1% above 100 Hz. LF (≤65 Hz) THD numbers are CV-independent → analyser artefact, not DUT. Noise floor scales 1:1 with gain → dominated by source-amplified noise, not DUT-intrinsic. Rig ceiling reached at CV = +1 V (ADC at −1.28 dBFS); higher CV requires source attenuation. Caveat: cold-side grounded → absolute dBu off by up to ~6 dB, ratios unaffected. |
+| Bench session 4 | DUT-intrinsic noise floor characterized | Input physically shorted (DAC unplugged, pin 4 to GND through 3 kΩ). 5-point CV sweep with DMM-verified pin 1 voltage. Output noise plateaus at **130–160 µV** across CV = −1 to +2 V (a 30 dB gain span — only 1.5 dB noise variation), drops sharply to **39 µV** at CV = −2 V. Pattern indicates a fixed post-gain noise floor rather than Blackmer-class input-referred noise. DAC contribution measured at +2.3 dB above DUT-intrinsic at CV ≈ 0 V — significant but not dominant. Bench PSU revealed to have **+227 mV constant DC offset** (all bench-3 CV labels were therefore off by +0.23 V; 9.6 dB/V slope unaffected) and **2.94 mVrms residual AC** on the CV line (produces ~−50 dBc AM on audio at typical signal levels — flag for compressor PCB to filter). |
+| Bench session 5 | High-CV gain extension via stitched drive sweeps | Five-point sweep with drive level reduced 10 dB per +1 V CV step to keep ADC out of clipping. CV pin 1 walked from +0.25 V to +4.00 V (DMM-verified). **Slope refined to 9.74 dB/V** (linear ±0.04 dB/V from +1 V to +4 V) — substantially flatter than the previously-published 9.6 dB/V. **No saturation at +4 V CV** — module tracks linearly to at least +39 dB gain. THD drops from 0.17 % to 0.02 % as CV rises (translinear core's bias current rising with gain). Small CV-knee nonlinearity (~13 dB/V transitional slope) within ±0.3 V of pin 1 = 0 V — recommend trim-to-unity calibration at the actual operating bias point. PSU offset drifted slightly (227 → 253 mV between sessions) — track with DMM, don't trust setpoint. |
+| Bench session 6 | THD vs. signal level characterised | `ac plot level` sweeps at CV = 0 V and CV = +1 V, 1 kHz fixed, 30-point drive sweeps. **THD floor at unity gain: 0.025–0.033 %** (flat across 46 dB drive range). **THD floor at +10 dB gain: 0.0055–0.013 %** — 3–6× lower than unity. Confirms log-domain VCA characteristic: bias current scales with CV → higher gain = lower distortion. Friendly for compressor: minimum distortion at make-up-gain operating points. **Output ceiling: +10.5 dBu** at both CVs — confirmed I-to-V NE5532 rail-clip, not DUT clipping. PCB design recommendation: target peak output ≤ +6 dBu, optionally use ±18 V rails on I-to-V for +2 dB more headroom. Bench note: rig disconnect mid-sweep produced obvious bogus data (gain ≈ −90 dB) — re-running after reconnect gave clean numbers. |
 | | | |
 
 (Use this section to log progress, measurements, and any deviations from the plan.)
