@@ -1163,7 +1163,7 @@
 		)
 		(uuid "a39ae2b9-fe68-4981-a515-a486c5865806")
 	)
-	(hierarchical_label "+10"
+	(hierarchical_label "+10V"
 		(shape output)
 		(at 125.73 92.71 270)
 		(effects
@@ -1521,6 +1521,190 @@
 				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024"
 					(reference "#PWR03")
 					(unit 1)
+				)
+			)
+		)
+	)
+	(sheet
+		(at 87.63 34.29)
+		(size 30.48 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a")
+		(property "Sheetname" "B-section \"reference current\""
+			(at 87.63 33.5784 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "b-section.kicad_sch"
+			(at 87.63 60.2746 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "studer-vca"
+				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 125.73 34.29)
+		(size 30.48 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "96c0ee1f-adc4-4f4c-8682-471b07774168")
+		(property "Sheetname" "C-section \"translinear signal core\""
+			(at 125.73 33.5784 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "c-section.kicad_sch"
+			(at 125.73 60.2746 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "studer-vca"
+				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 49.53 34.29)
+		(size 30.48 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9e87af72-7978-4be1-9cb4-0d8b1087482c")
+		(property "Sheetname" "A-section \"CV and bias\""
+			(at 49.53 33.5784 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "a-section.kicad_sch"
+			(at 49.53 60.2746 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "studer-vca"
+				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 163.83 34.29)
+		(size 30.48 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e889a2fb-cf29-4962-ba4b-5930aeb09825")
+		(property "Sheetname" "D-section \"output buffer, reference \""
+			(at 163.83 33.5784 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "d-section.kicad_sch"
+			(at 163.83 60.2746 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "studer-vca"
+				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024"
+					(page "5")
 				)
 			)
 		)

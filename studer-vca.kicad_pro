@@ -428,13 +428,29 @@
         "uuid": "ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024"
       }
     ],
-    "used_designators": "#PWR1-3,J1",
+    "used_designators": "Q1-11,U1-2,R1-35,R37-39,C1-3,#PWR4,#PWR7-12,#PWR14,#PWR17-18",
     "variants": []
   },
   "sheets": [
     [
       "ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024",
       "studer-vca"
+    ],
+    [
+      "9e87af72-7978-4be1-9cb4-0d8b1087482c",
+      "A-section \"CV and bias\""
+    ],
+    [
+      "7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a",
+      "B-section \"reference current\""
+    ],
+    [
+      "96c0ee1f-adc4-4f4c-8682-471b07774168",
+      "C-section \"translinear signal core\""
+    ],
+    [
+      "e889a2fb-cf29-4962-ba4b-5930aeb09825",
+      "D-section \"output buffer, reference \""
     ]
   ],
   "text_variables": {},
