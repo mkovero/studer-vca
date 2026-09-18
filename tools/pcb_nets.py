@@ -349,6 +349,7 @@ def main():
     out_nets = defaultdict(list)
     for (r, p), h in sorted(pm.items()): out_nets[dsu.find(h)].append(f'{r}.{p}')
     json.dump(dict(nets=[sorted(v) for v in out_nets.values()],
+                   holes={f'{r}.{p}': h for (r, p), h in sorted(pm.items())},
                    note='pins per PCB net; measured probes override the drawing'),
               open(os.path.join(args.out, 'pcb_netlist.json'), 'w'), indent=1)
     render_netmap(B, pm, dsu, os.path.join(args.out, 'netmap.png'))
