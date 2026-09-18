@@ -12,7 +12,22 @@ returns the steps so pcb_nets can list them.
 import base64, csv, json, os
 import cv2
 
-PROBE_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'probe.csv')
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROBE_CSV = os.path.join(HERE, 'probe.csv')
+EXTRA = os.path.join(HERE, 'probe_extra.txt')
+
+
+def load_extra(path=EXTRA):
+    """'anchor: t t t | title' lines -> [(anchor, [targets], title)]."""
+    out = []
+    if not os.path.exists(path): return out
+    for ln in open(path):
+        ln = ln.split('#')[0].strip()
+        if not ln: continue
+        head, _, title = ln.partition('|')
+        a, _, ts = head.partition(':')
+        out.append((int(a), [int(t) for t in ts.split()], title.strip()))
+    return out
 
 
 def load_probes(path=PROBE_CSV):
@@ -30,6 +45,13 @@ def plan(issues, pm, dsu, measured):
     for (r, p), h in pm.items(): pins.setdefault(h, []).append(f'{r}.{p}')
     j1 = {h for (r, _), h in pm.items() if r == 'J1'}
     steps = []
+    for anchor, targets, title in load_extra():
+        targets = [t for t in targets if frozenset((anchor, t)) not in done]
+        for t in targets: done.add(frozenset((anchor, t)))
+        if targets:
+            steps.append(dict(n=len(steps) + 1, kind='follow-up', title=title, expect='tell which beep',
+                              anchor=anchor, targets=targets,
+                              pins={h: pins.get(h, []) for h in [anchor] + targets}))
     for it in issues:
         hs = list(dict.fromkeys(it['holes']))
         if it['kind'] == 'conflict':
@@ -50,6 +72,8 @@ def plan(issues, pm, dsu, measured):
             steps.append(dict(n=len(steps) + 1, kind=it['kind'], title=it['title'], expect=expect,
                               anchor=anchor, targets=targets,
                               pins={h: pins.get(h, []) for h in [anchor] + targets}))
+    for st in steps:
+        st['pins'] = {h: v or ['via/unassigned'] for h, v in st['pins'].items()}
     return steps
 
 
@@ -90,6 +114,7 @@ text{font:bold 13px system-ui;paint-order:stroke;stroke:#000;stroke-width:3px}
 <div class="muted">Bare board, component side up, edge connector toward you (as in the photo). Keys ← →.</div>
 <div class="nav"><button id="prev">← prev</button><span id="pos"></span><button id="next">next →</button>
 <label><input type="checkbox" id="all"> whole board</label></div>
+<svg id="mini" viewBox="40 250 1175 520" style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#111"></svg>
 <p><b id="kind"></b><br><span class="muted" id="expect"></span></p>
 <p><span class="a">A</span> anchor: hole <b id="anc"></b> <span class="pin" id="ancp"></span></p>
 <ol id="tg"></ol>
@@ -121,6 +146,11 @@ function show(){
   const a=D.holes[s.anchor];
   el('circle',{cx:a[0],cy:a[1],r:r*1.2,fill:'none',stroke:'#e11d48','stroke-width':r/2.5},svg);
   const ta=el('text',{x:a[0]+r*1.3,y:a[1]-r*0.7,fill:'#e11d48','font-size':r*1.8},svg);ta.textContent='A';
+  const m=$('mini');m.innerHTML='';
+  el('image',{href:D.img,width:D.W,height:D.H},m);
+  el('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'none',stroke:'#fff','stroke-width':4,'stroke-dasharray':'12 8'},m);
+  s.targets.forEach(t=>{const h=D.holes[t];el('circle',{cx:h[0],cy:h[1],r:11,fill:'none',stroke:'#facc15','stroke-width':5},m)});
+  el('circle',{cx:a[0],cy:a[1],r:14,fill:'none',stroke:'#e11d48','stroke-width':6},m);
   $('prev').disabled=i==0;$('next').disabled=i==D.steps.length-1;
 }
 $('prev').onclick=()=>{i=Math.max(0,i-1);show()};$('next').onclick=()=>{i=Math.min(D.steps.length-1,i+1);show()};

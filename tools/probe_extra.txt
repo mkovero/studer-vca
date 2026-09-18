@@ -1,0 +1,4 @@
+# Follow-up probe steps, shown first in overlay/probe.html.
+# anchor: target target ... | title
+42: 100 97 | C3.2 vs core collectors Q5/Q6
+31: 43 38 51 50 30 | where does J1.4 (-IN) go?

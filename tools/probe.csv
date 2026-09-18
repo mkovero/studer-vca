@@ -1,1 +1,12 @@
 a,b,beep,note
+193,7,1,step1 GND
+193,78,1,step1 GND
+193,79,1,step1 GND
+193,35,1,step1 GND
+193,172,1,step1 GND
+11,64,1,step2 NET4
+11,58,1,step2 NET4
+11,56,1,step2 NET4
+31,42,0,step3 J1.4
+31,100,0,step3 J1.4
+31,97,0,step3 J1.4
