@@ -1711,7 +1711,7 @@
 		)
 		(uuid "fa639bd8-5231-41d3-9b54-e4650a6f27db")
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 177.8 100.33 0)
 		(effects
@@ -4042,7 +4042,7 @@
 			)
 		)
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 191.77 68.58 180)
 		(fields_autoplaced yes)

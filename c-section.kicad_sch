@@ -1962,7 +1962,7 @@
 		)
 		(uuid "aef93aad-0690-42a8-b2c6-ba58696bdb32")
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 111.76 30.48 90)
 		(effects
@@ -2435,84 +2435,6 @@
 			(project "studer-vca"
 				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/96c0ee1f-adc4-4f4c-8682-471b07774168"
 					(reference "Q5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 88.9 102.87 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "45f6ffbf-ffbe-424f-8a88-6c28676ea13d")
-		(property "Reference" "#PWR012"
-			(at 88.9 109.22 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 88.9 107.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 88.9 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 88.9 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 88.9 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e29648bd-c534-4112-8326-14dae02195e9")
-		)
-		(instances
-			(project "studer-vca"
-				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/96c0ee1f-adc4-4f4c-8682-471b07774168"
-					(reference "#PWR012")
 					(unit 1)
 				)
 			)
@@ -4478,83 +4400,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 147.32 48.26 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b9c716cd-b362-4590-8fa7-406e7a62d054")
-		(property "Reference" "#PWR011"
-			(at 147.32 54.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 151.638 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 147.32 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 147.32 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 147.32 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a8f31607-9d32-44e8-91f6-a7b71f895c5f")
-		)
-		(instances
-			(project "studer-vca"
-				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/96c0ee1f-adc4-4f4c-8682-471b07774168"
-					(reference "#PWR011")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 137.16 106.68 0)
 		(unit 1)
@@ -6251,7 +6096,7 @@
 			)
 		)
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 133.35 91.44 90)
 		(fields_autoplaced yes)
@@ -6275,7 +6120,7 @@
 			)
 		)
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 182.88 114.3 0)
 		(fields_autoplaced yes)
@@ -6299,7 +6144,7 @@
 			)
 		)
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 74.93 128.27 270)
 		(fields_autoplaced yes)
@@ -6323,7 +6168,7 @@
 			)
 		)
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 114.3 55.88 0)
 		(fields_autoplaced yes)
@@ -6347,7 +6192,7 @@
 			)
 		)
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 144.78 43.18 0)
 		(fields_autoplaced yes)
@@ -6371,7 +6216,7 @@
 			)
 		)
 	)
-	(global_label "NET4"
+	(global_label "NET1"
 		(shape passive)
 		(at 140.97 35.56 0)
 		(fields_autoplaced yes)
