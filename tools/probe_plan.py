@@ -18,15 +18,17 @@ EXTRA = os.path.join(HERE, 'probe_extra.txt')
 
 
 def load_extra(path=EXTRA):
-    """'anchor: t t t | title' lines -> [(anchor, [targets], title)]."""
+    """'anchor: t t t | title' lines -> [(anchor, [targets], title, force)];
+    a leading '!' re-probes pairs even if earlier measurements imply them."""
     out = []
     if not os.path.exists(path): return out
     for ln in open(path):
         ln = ln.split('#')[0].strip()
         if not ln: continue
         head, _, title = ln.partition('|')
-        a, _, ts = head.partition(':')
-        out.append((int(a), [int(t) for t in ts.split()], title.strip()))
+        force = head.lstrip().startswith('!')
+        a, _, ts = head.lstrip(' !').partition(':')
+        out.append((int(a), [int(t) for t in ts.split()], title.strip(), force))
     return out
 
 
@@ -54,8 +56,9 @@ def plan(issues, pm, dsu, measured):
     for (r, p), h in pm.items(): pins.setdefault(h, []).append(f'{r}.{p}')
     j1 = {h for (r, _), h in pm.items() if r == 'J1'}
     steps = []
-    for anchor, targets, title in load_extra():
-        targets = [t for t in targets if frozenset((anchor, t)) not in done]
+    for anchor, targets, title, force in load_extra():
+        targets = [t for t in targets if frozenset((anchor, t)) not in done
+                   and (force or not known(anchor, t))]
         for t in targets: done.add(frozenset((anchor, t)))
         if targets:
             steps.append(dict(n=len(steps) + 1, kind='follow-up', title=title, expect='tell which beep',

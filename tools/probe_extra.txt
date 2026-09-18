@@ -1,4 +1,3 @@
 # Follow-up probe steps, shown first in overlay/probe.html.
-# anchor: target target ... | title
-167: 193 176 183 157 166 177 | U4.2 (78L62 GND pin): GND? -15V? +15V? REF+? REF-? Q13.E?
-124: 96 105 193 11 | R31.1: NET5 (Q5.B)? Q6.B? GND? NET1?
+# anchor: target target ... | title      (leading '!' = re-check even if implied)
+! 38: 42 43 100 97 24 28 29 30 | U2.6 (pin 4 -IN node): what else is on it? sim says pin 4 must see ~2.8k
