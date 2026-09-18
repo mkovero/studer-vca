@@ -129,48 +129,48 @@ U3,5,192,1149,673,pin1 = dot top-left
 U3,6,191,1149,624,pin1 = dot top-left
 U3,7,190,1148,577,pin1 = dot top-left
 U3,8,194,1152,530,pin1 = dot top-left
-Q4,1,94,629,339,E pad shared w/ Q5
-Q4,2,103,662,377,E pad shared w/ Q5
-Q4,3,95,626,412,E pad shared w/ Q5
-Q5,1,100,646,507,C linked to Q6.C
-Q5,2,96,614,471,C linked to Q6.C
-Q5,3,104,651,434,C linked to Q6.C
-Q8,1,109,699,343,E pad shared w/ Q9
-Q8,2,118,734,378,E pad shared w/ Q9
-Q8,3,110,698,415,E pad shared w/ Q9
-Q9,1,114,720,509,C linked to Q10.C
-Q9,2,107,685,472,C linked to Q10.C
-Q9,3,113,721,438,C linked to Q10.C
-Q6,1,97,625,531,E pad shared w/ Q7
-Q6,2,105,660,566,E pad shared w/ Q7
-Q6,3,98,621,599,E pad shared w/ Q7
-Q7,1,99,610,662,B = hole 102 (probed: on R33.1); E pad shared w/ Q6
-Q7,2,102,642,699,B = hole 102 (probed: on R33.1); E pad shared w/ Q6
-Q7,3,101,647,627,B = hole 102 (probed: on R33.1); E pad shared w/ Q6
-Q10,1,111,696,534,E pad shared w/ Q11
-Q10,2,115,729,570,E pad shared w/ Q11
-Q10,3,112,694,605,E pad shared w/ Q11
-Q11,1,117,716,702,C/E by geometry
-Q11,2,108,681,666,C/E by geometry
-Q11,3,116,719,628,C/E by geometry
-Q1,1,60,449,337,C/E guessed
-Q1,2,68,486,373,C/E guessed
-Q1,3,61,448,409,C/E guessed
-Q2,1,67,469,504,C/E guessed
-Q2,2,62,435,469,C/E guessed
-Q2,3,69,471,435,C/E guessed
-Q3,1,63,445,528,C/E guessed
-Q3,2,70,481,564,C/E guessed
-Q3,3,64,445,597,C/E guessed
-Q12,1,175,1033,445,C/E guessed
-Q12,2,178,1068,408,C/E guessed
-Q12,3,185,1104,446,C/E guessed
-Q13,1,177,1069,348,C/E guessed
-Q13,2,184,1106,385,C/E guessed
-Q13,3,187,1144,351,C/E guessed
-U4,1,158,962,370,VO -> R41 trace
-U4,2,167,1000,334,middle
-U4,3,174,1032,374,VI -> R40/R47 trace
+Q4,1,94,629,339,photo+leg geometry: flat face C-B-E (fixed)
+Q4,2,103,662,377,photo+leg geometry: flat face C-B-E (fixed)
+Q4,3,95,626,412,photo+leg geometry: flat face C-B-E (fixed)
+Q5,1,100,646,507,photo+leg geometry: flat face C-B-E (fixed)
+Q5,2,96,614,471,photo+leg geometry: flat face C-B-E (fixed)
+Q5,3,104,651,434,photo+leg geometry: flat face C-B-E (fixed)
+Q8,1,109,699,343,photo+leg geometry: flat face C-B-E (fixed)
+Q8,2,118,734,378,photo+leg geometry: flat face C-B-E (fixed)
+Q8,3,110,698,415,photo+leg geometry: flat face C-B-E (fixed)
+Q9,1,114,720,509,photo+leg geometry: flat face C-B-E (fixed)
+Q9,2,107,685,472,photo+leg geometry: flat face C-B-E (fixed)
+Q9,3,113,721,438,photo+leg geometry: flat face C-B-E (fixed)
+Q6,1,97,625,531,photo+leg geometry: flat face C-B-E (fixed)
+Q6,2,105,660,566,photo+leg geometry: flat face C-B-E (fixed)
+Q6,3,98,621,599,photo+leg geometry: flat face C-B-E (fixed)
+Q7,1,102,642,699,photo+leg geometry: flat face C-B-E (fixed)
+Q7,2,99,610,662,photo+leg geometry: flat face C-B-E (fixed)
+Q7,3,101,647,627,photo+leg geometry: flat face C-B-E (fixed)
+Q10,1,111,696,534,photo+leg geometry: flat face C-B-E (fixed)
+Q10,2,115,729,570,photo+leg geometry: flat face C-B-E (fixed)
+Q10,3,112,694,605,photo+leg geometry: flat face C-B-E (fixed)
+Q11,1,117,716,702,photo+leg geometry: flat face C-B-E (fixed)
+Q11,2,108,681,666,photo+leg geometry: flat face C-B-E (fixed)
+Q11,3,116,719,628,photo+leg geometry: flat face C-B-E (fixed)
+Q1,1,60,449,337,photo+leg geometry: flat face C-B-E (fixed)
+Q1,2,68,486,373,photo+leg geometry: flat face C-B-E (fixed)
+Q1,3,61,448,409,photo+leg geometry: flat face C-B-E (fixed)
+Q2,1,67,469,504,photo+leg geometry: flat face C-B-E (fixed)
+Q2,2,62,435,469,photo+leg geometry: flat face C-B-E (fixed)
+Q2,3,69,471,435,photo+leg geometry: flat face C-B-E (fixed)
+Q3,1,63,445,528,photo+leg geometry: flat face C-B-E (fixed)
+Q3,2,70,481,564,photo+leg geometry: flat face C-B-E (fixed)
+Q3,3,64,445,597,photo+leg geometry: flat face C-B-E (fixed)
+Q12,1,175,1033,445,photo+leg geometry: flat face C-B-E (fixed)
+Q12,2,178,1068,408,photo+leg geometry: flat face C-B-E (fixed)
+Q12,3,185,1104,446,photo+leg geometry: flat face C-B-E (fixed)
+Q13,1,187,1144,351,photo+leg geometry: flat face C-B-E (fixed)
+Q13,2,184,1106,385,photo+leg geometry: flat face C-B-E (fixed)
+Q13,3,177,1069,348,photo+leg geometry: flat face C-B-E (fixed)
+U4,1,158,962,370,photo+leg geometry: flat face C-B-E (fixed)
+U4,2,167,1000,334,photo+leg geometry: flat face C-B-E (fixed)
+U4,3,174,1032,374,photo+leg geometry: flat face C-B-E (fixed)
 J1,1,13,134,708,module pin 1
 J1,2,22,175,711,module pin 2
 J1,3,25,221,714,module pin 3

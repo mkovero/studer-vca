@@ -100,12 +100,13 @@ class Sheet:
             for num, px, py, pa in lib.get(unit, []):
                 x, y = px, -py                        # library y is up
                 dx, dy = math.cos(math.radians(pa)), -math.sin(math.radians(pa))
-                if s['mirror'] == 'x': y, dy = -y, -dy
-                if s['mirror'] == 'y': x, dx = -x, -dx
                 c, sn = math.cos(th), math.sin(th)
                 # schematic rotation is counter-clockwise on screen (y down)
                 X = x * c + y * sn; Y = -x * sn + y * c
                 DX = dx * c + dy * sn; DY = -dx * sn + dy * c
+                # KiCad mirrors after rotating: x = about the horizontal axis
+                if s['mirror'] == 'x': Y, DY = -Y, -DY
+                if s['mirror'] == 'y': X, DX = -X, -DX
                 # pin points from tip toward the body; outward is the opposite
                 ang = math.degrees(math.atan2(DY, -DX)) % 360   # screen angle, y down
                 out.append((num, key(s['x'] + X, s['y'] + Y), round(ang / 90) % 4 * 90))
@@ -169,6 +170,8 @@ class Design:
             if isinstance(n, tuple) and n[0] in ('NET', 'LOCAL'):
                 names[f(n)].add(n[-1] if n[0] == 'NET' else n[2])
         pin_net = {k: f(v) for k, v in pin_node.items()}
+        # label -> net, so callers can delete labels on a given net
+        self.label_net = [(sh, l, f((sname, l['p']))) for sname, sh in self.sheets.items() for l in sh.labels]
         return pin_net, names
 
 

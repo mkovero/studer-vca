@@ -4,6 +4,8 @@
 
 Keeps the hand-drawn wiring wherever it is right:
   1. local labels become global labels (NET3/NET4/NET5 etc. span sheets)
+     1b. a 3-pin part whose pins 1 and 3 are swapped against the board
+         (transistor C/E) gets its symbol mirrored instead of rewired
   2. pins that sit on a schematic net with pins of a *different* board net
      are detached: the wire branch from the pin tip up to the first
      junction/branch point is deleted
@@ -166,6 +168,36 @@ def main():
                 log.append(f'label {l["name"]!r} in {os.path.basename(sh.path)} -> global')
     if not args.dry_run: ed.write()
 
+    # 1b. mirror 3-pin symbols whose pins 1 and 3 are swapped against the board
+    d, pin_net, names, where = load_design()
+    ed = Editor(d)
+    members = defaultdict(set)
+    for k, n in pin_net.items(): members[n].add(k)
+    def on(k, i):   # does pin k's schematic net hold other pins of board net i?
+        return any(q != k and want.get(q) == i for q in members[pin_net[k]])
+    for sh in d.sheets.values():
+        for s in sh.symbols:
+            r = s['ref']
+            if not r or r.startswith('#') or len(sh.pins(s)) != 3: continue
+            a, b = (r, '1'), (r, '3')
+            if a not in want or b not in want or want[a] == want[b]: continue
+            if not (on(a, want[b]) and on(b, want[a]) and not on(a, want[a]) and not on(b, want[b])):
+                continue
+            tips = {n: p for n, p, _ in sh.pins(s)}
+            for m in ('x', 'y', None):
+                t2 = {n: p for n, p, _ in sh.pins(dict(s, mirror=m))}
+                if t2['1'] == tips['3'] and t2['3'] == tips['1'] and t2['2'] == tips['2']: break
+            else:
+                log.append(f'{r}: pins 1/3 swapped but no mirror swaps them in place'); continue
+            node = s['node']; mn = next((c for c in node if isinstance(c, list) and c[0] == 'mirror'), None)
+            if mn is not None:
+                ed.replace(sh, mn, f'(mirror {m})' if m else '')
+            else:
+                at = next(c for c in node if isinstance(c, list) and c[0] == 'at')
+                ed.ops[sh.path].append((at.end, at.end, f'\n\t\t(mirror {m})'))
+            log.append(f'{r}: mirrored ({m}) - pins 1/3 were swapped against the board')
+    if not args.dry_run: ed.write()
+
     # 2. detach pins sitting on the wrong schematic net
     d, pin_net, names, where = load_design()
     ed = Editor(d)
@@ -213,21 +245,43 @@ def main():
                 log.append(f'removed dangling {s["value"]} power symbol ({os.path.basename(sh.path)})')
     if not args.dry_run: ed.write()
 
-    # 3. join every board net with global labels
+    # 3. join every board net with global labels; one unique name per board net
     d, pin_net, names, where = load_design()
     ed = Editor(d)
+    frags_of = {}
     for i, pins in enumerate(board):
-        if len(pins) < 2: continue
-        ks = [tuple(p.split('.')) for p in pins]
         frags = defaultdict(list)
-        for k in ks: frags[pin_net[k]].append(k)
+        for k in (tuple(p.split('.')) for p in pins): frags[pin_net[k]].append(k)
+        frags_of[i] = frags
+    chosen, taken = {}, set()
+    def pick(i):
+        frags = frags_of[i]; ks = [k for v in frags.values() for k in v]
         allnames = set().union(*(names.get(f, set()) for f in frags))
-        nm = (next((x for x in sorted(allnames) if x in POWER), None) or net_name(i)
-              or (Counter(x for f in frags for x in names.get(f, ())).most_common(1) or [[None]])[0][0]
-              or f'{ks[0][0]}_{func.get(ks[0], ks[0][1])}')
-        if len(frags) == 1 and nm in names.get(next(iter(frags)), set()) or len(frags) == 1 and not \
-                any(k[0] == 'J1' for k in ks):
-            continue
+        fixed = next((x for x in sorted(allnames) if x in POWER), None) or net_name(i)
+        if fixed: return fixed
+        for nm, _ in Counter(x for f in frags for x in names.get(f, ())).most_common():
+            if nm not in taken and nm not in POWER and nm not in J1_NAMES.values(): return nm
+        base = f'{ks[0][0]}_{func.get(ks[0], ks[0][1])}'
+        nm, n = base, 2
+        while nm in taken: nm, n = f'{base}_{n}', n + 1
+        return nm
+    # power / connector nets first so their names win
+    order = sorted(range(len(board)), key=lambda i: (net_name(i) is None, i))
+    for i in order:
+        if len(board[i]) < 2 and not any(p.startswith('J1.') for p in board[i]): continue
+        chosen[i] = pick(i); taken.add(chosen[i])
+    owner = {nm: i for i, nm in chosen.items()}
+    # stale labels: a name that belongs to another board net must not sit on this net
+    for sh, l, n in d.label_net:
+        mine = [i for i, fr in frags_of.items() if n in fr]
+        if l['name'] in owner and mine and owner[l['name']] not in mine:
+            ed.delete(sh, l['node'])
+            log.append(f'removed stale label {l["name"]!r} ({os.path.basename(sh.path)})')
+            names[n].discard(l['name'])
+    for i, nm in chosen.items():
+        frags = frags_of[i]
+        if len(frags) == 1 and nm in names.get(next(iter(frags)), set()): continue
+        if len(frags) == 1 and not any(k[0] == 'J1' for v in frags.values() for k in v): continue
         for f, fk in frags.items():
             if nm in names.get(f, set()): continue
             k = sorted(fk, key=lambda k: (k[0] != 'J1', k))[0]
