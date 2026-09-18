@@ -3298,7 +3298,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.2k"
+		(property "Value" "1.8k"
 			(at 177.8 76.2001 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3320,7 +3320,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2984430"
+		(property "LCSC" "C705745"
 			(at 180.34 77.47 0)
 			(hide yes)
 			(effects
@@ -3329,7 +3329,7 @@
 				)
 			)
 		)
-		(property "MPN" "ARG03BTC1201"
+		(property "MPN" "RT0603BRD071K8L"
 			(at 180.34 77.47 0)
 			(hide yes)
 			(effects
@@ -3338,7 +3338,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1% 25ppm; measured 1.8k on the original (was read as 1.2k)"
 			(at 180.34 77.47 0)
 			(hide yes)
 			(effects
