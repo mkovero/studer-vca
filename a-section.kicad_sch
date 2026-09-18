@@ -2367,7 +2367,7 @@
 				)
 			)
 		)
-		(property "Value" "2.2k"
+		(property "Value" "68R"
 			(at 113.03 50.8 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2388,7 +2388,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C861295"
+		(property "LCSC" "C351632"
 			(at 113.03 54.61 0)
 			(hide yes)
 			(effects
@@ -2397,7 +2397,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD072K2L"
+		(property "MPN" "PTFR0603B68R0P9"
 			(at 113.03 54.61 0)
 			(hide yes)
 			(effects
@@ -2406,7 +2406,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1% 25ppm; value swapped with R22/R21 (divider symmetry, confirmed by sim + user)"
 			(at 113.03 54.61 0)
 			(hide yes)
 			(effects
@@ -3229,7 +3229,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "68R"
+		(property "Value" "2.2k"
 			(at 127 63.4999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3251,7 +3251,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C351632"
+		(property "LCSC" "C861295"
 			(at 124.46 62.23 0)
 			(hide yes)
 			(effects
@@ -3260,7 +3260,7 @@
 				)
 			)
 		)
-		(property "MPN" "PTFR0603B68R0P9"
+		(property "MPN" "RT0603BRD072K2L"
 			(at 124.46 62.23 0)
 			(hide yes)
 			(effects
@@ -3269,7 +3269,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1% 25ppm; value swapped with R22/R21 (divider symmetry, confirmed by sim + user)"
 			(at 124.46 62.23 0)
 			(hide yes)
 			(effects
