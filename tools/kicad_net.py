@@ -17,7 +17,13 @@ def val(l,k):
 def short(name):
     """'/A-section "CV and bias"/CV' -> 'A/CV'"""
     return re.sub(r'^/([A-Za-z])-section "[^"]*"/', r'\1/', name)
-def netlist(path):
+def load_alias():
+    """tools/ref_alias.csv: schematic ref.pin -> original board ref.pin (after the SMD part swap)."""
+    import csv, os
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref_alias.csv')
+    if not os.path.exists(f): return {}
+    return {(r['ref'], r['pin']): (r['orig_ref'], r['orig_pin']) for r in csv.DictReader(open(f))}
+def netlist(path, alias=True):
     t=parse(path)
     comps={}
     for c in find(find(t,'components')[0],'comp'):
@@ -25,4 +31,7 @@ def netlist(path):
     nets={}
     for n in find(find(t,'nets')[0],'net'):
         nets[short(val(n,'name'))]=[(val(p,'ref'),val(p,'pin'),val(p,'pinfunction')) for p in find(n,'node')]
+    if alias:
+        a=load_alias()
+        nets={k:[a.get((r,p),(r,p))+(f,) for r,p,f in v] for k,v in nets.items()}
     return comps,nets

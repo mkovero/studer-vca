@@ -1312,6 +1312,1016 @@
 			)
 			(embedded_fonts no)
 		)
+			(symbol "Transistor_BJT:BC807"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BC807"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BC808-D.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "0.8A Ic, 45V Vce, PNP Transistor, SOT-23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Device" "PNP"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=B 2=E 3=C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "PNP Transistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BC807_0_1"
+				(polyline
+					(pts
+						(xy -2.54 0) (xy 0.635 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 -1.778) (xy 1.778 -2.286) (xy 1.27 -1.27) (xy 2.286 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "BC807_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Transistor_BJT:BC817"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BC817"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BC818-D.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "0.8A Ic, 45V Vce, NPN Transistor, SOT-23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Device" "NPN"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=B 2=E 3=C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "NPN Transistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BC817_0_1"
+				(polyline
+					(pts
+						(xy -2.54 0) (xy 0.635 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "BC817_1_1"
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Transistor_BJT:BC847BS"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BC847BS"
+				(at 5.08 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847BS.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "100mA IC, 45V Vce, Dual NPN/NPN Transistors, SOT-363"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "NPN/NPN Transistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BC847BS_0_1"
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "BC847BS_1_1"
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "BC847BS_2_1"
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Transistor_BJT:BC857BS"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BC857BS"
+				(at 5.08 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC857BS.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "100mA IC, 45V Vce, Dual PNP/PNP Transistors, SOT-363"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "PNP/PNP Transistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BC857BS_0_1"
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 -1.778) (xy 1.778 -2.286) (xy 1.27 -1.27) (xy 2.286 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "BC857BS_1_1"
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "BC857BS_2_1"
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 85.09 59.69)
@@ -2038,11 +3048,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 179.07 85.598 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C136969"
+			(at 179.07 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0720RL"
+			(at 179.07 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 179.07 83.82 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2120,11 +3157,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 140.462 57.15 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C543682"
+			(at 142.24 57.15 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERA-3VEB82R0V"
+			(at 142.24 57.15 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 142.24 57.15 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2202,11 +3266,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 73.152 64.77 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861178"
+			(at 74.93 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0718RL"
+			(at 74.93 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 74.93 64.77 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2282,11 +3373,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 140.97 44.958 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C319500"
+			(at 140.97 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "AR03BTCX6201"
+			(at 140.97 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 140.97 43.18 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2331,7 +3449,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC327")
+		(lib_id "Transistor_BJT:BC857BS")
 		(at 128.27 83.82 180)
 		(unit 1)
 		(body_style 1)
@@ -2353,7 +3471,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC327"
+		(property "Value" "BCM857BS"
 			(at 123.19 85.0899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2364,7 +3482,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 123.19 81.915 0)
 			(hide yes)
 			(show_name no)
@@ -2375,6 +3493,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C105887"
+			(at 128.27 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM857BS,115"
+			(at 128.27 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit A (was Q5 on the original board)"
+			(at 128.27 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC327-D.PDF"
@@ -2422,14 +3567,14 @@
 				)
 			)
 		)
-		(pin "3"
-			(uuid "c48883ee-a79e-4925-81da-6f391a0befab")
+		(pin "1"
+			(uuid "906d9036-9909-456c-9ade-f06c66d71f4b")
 		)
 		(pin "2"
-			(uuid "19e27de9-9d9a-4d07-b02a-7a9246531c9b")
+			(uuid "191dd14c-3941-4170-8f19-1ea2fcc8625c")
 		)
-		(pin "1"
-			(uuid "44f79418-c9e9-436c-af05-bfc4b92e2a2a")
+		(pin "6"
+			(uuid "284aa8b0-e663-4f0a-bedb-36cdb0a1c50f")
 		)
 		(instances
 			(project "studer-vca"
@@ -2441,7 +3586,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC337")
+		(lib_id "Transistor_BJT:BC817")
 		(at 135.89 38.1 90)
 		(unit 1)
 		(body_style 1)
@@ -2463,7 +3608,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC337"
+		(property "Value" "BC817-40"
 			(at 137.1599 33.02 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2474,7 +3619,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 137.795 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -2485,6 +3630,24 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C52801"
+			(at 135.89 38.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BC817-40,215"
+			(at 135.89 38.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
@@ -2532,14 +3695,14 @@
 				)
 			)
 		)
-		(pin "3"
-			(uuid "20aa82fb-def7-4a99-bf45-4d8c9f9e150d")
-		)
 		(pin "2"
-			(uuid "9e6eae74-10bd-4037-a468-c36c0dca35ab")
+			(uuid "aa061c4a-34be-44db-be3b-a4f1421e43ca")
 		)
 		(pin "1"
-			(uuid "9c39a69a-9575-4a20-b0b2-249ecb32765a")
+			(uuid "87a157cb-357f-4a28-960f-5f98e5df0fde")
+		)
+		(pin "3"
+			(uuid "d12b952e-f57e-46be-ab0b-5d6ba5440f77")
 		)
 		(instances
 			(project "studer-vca"
@@ -2551,7 +3714,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC337")
+		(lib_id "Transistor_BJT:BC847BS")
 		(at 123.19 68.58 0)
 		(unit 1)
 		(body_style 1)
@@ -2573,7 +3736,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC337"
+		(property "Value" "BCM847BS"
 			(at 128.27 69.8499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2584,7 +3747,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 128.27 70.485 0)
 			(hide yes)
 			(show_name no)
@@ -2595,6 +3758,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C396099"
+			(at 123.19 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM847BS,115"
+			(at 123.19 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit A (was Q4 on the original board)"
+			(at 123.19 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
@@ -2643,13 +3833,13 @@
 			)
 		)
 		(pin "2"
-			(uuid "b6be06b3-02a6-4231-83f8-80631987b965")
-		)
-		(pin "3"
-			(uuid "5a519b12-18a2-430e-939e-39b66a883f82")
+			(uuid "b669c149-531f-44d6-b637-dbee83467263")
 		)
 		(pin "1"
-			(uuid "5726032b-1909-4eff-87f9-81c013281b94")
+			(uuid "912b3646-b804-47d6-9c33-f43c3bb324cb")
+		)
+		(pin "6"
+			(uuid "75fd1dc4-908a-4aec-bdf1-849a8d7f6319")
 		)
 		(instances
 			(project "studer-vca"
@@ -2692,11 +3882,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 124.46 37.338 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2984430"
+			(at 124.46 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ARG03BTC1201"
+			(at 124.46 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 124.46 35.56 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2772,11 +3989,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 110.49 54.102 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C309653"
+			(at 110.49 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD073K3L"
+			(at 110.49 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 110.49 55.88 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2854,11 +4098,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 139.192 91.44 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C136969"
+			(at 140.97 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0720RL"
+			(at 140.97 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 140.97 91.44 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2903,9 +4174,9 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC337")
+		(lib_id "Transistor_BJT:BC847BS")
 		(at 147.32 68.58 0)
-		(unit 1)
+		(unit 2)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2914,7 +4185,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "78219560-033b-4af8-9365-9b2f2e5967ec")
-		(property "Reference" "Q8"
+		(property "Reference" "Q4"
 			(at 152.4 67.3099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2925,7 +4196,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC337"
+		(property "Value" "BCM847BS"
 			(at 152.4 69.8499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2936,7 +4207,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 152.4 70.485 0)
 			(hide yes)
 			(show_name no)
@@ -2947,6 +4218,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C396099"
+			(at 147.32 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM847BS,115"
+			(at 147.32 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit B (was Q8 on the original board)"
+			(at 147.32 68.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
@@ -2994,20 +4292,20 @@
 				)
 			)
 		)
-		(pin "2"
-			(uuid "9cc5625c-a0d7-4725-8178-d6d3b247a47d")
+		(pin "5"
+			(uuid "e9116e74-400b-4101-99d7-be90d71e97f5")
+		)
+		(pin "4"
+			(uuid "96031c18-fde1-44ac-95d2-b82ab5326471")
 		)
 		(pin "3"
-			(uuid "f1bf9656-f541-4404-ab23-305b46cb2301")
-		)
-		(pin "1"
-			(uuid "ef093339-0732-407b-a4cb-6d0785598fc9")
+			(uuid "380137b8-d239-4d83-842d-1540b1314dea")
 		)
 		(instances
 			(project "studer-vca"
 				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/96c0ee1f-adc4-4f4c-8682-471b07774168"
-					(reference "Q8")
-					(unit 1)
+					(reference "Q4")
+					(unit 2)
 				)
 			)
 		)
@@ -3044,11 +4342,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 99.06 145.542 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861215"
+			(at 99.06 147.32 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD071RL"
+			(at 99.06 147.32 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 99.06 147.32 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3124,11 +4449,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 115.57 37.338 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2984430"
+			(at 115.57 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ARG03BTC1201"
+			(at 115.57 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 115.57 35.56 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3173,9 +4525,9 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC327")
+		(lib_id "Transistor_BJT:BC857BS")
 		(at 147.32 99.06 0)
-		(unit 1)
+		(unit 2)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3184,7 +4536,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "87b00bd8-dc09-469e-a02f-772591e950d9")
-		(property "Reference" "Q10"
+		(property "Reference" "Q6"
 			(at 152.4 97.7899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3195,7 +4547,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC327"
+		(property "Value" "BCM857BS"
 			(at 152.4 100.3299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3206,7 +4558,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 152.4 100.965 0)
 			(hide yes)
 			(show_name no)
@@ -3217,6 +4569,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C105887"
+			(at 147.32 99.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM857BS,115"
+			(at 147.32 99.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit B (was Q10 on the original board)"
+			(at 147.32 99.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC327-D.PDF"
@@ -3264,26 +4643,26 @@
 				)
 			)
 		)
+		(pin "4"
+			(uuid "8361e6a4-47df-4924-8653-35efdd37b8e2")
+		)
+		(pin "5"
+			(uuid "8b21cf02-92de-4ce3-80fb-1c6ac044a7d6")
+		)
 		(pin "3"
-			(uuid "4174ae6d-6206-493f-9a00-aedc5c229435")
-		)
-		(pin "2"
-			(uuid "4ea47466-4a63-4325-a512-5c8016ffaf48")
-		)
-		(pin "1"
-			(uuid "3c4322e6-5873-4a20-a4a2-3e0ea19d1b72")
+			(uuid "6d988f78-6b6e-430b-872d-59294e521f02")
 		)
 		(instances
 			(project "studer-vca"
 				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/96c0ee1f-adc4-4f4c-8682-471b07774168"
-					(reference "Q10")
-					(unit 1)
+					(reference "Q6")
+					(unit 2)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC327")
+		(lib_id "Transistor_BJT:BC857BS")
 		(at 123.19 99.06 0)
 		(unit 1)
 		(body_style 1)
@@ -3304,7 +4683,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC327"
+		(property "Value" "BCM857BS"
 			(at 116.332 106.426 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3315,7 +4694,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 128.27 100.965 0)
 			(hide yes)
 			(show_name no)
@@ -3326,6 +4705,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C105887"
+			(at 123.19 99.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM857BS,115"
+			(at 123.19 99.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit A (was Q6 on the original board)"
+			(at 123.19 99.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC327-D.PDF"
@@ -3373,14 +4779,14 @@
 				)
 			)
 		)
-		(pin "3"
-			(uuid "b5969a3d-5182-4028-95d4-bafc82f02e0c")
+		(pin "1"
+			(uuid "61bd3c6e-a6db-49bc-a578-1e0006a351f0")
 		)
 		(pin "2"
-			(uuid "fceba620-da2b-4c63-b280-caadf071e72d")
+			(uuid "e585a915-b09c-40f2-ae56-7928213c325f")
 		)
-		(pin "1"
-			(uuid "43e028f1-657c-4989-8ea9-724d0b62d3d3")
+		(pin "6"
+			(uuid "0c7824d4-1e8c-4aea-ac12-f8c5e6d393b1")
 		)
 		(instances
 			(project "studer-vca"
@@ -3392,7 +4798,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC327")
+		(lib_id "Transistor_BJT:BC807")
 		(at 105.41 45.72 90)
 		(mirror y)
 		(unit 1)
@@ -3414,7 +4820,7 @@
 				)
 			)
 		)
-		(property "Value" "BC327"
+		(property "Value" "BC807-40"
 			(at 105.41 39.37 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3424,7 +4830,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 107.315 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -3435,6 +4841,24 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C57316"
+			(at 105.41 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BC807-40,215"
+			(at 105.41 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC327-D.PDF"
@@ -3482,14 +4906,14 @@
 				)
 			)
 		)
-		(pin "2"
-			(uuid "7c8c8894-8239-4e78-91db-54618587555f")
-		)
 		(pin "1"
-			(uuid "00073d89-c259-4bf2-9389-ff273849bed8")
+			(uuid "15db4431-abb7-41b0-9827-ba385d20fe4b")
 		)
 		(pin "3"
-			(uuid "cecb0a1e-0ba4-4298-ae29-89809518c8ea")
+			(uuid "7615351d-1a05-48bf-991d-4598af33b17a")
+		)
+		(pin "2"
+			(uuid "49088b02-f8d9-4058-b611-447af0c36c1e")
 		)
 		(instances
 			(project "studer-vca"
@@ -3534,11 +4958,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 83.312 134.62 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861215"
+			(at 85.09 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD071RL"
+			(at 85.09 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 85.09 134.62 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3604,7 +5055,7 @@
 				)
 			)
 		)
-		(property "Value" "220p"
+		(property "Value" "220pF C0G"
 			(at 161.29 30.48 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3614,11 +5065,29 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 165.1 34.5948 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C106210"
+			(at 161.29 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0603JRNPO9BN221"
+			(at 161.29 35.56 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3696,11 +5165,38 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 169.418 119.38 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861178"
+			(at 167.64 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0718RL"
+			(at 167.64 119.38 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 167.64 119.38 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3778,11 +5274,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 165.862 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C723637"
+			(at 167.64 77.47 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0720KL"
+			(at 167.64 77.47 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 167.64 77.47 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3827,9 +5350,9 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC327")
+		(lib_id "Transistor_BJT:BC857BS")
 		(at 152.4 83.82 180)
-		(unit 1)
+		(unit 2)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3838,7 +5361,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a3e6be6b-42ef-4d4f-9514-21006a7f0b6c")
-		(property "Reference" "Q9"
+		(property "Reference" "Q5"
 			(at 147.32 82.5499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3849,7 +5372,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC327"
+		(property "Value" "BCM857BS"
 			(at 147.32 85.0899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3860,7 +5383,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 147.32 81.915 0)
 			(hide yes)
 			(show_name no)
@@ -3871,6 +5394,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C105887"
+			(at 152.4 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM857BS,115"
+			(at 152.4 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit B (was Q9 on the original board)"
+			(at 152.4 83.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "http://www.onsemi.com/pub_link/Collateral/BC327-D.PDF"
@@ -3918,28 +5468,28 @@
 				)
 			)
 		)
+		(pin "4"
+			(uuid "67990ef9-5fb9-41ef-b705-dc033fafc5c4")
+		)
+		(pin "5"
+			(uuid "6c1f46b5-6e9f-400c-9e4a-0003f5de1c3d")
+		)
 		(pin "3"
-			(uuid "c5122416-a4c0-48ea-b2fe-cd0a0053d465")
-		)
-		(pin "2"
-			(uuid "4106d452-7307-4267-885e-852e95dd5429")
-		)
-		(pin "1"
-			(uuid "4cd4708a-283f-4e83-84ec-5000308be6b0")
+			(uuid "f888823a-a2ba-4fad-a427-9ae8590f6ea1")
 		)
 		(instances
 			(project "studer-vca"
 				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/96c0ee1f-adc4-4f4c-8682-471b07774168"
-					(reference "Q9")
-					(unit 1)
+					(reference "Q5")
+					(unit 2)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC337")
+		(lib_id "Transistor_BJT:BC847BS")
 		(at 152.4 114.3 180)
-		(unit 1)
+		(unit 2)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3948,7 +5498,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "a5045f74-1f45-4560-9238-91a9b1f1fa00")
-		(property "Reference" "Q11"
+		(property "Reference" "Q7"
 			(at 147.32 113.0299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3959,7 +5509,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC337"
+		(property "Value" "BCM847BS"
 			(at 147.32 115.5699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3970,7 +5520,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 147.32 112.395 0)
 			(hide yes)
 			(show_name no)
@@ -3981,6 +5531,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C396099"
+			(at 152.4 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM847BS,115"
+			(at 152.4 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit B (was Q11 on the original board)"
+			(at 152.4 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
@@ -4028,26 +5605,26 @@
 				)
 			)
 		)
-		(pin "2"
-			(uuid "a57f5dcf-f101-4cee-91b6-0d0ffadfaa46")
+		(pin "5"
+			(uuid "ac257de7-d249-4957-929f-b979be212b37")
+		)
+		(pin "4"
+			(uuid "49934fcc-4bd4-403d-92ae-68699aa9f1ba")
 		)
 		(pin "3"
-			(uuid "e9d4c441-3f34-4238-85b1-e7f36c51a5b8")
-		)
-		(pin "1"
-			(uuid "77e6c6f2-875e-4866-90ac-e524cd5d02e4")
+			(uuid "90725778-fa73-4a0e-b901-e3b28e15bb65")
 		)
 		(instances
 			(project "studer-vca"
 				(path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/96c0ee1f-adc4-4f4c-8682-471b07774168"
-					(reference "Q11")
-					(unit 1)
+					(reference "Q7")
+					(unit 2)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC337")
+		(lib_id "Transistor_BJT:BC817")
 		(at 85.09 45.72 90)
 		(unit 1)
 		(body_style 1)
@@ -4068,7 +5645,7 @@
 				)
 			)
 		)
-		(property "Value" "BC337"
+		(property "Value" "BC817-40"
 			(at 85.09 39.37 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4078,7 +5655,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 86.995 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -4089,6 +5666,24 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C52801"
+			(at 85.09 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BC817-40,215"
+			(at 85.09 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
@@ -4136,14 +5731,14 @@
 				)
 			)
 		)
-		(pin "3"
-			(uuid "a406b2a0-1556-4427-aa6b-2b5055eba953")
-		)
 		(pin "2"
-			(uuid "7b71c3d7-364e-4aaa-866e-bd131e85fcb7")
+			(uuid "9b8eb848-c3f3-4e2c-96ba-a4205f634c57")
 		)
 		(pin "1"
-			(uuid "71efa4ea-4186-4e1e-88e2-d3427e91e24d")
+			(uuid "2a8fab40-ad11-4234-9508-c3169d12f857")
+		)
+		(pin "3"
+			(uuid "b6b7137f-5495-4c3b-b40e-132b81bad3a1")
 		)
 		(instances
 			(project "studer-vca"
@@ -4188,11 +5783,38 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 142.748 106.68 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C723637"
+			(at 140.97 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0720KL"
+			(at 140.97 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 140.97 106.68 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4270,11 +5892,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 170.942 50.8 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861215"
+			(at 172.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD071RL"
+			(at 172.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 172.72 50.8 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4351,11 +6000,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 131.572 95.25 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C705741"
+			(at 133.35 95.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD071K5L"
+			(at 133.35 95.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 133.35 95.25 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4432,11 +6108,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 135.382 106.68 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2828721"
+			(at 137.16 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ARG05BTC9001N"
+			(at 137.16 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 137.16 106.68 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4514,11 +6217,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 73.152 124.46 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C543682"
+			(at 74.93 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERA-3VEB82R0V"
+			(at 74.93 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 74.93 124.46 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4596,11 +6326,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 83.312 64.77 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C543682"
+			(at 85.09 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERA-3VEB82R0V"
+			(at 85.09 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 85.09 64.77 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4678,11 +6435,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 83.312 114.3 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861082"
+			(at 85.09 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0710RL"
+			(at 85.09 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 85.09 114.3 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4758,11 +6542,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 134.62 62.738 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861082"
+			(at 134.62 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD0710RL"
+			(at 134.62 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 134.62 60.96 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4840,11 +6651,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 148.59 37.338 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C860442"
+			(at 148.59 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRB07560RL"
+			(at 148.59 35.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 148.59 35.56 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4910,7 +6748,7 @@
 				)
 			)
 		)
-		(property "Value" "TL072"
+		(property "Value" "OPA1642"
 			(at 180.34 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4920,11 +6758,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 			(at 180.34 22.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C67640"
+			(at 180.34 22.86 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "OPA1642AIDR"
+			(at 180.34 22.86 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "orig. TL072 (JLC basic TL072CDT C6961 fits too)"
+			(at 180.34 22.86 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5018,11 +6883,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 179.07 116.078 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C543682"
+			(at 179.07 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERA-3VEB82R0V"
+			(at 179.07 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 179.07 114.3 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5099,11 +6991,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 131.572 106.68 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C513565"
+			(at 133.35 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD074K7L"
+			(at 133.35 106.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 133.35 106.68 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5181,11 +7100,38 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 87.122 55.88 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861215"
+			(at 88.9 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD071RL"
+			(at 88.9 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 88.9 55.88 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5260,11 +7206,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 110.49 61.468 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C309653"
+			(at 110.49 59.69 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD073K3L"
+			(at 110.49 59.69 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "thin film 0.1% 25ppm"
+			(at 110.49 59.69 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5309,7 +7282,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC337")
+		(lib_id "Transistor_BJT:BC847BS")
 		(at 128.27 114.3 180)
 		(unit 1)
 		(body_style 1)
@@ -5331,7 +7304,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BC337"
+		(property "Value" "BCM847BS"
 			(at 123.19 115.5699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5342,7 +7315,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 			(at 123.19 112.395 0)
 			(hide yes)
 			(show_name no)
@@ -5353,6 +7326,33 @@
 					(italic yes)
 				)
 				(justify left)
+			)
+		)
+		(property "LCSC" "C396099"
+			(at 128.27 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BCM847BS,115"
+			(at 128.27 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "matched pair, unit A (was Q7 on the original board)"
+			(at 128.27 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
@@ -5401,13 +7401,13 @@
 			)
 		)
 		(pin "2"
-			(uuid "3f0e8d31-3182-4f60-8e69-0c398868450a")
-		)
-		(pin "3"
-			(uuid "b6b00e80-1a14-453d-9c1c-3ba90cd1e460")
+			(uuid "988c0701-7894-4275-95ca-3aabcaab7dea")
 		)
 		(pin "1"
-			(uuid "d4d57ec4-ec13-49f8-baf9-88af661d44d4")
+			(uuid "ee75dfc9-6343-4594-a2c0-b776654cffa0")
+		)
+		(pin "6"
+			(uuid "cc765dcf-612f-4b21-a744-def82ec35375")
 		)
 		(instances
 			(project "studer-vca"

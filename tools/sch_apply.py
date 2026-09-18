@@ -20,7 +20,8 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 from sch_model import Design, on_segment
-from kicad_net import netlist
+from kicad_net import netlist, load_alias
+ALIAS = load_alias()
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.join(HERE, 'studer-vca.kicad_sch')
@@ -92,7 +93,7 @@ def load_design():
     for sname, sh in d.sheets.items():
         for s in sh.symbols:
             if not s['ref'] or s['ref'].startswith('#'): continue
-            for num, p, ang in sh.pins(s): where[(s['ref'], num)] = (sh, p, ang)
+            for num, p, ang in sh.pins(s): where[ALIAS.get((s['ref'], num), (s['ref'], num))] = (sh, p, ang)
     return d, pin_net, names, where
 
 

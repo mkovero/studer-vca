@@ -169,7 +169,9 @@ class Design:
         for n in list(parent):
             if isinstance(n, tuple) and n[0] in ('NET', 'LOCAL'):
                 names[f(n)].add(n[-1] if n[0] == 'NET' else n[2])
-        pin_net = {k: f(v) for k, v in pin_node.items()}
+        from kicad_net import load_alias
+        alias = load_alias()
+        pin_net = {alias.get(k, k): f(v) for k, v in pin_node.items()}
         # label -> net, so callers can delete labels on a given net
         self.label_net = [(sh, l, f((sname, l['p']))) for sname, sh in self.sheets.items() for l in sh.labels]
         return pin_net, names

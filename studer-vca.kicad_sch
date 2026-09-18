@@ -1222,7 +1222,7 @@
 				)
 			)
 		)
-		(property "Value" "Conn_01x12_Pin"
+		(property "Value" "Studer edge 1-6/17-22"
 			(at 145.542 87.376 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1232,11 +1232,38 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "studer-vca:Studer_Edge_12of22_P2.54mm"
 			(at 120.65 88.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 120.65 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 120.65 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "module pins 1-6, 17-22 on 2.54 mm"
+			(at 120.65 88.9 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
