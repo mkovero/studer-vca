@@ -6443,4 +6443,28 @@
 			)
 		)
 	)
+	(global_label "NET5"
+		(shape passive)
+		(at 140.97 87.63 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "098486ca-7caa-4f04-97da-51ef057152ba")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 140.97 87.63 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
 )
