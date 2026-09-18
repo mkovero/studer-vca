@@ -19,6 +19,8 @@ Choices (stock/basic status checked against JLC's catalogue, Sept 2026):
 Core pairs become one dual symbol each (KiCad BC847BS/BC857BS, same pin
 geometry as the BJT symbols, so wiring is untouched):
   Q4 = A:Q4 B:Q8   Q5 = A:Q5 B:Q9   Q6 = A:Q6 B:Q10   Q7 = A:Q7 B:Q11
+One-shot: it converts the original BC337/BC327 symbols, so run it on the
+pre-conversion sheets only (commit 3b8cf7a state).
 tools/ref_alias.csv maps new ref.pin -> original board ref.pin so pcb_nets /
 sch_apply keep comparing against the traced board.
 """
@@ -51,6 +53,8 @@ THIN = {
 PARTS = {  # ref -> (value, footprint, LCSC, MPN, note)
     'C1': ('10nF C0G', 'Capacitor_SMD:C_0805_2012Metric', 'C97905', 'GRM2195C1H103JA01D', ''),
     'C2': ('10nF C0G', 'Capacitor_SMD:C_0805_2012Metric', 'C97905', 'GRM2195C1H103JA01D', ''),
+    'R9': ('22M', 'Resistor_SMD:R_0805_2012Metric', 'C3013338', 'FRG0805F2205TS',
+           'orig. 21.5M 1% (measured 21.493M); 21.5M not stocked, 22M 1% +2.4%'),
     'C3': ('220pF C0G', 'Capacitor_SMD:C_0603_1608Metric', 'C106210', 'CC0603JRNPO9BN221', ''),
     'U1': ('NJM4580E', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C3000516', 'NJM4580E-TE1',
            'orig. RC4559; 4580 is its JRC successor'),
@@ -142,7 +146,7 @@ def main():
             at = kid(n, 'at'); atxt = f'(at {at[1]} {at[2]} 0)'
             fp, lcsc, mpn, note, value = None, None, None, '', None
             newref, unit, pmap = ref, None, None
-            if ref.startswith('R'):
+            if ref.startswith('R') and ref not in PARTS:
                 v = s['value']
                 if v in THIN:
                     lcsc, mpn = THIN[v]; fp = R0805 if v == '9k' else R0603

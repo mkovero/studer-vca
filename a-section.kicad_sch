@@ -2025,7 +2025,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "21M??"
+		(property "Value" "22M"
 			(at 180.34 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2036,7 +2036,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 176.022 92.71 90)
 			(hide yes)
 			(show_name no)
@@ -2047,7 +2047,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C3013338"
 			(at 177.8 92.71 0)
 			(hide yes)
 			(effects
@@ -2056,7 +2056,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "FRG0805F2205TS"
 			(at 177.8 92.71 0)
 			(hide yes)
 			(effects
@@ -2065,7 +2065,7 @@
 				)
 			)
 		)
-		(property "Note" "value '21M??' unconfirmed - check original part"
+		(property "Note" "orig. 21.5M 1% (measured 21.493M); 21.5M not stocked, 22M 1% +2.4%"
 			(at 177.8 92.71 0)
 			(hide yes)
 			(effects
