@@ -1,3 +1,2 @@
 # Follow-up probe steps, shown first in overlay/probe.html.
 # anchor: target target ... | title      (leading '!' = re-check even if implied)
-! 38: 42 43 100 97 24 28 29 30 | U2.6 (pin 4 -IN node): what else is on it? sim says pin 4 must see ~2.8k

@@ -150,7 +150,7 @@ class Design:
                     items.append(p)
                     if s['ref'] and not s['ref'].startswith('#'):
                         pin_node[(s['ref'], num)] = P(p)
-                    elif s['lib_id'].startswith('power:'):
+                    elif s['lib_id'].startswith('power:') and s['value'] != 'PWR_FLAG':
                         u(P(p), ('NET', s['value']))
             for l in sh.labels:
                 items.append(l['p'])

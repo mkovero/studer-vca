@@ -33,11 +33,12 @@ def load_extra(path=EXTRA):
 
 
 def load_probes(path=PROBE_CSV):
-    """-> list of (a, b, beep: bool, note)."""
+    """-> list of (a, b, beep: bool, note). beep 'visual' = trace seen by eye but
+    open to the meter (damaged copper on the bare board): counts as connected."""
     if not os.path.exists(path): return []
     out = []
     for r in csv.DictReader(open(path)):
-        out.append((int(r['a']), int(r['b']), r['beep'].strip().lower() in ('1', 'y', 'yes', 'beep'), r.get('note', '')))
+        out.append((int(r['a']), int(r['b']), r['beep'].strip().lower() in ('1', 'y', 'yes', 'beep', 'visual'), r.get('note', '')))
     return out
 
 

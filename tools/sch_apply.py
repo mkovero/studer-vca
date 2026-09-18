@@ -155,7 +155,19 @@ def main():
     want = {}
     for i, net in enumerate(board):
         for pin in net: want[tuple(pin.split('.'))] = i
-    log = []
+    class Log(list):
+        def append(self, x): super().append(x); print(x, flush=True)
+    log = Log()
+
+    # 0. safety: our connectivity model must agree with KiCad before editing
+    from sch_model import check
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, 'n.net')
+        subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o', out, ROOT],
+                       check=True, capture_output=True)
+        bad = check(Design(ROOT), netlist(out)[1])
+    if bad:
+        sys.exit(f'schematic model disagrees with kicad-cli, not editing: {bad[:5]}')
 
     # 1. local labels -> global labels
     d, *_ = load_design()
@@ -180,6 +192,7 @@ def main():
         for s in sh.symbols:
             r = s['ref']
             if not r or r.startswith('#') or len(sh.pins(s)) != 3: continue
+            if any(k[0] == r for k in ALIAS): continue   # renumbered SMD symbols: pins 1/3 aren't C/E
             a, b = (r, '1'), (r, '3')
             if a not in want or b not in want or want[a] == want[b]: continue
             if not (on(a, want[b]) and on(b, want[a]) and not on(a, want[a]) and not on(b, want[b])):
@@ -291,7 +304,6 @@ def main():
             log.append(f'label {nm!r} on {k[0]}.{k[1]} ({os.path.basename(sh.path)})')
     if not args.dry_run: ed.write()
 
-    print('\n'.join(log))
     if args.dry_run: return
 
     # 4. verify with kicad-cli

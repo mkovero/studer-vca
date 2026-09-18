@@ -7,9 +7,9 @@ a,b,beep,note
 11,64,1,step2 NET4
 11,58,1,step2 NET4
 11,56,1,step2 NET4
-31,42,0,step3 J1.4
-31,100,0,step3 J1.4
-31,97,0,step3 J1.4
+31,42,visual,trace visible but copper broken on the bare board (user)
+31,100,visual,trace visible but copper broken on the bare board (user)
+31,97,visual,trace visible but copper broken on the bare board (user)
 42,100,1,C3.2 to core collectors
 42,97,1,C3.2 to core collectors
 31,38,1,J1.4 to U2.6
@@ -98,3 +98,11 @@ a,b,beep,note
 124,105,0,R31.1 vs Q6.B
 124,193,0,R31.1 vs GND
 124,11,0,R31.1 vs NET1
+38,42,visual,trace visible but copper broken on the bare board (user)
+38,43,0,U2.6 recheck
+38,100,visual,trace visible but copper broken on the bare board (user)
+38,97,visual,trace visible but copper broken on the bare board (user)
+38,24,0,U2.6 recheck
+38,28,0,U2.6 recheck
+38,29,0,U2.6 recheck
+38,30,0,U2.6 recheck
