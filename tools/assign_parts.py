@@ -11,7 +11,7 @@ Choices (stock/basic status checked against JLC's catalogue, Sept 2026):
               translinear core share a die, replacing the hand-matched potted set
   Q1,Q3,Q12,Q13  BC817-40, Q2 BC807-40 (SOT-23; BC337/BC327 equivalents)
   U1, U3      NJM4580E: JRC's successor to the 4559 (no 4559 at JLC)
-  U2          OPA1642AIDR: pin-compatible JFET upgrade of the signal-path TL072
+  U2          TL072CDT (original part; an OPA1642 locked up in simulation)
   U4          LM78L62ACZ TO-92 - no 6.2 V 78L in SMD/at JLC; hand-solder
   J1          project footprint: 22-position 2.54 mm edge row, pins 1-6 and
               17-22 fitted (the Studer module pin-out)
@@ -60,8 +60,8 @@ PARTS = {  # ref -> (value, footprint, LCSC, MPN, note)
            'orig. RC4559; 4580 is its JRC successor'),
     'U3': ('NJM4580E', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C3000516', 'NJM4580E-TE1',
            'orig. RC4559; 4580 is its JRC successor'),
-    'U2': ('OPA1642', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C67640', 'OPA1642AIDR',
-           'orig. TL072 (JLC basic TL072CDT C6961 fits too)'),
+    'U2': ('TL072', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C6961', 'TL072CDT',
+           'original part (JLC basic); OPA1642 locked up in simulation'),
     'U4': ('LM78L62ACZ', 'Package_TO_SOT_THT:TO-92_Inline', '', 'LM78L62ACZ',
            'no 6.2 V 78L at JLC: hand-solder TO-92 (L78L06 SOT-89 would give 6.0 V)'),
     'J1': ('Studer edge 1-6/17-22', 'studer-vca:Studer_Edge_12of22_P2.54mm', '', '',

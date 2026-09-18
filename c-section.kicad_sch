@@ -6748,7 +6748,7 @@
 				)
 			)
 		)
-		(property "Value" "OPA1642"
+		(property "Value" "TL072"
 			(at 180.34 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6769,7 +6769,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C67640"
+		(property "LCSC" "C6961"
 			(at 180.34 22.86 0)
 			(hide yes)
 			(effects
@@ -6778,7 +6778,7 @@
 				)
 			)
 		)
-		(property "MPN" "OPA1642AIDR"
+		(property "MPN" "TL072CDT"
 			(at 180.34 22.86 0)
 			(hide yes)
 			(effects
@@ -6787,7 +6787,7 @@
 				)
 			)
 		)
-		(property "Note" "orig. TL072 (JLC basic TL072CDT C6961 fits too)"
+		(property "Note" "original part (JLC basic); OPA1642 locked up in simulation"
 			(at 180.34 22.86 0)
 			(hide yes)
 			(effects

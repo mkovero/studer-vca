@@ -4,7 +4,7 @@
   orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
   smd   - SMD build as assigned: BC817-40/BC807-40, BCM847BS/BCM857BS
           (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
-          OPA1642 (TI OPA164x model), R9 = 22M
+          TL072, R9 = 22M (OPA164x model kept for experiments)
 
 around the README bench rig: +-15 V, pin 3 -> 3k -> GND, pin 4 -> 3k -> source,
 pin 1 = CV source with 10k pulldown, pin 2 -> 10k -> GND, pin 17 -> inverting
@@ -39,7 +39,7 @@ BUILDS = {
                  opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='21.5M'),
     'smd': dict(q=lambda orig, val: {'BC817-40': 'BC817-40', 'BC807-40': 'BC807-40',
                                      'BCM847BS': 'BC847B', 'BCM857BS': 'BC857B'}[val],
-                opamp={'U1': 'RC4559', 'U2': 'OPA164x', 'U3': 'RC4559'}, r9='22M'),
+                opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='22M'),
 }
 
 
