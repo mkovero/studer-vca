@@ -278,6 +278,15 @@ def main():
         for i, (x, y) in enumerate(holes): w.writerow([i, round(x, 1), round(y, 1)])
     render_holemap(B, os.path.join(args.out, 'holemap.png'))
     dsu, groups, junctions, dangling = trace_nets(B, [h for (r, _), h in pm.items() if r == 'J1'])
+    # bare-board continuity measurements override the drawing
+    from probe_plan import load_probes, plan, write_html
+    measured = load_probes()
+    traced_root = [dsu.find(i) for i in range(len(holes))]
+    opens_vs_drawing = [(a, b, n) for a, b, beep, n in measured if not beep and traced_root[a] == traced_root[b]]
+    for a, b, beep, _ in measured:
+        if beep: dsu.union(a, b)
+    groups = defaultdict(list)
+    for i in range(len(holes)): groups[dsu.find(i)].append(i)
 
     comps, nets = sch_netlist(args.sch)
     sch_net_of = {}
@@ -339,7 +348,17 @@ def main():
             gaps.append(f'{name}: ' + ' | '.join(' '.join(v) for v in roots.values()))
             issues.append(dict(kind='gap', title=name, detail=' | '.join(' '.join(v) for v in roots.values()),
                                holes=[pm[(r, p_)] for r, p_, _ in nodes if (r, p_) in pm]))
-    lines = [f'# pin 1<->last swapped vs pinmap.csv to fit schematic: {" ".join(swapped) or "-"}',
+    steps = plan(issues, pm, dsu, measured)
+    write_html(os.path.join(args.out, 'probe.html'), B, steps)
+    with open(os.path.join(args.out, 'probe_plan.txt'), 'w') as f:
+        for st in steps:
+            f.write(f"step {st['n']} [{st['kind']}] {st['title']}\n  anchor {st['anchor']} {' '.join(st['pins'][st['anchor']])}\n")
+            for k, t in enumerate(st['targets'], 1):
+                f.write(f"  {k}. hole {t} {' '.join(st['pins'][t])}\n")
+    lines = [f'# probes: {len(measured)} measured, {sum(b for _, _, b, _ in measured)} beep; '
+             f'{len(steps)} probe steps left (overlay/probe.html)',
+             *[f'# MEASURED OPEN but drawn connected: holes {a}-{b} {n}' for a, b, n in opens_vs_drawing],
+             f'# pin 1<->last swapped vs pinmap.csv to fit schematic: {" ".join(swapped) or "-"}',
              f'# {len(ok)} PCB nets agree fully with schematic', '',
              f'## ADD ({len(add)}): PCB connects schematic-unconnected pins', *add, '',
              f'## CONFLICT ({len(conflict)}): PCB merges distinct schematic nets', *conflict, '',
