@@ -127,7 +127,7 @@ def trace_nets(B, big_pads=()):
     tree = cKDTree(holes)
     yy, xx = np.mgrid[-TOUCH:TOUCH + 1, -TOUCH:TOUCH + 1]
     disk = (xx ** 2 + yy ** 2) <= TOUCH ** 2
-    dangling, junctions = [], []
+    dangling, junctions, edges = [], [], []
     for layer, key in (('top', 'red'), ('bot', 'blue')):
         m = cv2.morphologyEx((B[key] > 0).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
         lab, ldsu, marks = stroke_labels(m, holes)
@@ -151,9 +151,50 @@ def trace_nets(B, big_pads=()):
             if not c: continue
             hs = sorted(hs)
             for h in hs[1:]: dsu.union(hs[0], h)
+            # spanning tree along the stroke (shortest links) for edge-level edits
+            left, tree_ = set(hs[1:]), {hs[0]}
+            while left:
+                u, v = min(((u, v) for u in tree_ for v in left),
+                           key=lambda e: np.hypot(*(holes[e[0]] - holes[e[1]])))
+                edges.append((layer, u, v)); tree_.add(v); left.discard(v)
+    B['_edges'] = edges
     groups = defaultdict(list)
     for i in range(n): groups[dsu.find(i)].append(i)
     return dsu, groups, junctions, dangling
+
+
+def apply_measurements(edges, measured, n):
+    """Cut traced hole-hole links so every measured open pair is separated.
+    On the traced path between the pair, the longest link not confirmed by a
+    measured beep is cut, repeatedly. Returns the cut edges."""
+    conf = DSU(n)
+    for a, b, beep, _ in measured:
+        if beep: conf.union(a, b)
+    adj = defaultdict(set)
+    for _, u, v in edges: adj[u].add(v); adj[v].add(u)
+    for a, b, beep, _ in measured:
+        if beep: adj[a].add(b); adj[b].add(a)
+    info = {frozenset((u, v)): (l, u, v) for l, u, v in edges}
+    cut = []
+    def path(a, b):
+        prev = {a: None}; q = [a]
+        for x in q:
+            if x == b: break
+            for y in adj[x]:
+                if y not in prev: prev[y] = x; q.append(y)
+        if b not in prev: return None
+        p = [b]
+        while prev[p[-1]] is not None: p.append(prev[p[-1]])
+        return p
+    for a, b, beep, _ in measured:
+        if beep: continue
+        while (p := path(a, b)):
+            cand = [(u, v) for u, v in zip(p, p[1:])
+                    if frozenset((u, v)) in info and conf.find(u) != conf.find(v)]
+            if not cand: break  # contradiction between measurements
+            u, v = cand[0] if len(cand) == 1 else max(cand, key=lambda e: abs(e[0] - e[1]))
+            adj[u].discard(v); adj[v].discard(u); cut.append(info.pop(frozenset((u, v))))
+    return cut
 
 
 def load_pinmap(path, B, snap=12):
@@ -283,6 +324,11 @@ def main():
     measured = load_probes()
     traced_root = [dsu.find(i) for i in range(len(holes))]
     opens_vs_drawing = [(a, b, n) for a, b, beep, n in measured if not beep and traced_root[a] == traced_root[b]]
+    cut = apply_measurements(B['_edges'], measured, len(holes))
+    dsu = DSU(len(holes))
+    cutset = {frozenset((u, v)) for _, u, v in cut}
+    for _, u, v in B['_edges']:
+        if frozenset((u, v)) not in cutset: dsu.union(u, v)
     for a, b, beep, _ in measured:
         if beep: dsu.union(a, b)
     groups = defaultdict(list)
@@ -358,6 +404,7 @@ def main():
     lines = [f'# probes: {len(measured)} measured, {sum(b for _, _, b, _ in measured)} beep; '
              f'{len(steps)} probe steps left (overlay/probe.html)',
              *[f'# MEASURED OPEN but drawn connected: holes {a}-{b} {n}' for a, b, n in opens_vs_drawing],
+             *[f'# traced link cut to honour measurements: {l} holes {u}-{v}' for l, u, v in cut],
              f'# pin 1<->last swapped vs pinmap.csv to fit schematic: {" ".join(swapped) or "-"}',
              f'# {len(ok)} PCB nets agree fully with schematic', '',
              f'## ADD ({len(add)}): PCB connects schematic-unconnected pins', *add, '',

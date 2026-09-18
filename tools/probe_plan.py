@@ -41,6 +41,15 @@ def load_probes(path=PROBE_CSV):
 
 def plan(issues, pm, dsu, measured):
     done = {frozenset((a, b)) for a, b, _, _ in measured}
+    # pairs already implied by measurements: same beep-group, or groups with a measured open
+    par = {}
+    def f(x):
+        while par.get(x, x) != x: x = par[x]
+        return x
+    for a, b, beep, _ in measured:
+        if beep: par[f(a)] = f(b)
+    opens = {frozenset((f(a), f(b))) for a, b, beep, _ in measured if not beep}
+    known = lambda a, b: f(a) == f(b) or frozenset((f(a), f(b))) in opens
     pins = {}
     for (r, p), h in pm.items(): pins.setdefault(h, []).append(f'{r}.{p}')
     j1 = {h for (r, _), h in pm.items() if r == 'J1'}
@@ -66,7 +75,7 @@ def plan(issues, pm, dsu, measured):
             expect = 'schematic says connected, tracing says not'
         else:
             continue
-        targets = [t for t in targets if frozenset((anchor, t)) not in done]
+        targets = [t for t in targets if frozenset((anchor, t)) not in done and not known(anchor, t)]
         for t in targets: done.add(frozenset((anchor, t)))
         if targets:
             steps.append(dict(n=len(steps) + 1, kind=it['kind'], title=it['title'], expect=expect,

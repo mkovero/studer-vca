@@ -144,9 +144,9 @@ Q9,3,113,721,438,C linked to Q10.C
 Q6,1,97,625,531,E pad shared w/ Q7
 Q6,2,105,660,566,E pad shared w/ Q7
 Q6,3,98,621,599,E pad shared w/ Q7
-Q7,1,102,642,699,C/E by geometry
-Q7,2,99,610,662,C/E by geometry
-Q7,3,101,647,627,C/E by geometry
+Q7,1,99,610,662,B = hole 102 (probed: on R33.1); E pad shared w/ Q6
+Q7,2,102,642,699,B = hole 102 (probed: on R33.1); E pad shared w/ Q6
+Q7,3,101,647,627,B = hole 102 (probed: on R33.1); E pad shared w/ Q6
 Q10,1,111,696,534,E pad shared w/ Q11
 Q10,2,115,729,570,E pad shared w/ Q11
 Q10,3,112,694,605,E pad shared w/ Q11
