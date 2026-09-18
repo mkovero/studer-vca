@@ -1,0 +1,185 @@
+ref,pin,hole,x,y,note
+R1,1,0,84,319,auto-flip
+R1,2,1,87,366,auto-flip
+R2,1,2,88,410,auto-flip
+R2,2,3,83,606,auto-flip
+R3,1,8,125,461,auto-flip
+R3,2,9,122,508,auto-flip
+R4,1,4,84,653,auto-flip
+R4,2,5,82,701,auto-flip
+C1,1,6,124,306,auto-flip
+C1,2,7,124,401,auto-flip
+C2,1,10,119,560,auto-flip
+C2,2,11,120,652,auto-flip
+R5,1,44,353,324,auto-flip
+R5,2,52,401,324,auto-flip
+R6,1,45,353,372,auto-flip
+R6,2,53,400,372,auto-flip
+R7,1,46,351,419,auto-flip
+R7,2,54,400,420,auto-flip
+R8,1,47,352,455,auto-flip
+R8,2,55,399,455,auto-flip
+R9,1,48,351,502,auto-flip
+R9,2,56,398,504,auto-flip
+R10,1,40,349,538,auto-flip
+R10,2,57,397,539,auto-flip
+R11,1,41,349,572,auto-flip
+R11,2,58,398,576,auto-flip
+R12,1,50,385,620,auto-flip
+R12,2,51,383,670,auto-flip
+C3,1,42,348,620,auto-flip
+C3,2,43,349,660,auto-flip
+R13,1,65,434,635,auto-flip
+R13,2,71,478,636,auto-flip
+R14,1,66,431,670,auto-flip
+R14,2,72,478,672,auto-flip
+R15,1,59,429,706,auto-flip
+R15,2,73,479,705,auto-flip
+R26,1,119,783,344,auto-flip
+R26,2,129,829,345,auto-flip
+R27,1,120,782,380,auto-flip
+R27,2,138,830,380,auto-flip
+R28,1,121,781,415,auto-flip
+R28,2,130,829,416,auto-flip
+R29,1,122,780,463,auto-flip
+R29,2,131,829,464,auto-flip
+R30,1,123,780,498,auto-flip
+R30,2,132,828,498,auto-flip
+R31,1,124,779,547,auto-flip
+R31,2,133,827,545,auto-flip
+R32,1,125,779,584,auto-flip
+R32,2,134,827,583,auto-flip
+R33,1,126,776,629,auto-flip
+R33,2,135,824,631,auto-flip
+R34,1,127,777,666,auto-flip
+R34,2,136,824,666,auto-flip
+R35,1,128,775,702,auto-flip
+R35,2,137,823,701,auto-flip
+R36,1,140,866,394,auto-flip
+R36,2,141,864,441,auto-flip
+R37,1,142,864,477,auto-flip
+R37,2,143,863,523,auto-flip
+R38,1,144,862,558,auto-flip
+R38,2,145,862,607,auto-flip
+R39,1,146,861,644,auto-flip
+R39,2,147,860,691,auto-flip
+R40,1,153,914,406,auto-flip
+R40,2,159,961,407,auto-flip
+R41,1,154,913,441,auto-flip
+R41,2,160,960,442,auto-flip
+R42,1,155,912,477,auto-flip
+R42,2,161,959,478,auto-flip
+R43,1,156,912,512,auto-flip
+R43,2,162,962,517,auto-flip
+R44,1,148,910,561,auto-flip
+R44,2,163,958,561,auto-flip
+R45,1,149,908,608,auto-flip
+R45,2,164,958,609,auto-flip
+R46,1,150,907,656,auto-flip
+R46,2,165,956,658,auto-flip
+R47,1,168,996,442,auto-flip
+R47,2,169,995,491,auto-flip
+R48,1,181,1080,494,auto-flip
+R48,2,186,1126,482,auto-flip
+R49,1,188,1142,397,auto-flip
+R49,2,189,1139,446,auto-flip
+R50,1,139,867,345,auto-flip
+R50,2,152,914,346,auto-flip
+R16,1,74,519,339,auto-flip
+R16,2,84,568,339,auto-flip
+R17,1,75,521,374,auto-flip
+R17,2,85,567,375,auto-flip
+R18,1,76,520,410,auto-flip
+R18,2,86,567,411,auto-flip
+R19,1,77,518,458,auto-flip
+R19,2,87,566,458,auto-flip
+R20,1,78,517,493,auto-flip
+R20,2,88,565,494,auto-flip
+R21,1,79,517,540,auto-flip
+R21,2,89,565,541,auto-flip
+R22,1,80,516,577,auto-flip
+R22,2,90,563,578,auto-flip
+R23,1,81,514,625,auto-flip
+R23,2,91,563,626,auto-flip
+R24,1,82,515,660,auto-flip
+R24,2,92,562,661,auto-flip
+R25,1,83,515,696,auto-flip
+R25,2,93,563,696,auto-flip
+U1,1,14,161,308,pin1 = dot top-left
+U1,2,15,161,355,pin1 = dot top-left
+U1,3,16,160,402,pin1 = dot top-left
+U1,4,17,158,451,pin1 = dot top-left
+U1,5,35,303,454,pin1 = dot top-left
+U1,6,34,304,406,pin1 = dot top-left
+U1,7,33,305,358,pin1 = dot top-left
+U1,8,32,303,310,pin1 = dot top-left
+U2,1,18,159,511,pin1 = dot top-left
+U2,2,19,158,558,pin1 = dot top-left
+U2,3,20,157,605,pin1 = dot top-left
+U2,4,21,156,653,pin1 = dot top-left
+U2,5,39,300,655,pin1 = dot top-left
+U2,6,38,299,608,pin1 = dot top-left
+U2,7,37,299,562,pin1 = dot top-left
+U2,8,36,300,514,pin1 = dot top-left
+U3,1,170,1004,528,pin1 = dot top-left
+U3,2,171,1006,577,pin1 = dot top-left
+U3,3,172,1005,623,pin1 = dot top-left
+U3,4,173,1005,672,pin1 = dot top-left
+U3,5,192,1149,673,pin1 = dot top-left
+U3,6,191,1149,624,pin1 = dot top-left
+U3,7,190,1148,577,pin1 = dot top-left
+U3,8,194,1152,530,pin1 = dot top-left
+Q4,1,94,629,339,E pad shared w/ Q5
+Q4,2,103,662,377,E pad shared w/ Q5
+Q4,3,95,626,412,E pad shared w/ Q5
+Q5,1,100,646,507,C linked to Q6.C
+Q5,2,96,614,471,C linked to Q6.C
+Q5,3,104,651,434,C linked to Q6.C
+Q8,1,109,699,343,E pad shared w/ Q9
+Q8,2,118,734,378,E pad shared w/ Q9
+Q8,3,110,698,415,E pad shared w/ Q9
+Q9,1,114,720,509,C linked to Q10.C
+Q9,2,107,685,472,C linked to Q10.C
+Q9,3,113,721,438,C linked to Q10.C
+Q6,1,97,625,531,E pad shared w/ Q7
+Q6,2,105,660,566,E pad shared w/ Q7
+Q6,3,98,621,599,E pad shared w/ Q7
+Q7,1,102,642,699,C/E by geometry
+Q7,2,99,610,662,C/E by geometry
+Q7,3,101,647,627,C/E by geometry
+Q10,1,111,696,534,E pad shared w/ Q11
+Q10,2,115,729,570,E pad shared w/ Q11
+Q10,3,112,694,605,E pad shared w/ Q11
+Q11,1,117,716,702,C/E by geometry
+Q11,2,108,681,666,C/E by geometry
+Q11,3,116,719,628,C/E by geometry
+Q1,1,60,449,337,C/E guessed
+Q1,2,68,486,373,C/E guessed
+Q1,3,61,448,409,C/E guessed
+Q2,1,67,469,504,C/E guessed
+Q2,2,62,435,469,C/E guessed
+Q2,3,69,471,435,C/E guessed
+Q3,1,63,445,528,C/E guessed
+Q3,2,70,481,564,C/E guessed
+Q3,3,64,445,597,C/E guessed
+Q12,1,175,1033,445,C/E guessed
+Q12,2,178,1068,408,C/E guessed
+Q12,3,185,1104,446,C/E guessed
+Q13,1,177,1069,348,C/E guessed
+Q13,2,184,1106,385,C/E guessed
+Q13,3,187,1144,351,C/E guessed
+U4,1,158,962,370,VO -> R41 trace
+U4,2,167,1000,334,middle
+U4,3,174,1032,374,VI -> R40/R47 trace
+J1,1,13,134,708,module pin 1
+J1,2,22,175,711,module pin 2
+J1,3,25,221,714,module pin 3
+J1,4,31,273,712,module pin 4
+J1,5,,319,714,pad 5 not detected
+J1,6,49,365,715,module pin 6
+J1,7,151,893,725,module pin 17
+J1,8,157,941,725,module pin 18
+J1,9,166,987,728,module pin 19
+J1,10,176,1043,729,module pin 20
+J1,11,183,1078,726,module pin 21
+J1,12,193,1131,731,module pin 22
