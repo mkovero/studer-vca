@@ -1663,16 +1663,6 @@
 	)
 	(wire
 		(pts
-			(xy 86.36 64.77) (xy 86.36 67.31)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec18e793-8e8c-4208-9ae7-f2de45762142")
-	)
-	(wire
-		(pts
 			(xy 116.84 54.61) (xy 124.46 54.61)
 		)
 		(stroke
@@ -1721,7 +1711,8 @@
 		)
 		(uuid "fa639bd8-5231-41d3-9b54-e4650a6f27db")
 	)
-	(label "NET4"
+	(global_label "NET4"
+		(shape passive)
 		(at 177.8 100.33 0)
 		(effects
 			(font
@@ -1731,7 +1722,8 @@
 		)
 		(uuid "30522ac5-2361-4654-bdca-a9f98f94f920")
 	)
-	(label "NET5"
+	(global_label "NET5"
+		(shape passive)
 		(at 86.36 49.53 0)
 		(effects
 			(font
@@ -1741,7 +1733,8 @@
 		)
 		(uuid "515fc9e9-1b0d-4de7-87d3-f1c8f322a396")
 	)
-	(label "BIAS IN"
+	(global_label "BIAS IN"
+		(shape passive)
 		(at 177.8 63.5 180)
 		(effects
 			(font
@@ -1751,7 +1744,8 @@
 		)
 		(uuid "700973f9-be73-4c3c-820d-018ad0f65bb9")
 	)
-	(label "CV ADJ"
+	(global_label "CV ADJ"
+		(shape passive)
 		(at 71.12 71.12 0)
 		(effects
 			(font
@@ -1761,7 +1755,8 @@
 		)
 		(uuid "e552c8ec-a145-40b5-ae27-99856a43cf30")
 	)
-	(label "CV"
+	(global_label "CV"
+		(shape passive)
 		(at 82.55 104.14 0)
 		(effects
 			(font
@@ -3948,6 +3943,174 @@
 					(reference "R3")
 					(unit 1)
 				)
+			)
+		)
+	)
+	(global_label "R19_2"
+		(shape passive)
+		(at 92.71 95.25 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "eb50cb76-9037-456c-8033-57cb5fd56082")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 92.71 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "R19_2"
+		(shape passive)
+		(at 86.36 64.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "45c7cad9-f1df-4b09-9987-49806f1d8c36")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 86.36 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "Q6_B"
+		(shape passive)
+		(at 116.84 54.61 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8eda03a2-498f-4618-a81d-ccbd845bee5e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 116.84 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "Q2_E"
+		(shape passive)
+		(at 205.74 92.71 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ffe0e51f-3076-4f1a-97d6-a5611cbfbc7a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 205.74 92.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "NET4"
+		(shape passive)
+		(at 191.77 68.58 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b5660b1f-0000-44eb-92e8-b5529eaf8456")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 191.77 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 104.14 54.61 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2b5528c9-f991-434e-a7aa-83e86b86e2cf")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 104.14 54.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 72.39 128.27 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f9bb2400-10eb-4f46-a597-4634f9176f1e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 72.39 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
 			)
 		)
 	)

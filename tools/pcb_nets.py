@@ -341,6 +341,16 @@ def main():
     swapped = resolve_orientation(pm, notes, dsu, sch_net_of, nets)
     by_hole = defaultdict(list)
     for (r, p), h in pm.items(): by_hole[h].append(f'{r}.{p}')
+    # final board netlist (pins per PCB net) for tools/sch_apply.py
+    conf = DSU(len(holes))
+    for a, b, beep, _ in measured:
+        if beep: conf.union(a, b)
+    import json
+    out_nets = defaultdict(list)
+    for (r, p), h in sorted(pm.items()): out_nets[dsu.find(h)].append(f'{r}.{p}')
+    json.dump(dict(nets=[sorted(v) for v in out_nets.values()],
+                   note='pins per PCB net; measured probes override the drawing'),
+              open(os.path.join(args.out, 'pcb_netlist.json'), 'w'), indent=1)
     render_netmap(B, pm, dsu, os.path.join(args.out, 'netmap.png'))
 
     with open(os.path.join(args.out, 'pcb_nets.txt'), 'w') as f:
