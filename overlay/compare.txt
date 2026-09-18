@@ -10,13 +10,11 @@
 # traced link cut to honour measurements: bot holes 99-102
 # traced link cut to honour measurements: bot holes 93-99
 # pin 1<->last swapped vs pinmap.csv to fit schematic: C1 C2 C3 R3 R6 R11 R12 R13 R14 R16 R18 R19 R20 R22 R24 R25 R26 R27 R29 R30 R32 R38 R39 R40 R41 R42 R43 R47 R50
-# 50 PCB nets agree fully with schematic
+# 51 PCB nets agree fully with schematic
 
 ## ADD (0): PCB connects schematic-unconnected pins
 
-## CONFLICT (1): PCB merges distinct schematic nets
-holes 31,38,42,97,100
-    IN-: C3.2 J1.4 U2.6; Net-(Q5A-C1): Q5.1 Q6.1
+## CONFLICT (0): PCB merges distinct schematic nets
 
 ## GAP (0): schematic net split across PCB nets
 
