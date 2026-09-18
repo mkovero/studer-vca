@@ -1,14 +1,17 @@
-# probes: 33 measured, 23 beep; 14 probe steps left (overlay/probe.html)
+# probes: 68 measured, 50 beep; 7 probe steps left (overlay/probe.html)
 # MEASURED OPEN but drawn connected: holes 31-42 step3 J1.4
 # MEASURED OPEN but drawn connected: holes 31-100 step3 J1.4
 # MEASURED OPEN but drawn connected: holes 31-97 step3 J1.4
 # MEASURED OPEN but drawn connected: holes 166-175 J1.9 group
 # MEASURED OPEN but drawn connected: holes 166-186 J1.9 group
 # MEASURED OPEN but drawn connected: holes 166-192 J1.9 group
+# MEASURED OPEN but drawn connected: holes 102-99 Q7 group
+# MEASURED OPEN but drawn connected: holes 102-81 Q7 group
+# MEASURED OPEN but drawn connected: holes 102-92 Q7 group
 # pin 1<->last swapped vs pinmap.csv to fit schematic: C1 C2 C3 Q2 Q13 R3 R6 R11 R12 R13 R14 R16 R18 R19 R20 R22 R25 R26 R27 R29 R30 R32 R38 R39 R40 R41 R42 R43 R47 R50
 # 22 PCB nets agree fully with schematic
 
-## ADD (17): PCB connects schematic-unconnected pins
+## ADD (16): PCB connects schematic-unconnected pins
 A/CV += J1.1   [holes 9,13]
     already: A/CV: R3.1
 +15V += J1.11   [holes 0,32,36,60,153,183,194]
@@ -38,7 +41,6 @@ Net-(R32-Pad1) += R29.1   [holes 131,134,143,144]
     already: Net-(R32-Pad1): R32.1 R37.2 R38.2
 Net-(U3A--) += R48.1   [holes 148,171,181]
     already: Net-(U3A--): R44.1 U3.2
-(new net) += U3.6 U3.7   [holes 190,191]
 
 ## CONFLICT (12): PCB merges distinct schematic nets
 holes 7,35,78,79,172,193
@@ -56,9 +58,9 @@ holes 5,17,21,149,150,155,156,169,173,176
 holes 37,40,41,195
     Net-(R10-Pad1): R10.1 R11.2; C/BIAS OUT: U2.7
     + unconnected: J1.5
-holes 166,175,186,192
+holes 166,175,186,190,191,192
     +15V: Q12.1; -15V: R48.2
-    + unconnected: J1.9 U3.5
+    + unconnected: J1.9 U3.5 U3.6 U3.7
 holes 57,63,66,68,74,75,129,138,139
     Net-(Q1-B): Q1.2 R16.2 R17.1; Net-(Q3-C): Q3.1 R10.2 R14.2
     + unconnected: R26.1 R27.1 R50.2

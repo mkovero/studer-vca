@@ -32,3 +32,38 @@ a,b,beep,note
 166,175,0,J1.9 group
 166,186,0,J1.9 group
 166,192,0,J1.9 group
+175,183,0,Q12.1 vs +15V
+175,186,1,Q12.1 vs R48.2
+175,192,1,Q12.1 vs U3.5
+186,176,0,R48.2 vs -15V
+186,192,1,R48.2 vs U3.5
+166,190,1,J1.9 vs U3.7
+166,191,1,J1.9 vs U3.6
+166,182,0,J1.9 vs via
+166,179,0,J1.9 vs via
+166,180,0,J1.9 vs via
+68,63,1,Q1.B/Q3.C group
+68,57,1,Q1.B/Q3.C group
+68,66,1,Q1.B/Q3.C group
+68,74,1,Q1.B/Q3.C group
+68,75,1,Q1.B/Q3.C group
+68,129,1,Q1.B/Q3.C group
+68,138,1,Q1.B/Q3.C group
+68,139,1,Q1.B/Q3.C group
+96,87,1,NET5
+96,88,1,NET5
+102,99,0,Q7 group
+102,81,0,Q7 group
+102,92,0,Q7 group
+102,93,1,Q7 group
+102,126,1,Q7 group
+65,59,1,NET1 group
+65,82,1,NET1 group
+65,83,1,NET1 group
+65,136,1,NET1 group
+65,137,1,NET1 group
+65,147,1,NET1 group
+77,45,1,R19 to U1A out
+77,14,1,R19 to U1A out
+77,15,1,R19 to U1A out
+141,142,1,NET3
