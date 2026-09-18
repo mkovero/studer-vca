@@ -1,9 +1,4 @@
 # Follow-up probe steps, shown first in overlay/probe.html.
 # anchor: target target ... | title
-42: 100 97 | C3.2 vs core collectors Q5/Q6
-31: 43 38 51 50 30 | where does J1.4 (-IN) go?
-175: 183 186 192 | Q12.1: +15V (J1.11)? R48.2? U3.5?
-186: 176 192 | R48.2: -15V (J1.10)? U3.5?
-166: 190 191 182 179 180 | where does J1.9 (-ref out) go? U3.7/U3.6/vias
-99: 81 92 | Q7 other leg (hole 99): R23.1? R24.2?
-93: 82 92 | R25.1 vs both ends of R24
+51: 39 25 43 | where does R12.1 go? U2.5 / J1.3 / C3.1
+43: 50 | C3.1 vs R12.2

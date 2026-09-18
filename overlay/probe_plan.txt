@@ -1,25 +1,17 @@
-step 1 [follow-up] Q7 other leg (hole 99): R23.1? R24.2?
-  anchor 99 Q7.2
-  1. hole 81 R23.1
-  2. hole 92 R24.2
-step 2 [follow-up] R25.1 vs both ends of R24
-  anchor 93 R25.1
-  1. hole 82 R24.1
-  2. hole 92 R24.2
-step 3 [gap] +15V
-  anchor 60 Q1.1
-  1. hole 175 Q12.1
-step 4 [gap] -15V
-  anchor 5 R4.2
-  1. hole 186 R48.2
-step 5 [gap] C/IN+
-  anchor 64 Q3.3
-  1. hole 51 R12.1
-  2. hole 65 R13.2
-  3. hole 39 U2.5
-step 6 [gap] C/NET2
-  anchor 128 R35.1
-  1. hole 147 R39.1
-step 7 [gap] Net-(U1B-+)
-  anchor 7 C1.1
-  1. hole 77 R19.2
+step 1 [follow-up] where does R12.1 go? U2.5 / J1.3 / C3.1
+  anchor 51 R12.1
+  1. hole 39 U2.5
+  2. hole 25 J1.3
+  3. hole 43 C3.1
+step 2 [follow-up] C3.1 vs R12.2
+  anchor 43 C3.1
+  1. hole 50 R12.2
+step 3 [conflict] C/IN+ + C/NET4 + C/NET1 + C/NET2 + A/NET4
+  anchor 11 C2.1
+  1. hole 65 R13.2
+  2. hole 59 R15.1
+  3. hole 82 R24.1
+  4. hole 83 R25.2
+  5. hole 136 R34.2
+  6. hole 137 R35.2
+  7. hole 147 R39.1
