@@ -1,57 +1,41 @@
-step 1 [follow-up] C3.2 vs core collectors Q5/Q6
-  anchor 42 C3.2
-  1. hole 100 Q5.1
-  2. hole 97 Q6.1
-step 2 [follow-up] where does J1.4 (-IN) go?
-  anchor 31 J1.4
-  1. hole 43 C3.1
-  2. hole 38 U2.6
-  3. hole 51 R12.1
-  4. hole 50 R12.2
-  5. hole 30 via/unassigned
-step 3 [conflict] -15V + Net-(R42-Pad2)
-  anchor 176 J1.10
-  1. hole 5 R4.2
-  2. hole 155 R42.2
-  3. hole 156 R43.2
-  4. hole 149 R45.1
-  5. hole 150 R46.1
-  6. hole 169 R47.1
-  7. hole 17 U1.4
-  8. hole 21 U2.4
-  9. hole 173 U3.4
-step 4 [conflict] Net-(R10-Pad1) + C/BIAS OUT
-  anchor 195 J1.5
-  1. hole 40 R10.1
-  2. hole 41 R11.2
-  3. hole 37 U2.7
-step 5 [conflict] +15V + -15V
-  anchor 166 J1.9
-  1. hole 175 Q12.1
+step 1 [follow-up] Q12.1: +15V (J1.11)? R48.2? U3.5?
+  anchor 175 Q12.1
+  1. hole 183 J1.11
   2. hole 186 R48.2
   3. hole 192 U3.5
-step 6 [conflict] Net-(Q1-B) + Net-(Q3-C)
+step 2 [follow-up] R48.2: -15V (J1.10)? U3.5?
+  anchor 186 R48.2
+  1. hole 176 J1.10
+  2. hole 192 U3.5
+step 3 [follow-up] where does J1.9 (-ref out) go? U3.7/U3.6/vias
+  anchor 166 J1.9
+  1. hole 190 U3.7
+  2. hole 191 U3.6
+  3. hole 182 via/unassigned
+  4. hole 179 via/unassigned
+  5. hole 180 via/unassigned
+step 4 [conflict] Net-(Q1-B) + Net-(Q3-C)
   anchor 68 Q1.2
   1. hole 63 Q3.1
   2. hole 57 R10.2
   3. hole 66 R14.2
   4. hole 74 R16.2
   5. hole 75 R17.1
-  6. hole 129 R26.2
+  6. hole 129 R26.1
   7. hole 138 R27.1
   8. hole 139 R50.2
-step 7 [conflict] C/NET5 + A/NET5
+step 5 [conflict] C/NET5 + A/NET5
   anchor 96 Q5.2
   1. hole 87 R19.1
   2. hole 88 R20.1
-step 8 [conflict] Net-(Q7-B) + Net-(R24-Pad2)
+step 6 [conflict] Net-(Q7-B) + Net-(R24-Pad2)
   anchor 102 Q7.1
   1. hole 99 Q7.2
   2. hole 81 R23.1
   3. hole 92 R24.2
   4. hole 93 R25.1
   5. hole 126 R33.1
-step 9 [conflict] C/IN+ + C/NET1 + C/NET2
+step 7 [conflict] C/IN+ + C/NET1 + C/NET2
   anchor 65 R13.2
   1. hole 59 R15.1
   2. hole 82 R24.1
@@ -59,31 +43,28 @@ step 9 [conflict] C/IN+ + C/NET1 + C/NET2
   4. hole 136 R34.2
   5. hole 137 R35.2
   6. hole 147 R39.1
-step 10 [conflict] Net-(U1B-+) + Net-(U1A--)
+step 8 [conflict] Net-(U1B-+) + Net-(U1A--)
   anchor 77 R19.2
   1. hole 45 R6.2
   2. hole 14 U1.1
   3. hole 15 U1.2
-step 11 [conflict] D/NET3 + C/NET3
+step 9 [conflict] D/NET3 + C/NET3
   anchor 141 R36.2
   1. hole 142 R37.1
-step 12 [gap] +15V
+step 10 [gap] +15V
   anchor 60 Q1.1
   1. hole 175 Q12.1
-step 13 [gap] -15V
+step 11 [gap] -15V
   anchor 5 R4.2
   1. hole 186 R48.2
-step 14 [gap] C/IN+
+step 12 [gap] C/IN+
   anchor 64 Q3.3
   1. hole 51 R12.1
   2. hole 65 R13.2
   3. hole 39 U2.5
-step 15 [gap] C/IN-
-  anchor 42 C3.2
-  1. hole 38 U2.6
-step 16 [gap] C/NET2
+step 13 [gap] C/NET2
   anchor 128 R35.1
   1. hole 147 R39.1
-step 17 [gap] Net-(U1B-+)
+step 14 [gap] Net-(U1B-+)
   anchor 7 C1.1
   1. hole 77 R19.2

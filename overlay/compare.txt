@@ -1,8 +1,11 @@
-# probes: 11 measured, 8 beep; 17 probe steps left (overlay/probe.html)
+# probes: 33 measured, 23 beep; 14 probe steps left (overlay/probe.html)
 # MEASURED OPEN but drawn connected: holes 31-42 step3 J1.4
 # MEASURED OPEN but drawn connected: holes 31-100 step3 J1.4
 # MEASURED OPEN but drawn connected: holes 31-97 step3 J1.4
-# pin 1<->last swapped vs pinmap.csv to fit schematic: C1 C2 C3 Q2 Q13 R3 R6 R11 R12 R13 R14 R16 R18 R19 R20 R22 R25 R27 R29 R30 R32 R38 R39 R40 R41 R42 R43 R47 R50
+# MEASURED OPEN but drawn connected: holes 166-175 J1.9 group
+# MEASURED OPEN but drawn connected: holes 166-186 J1.9 group
+# MEASURED OPEN but drawn connected: holes 166-192 J1.9 group
+# pin 1<->last swapped vs pinmap.csv to fit schematic: C1 C2 C3 Q2 Q13 R3 R6 R11 R12 R13 R14 R16 R18 R19 R20 R22 R25 R26 R27 R29 R30 R32 R38 R39 R40 R41 R42 R43 R47 R50
 # 22 PCB nets agree fully with schematic
 
 ## ADD (17): PCB connects schematic-unconnected pins
@@ -30,7 +33,7 @@ Net-(Q2-E) += R7.2   [holes 54,67,70,71]
 (new net) += Q4.1 R16.1 R28.1   [holes 84,94,121]
 Net-(R21-Pad2) += Q6.2 R30.2   [holes 89,90,105,123]
     already: Net-(R21-Pad2): R21.2 R22.1
-(new net) += Q8.1 R18.1 R26.1   [holes 86,109,119]
+(new net) += Q8.1 R18.1 R26.2   [holes 86,109,119]
 Net-(R32-Pad1) += R29.1   [holes 131,134,143,144]
     already: Net-(R32-Pad1): R32.1 R37.2 R38.2
 Net-(U3A--) += R48.1   [holes 148,171,181]
@@ -44,8 +47,8 @@ holes 7,35,78,79,172,193
 holes 11,56,58,64
     C/IN+: Q3.3; C/NET4: R11.1; A/NET4: R9.2
     + unconnected: C2.1
-holes 31,42,97,100
-    C/IN-: C3.2; Net-(Q5-C): Q5.1 Q6.1
+holes 31,38,42,97,100
+    C/IN-: C3.2 U2.6; Net-(Q5-C): Q5.1 Q6.1
     + unconnected: J1.4
 holes 5,17,21,149,150,155,156,169,173,176
     -15V: R4.2 R47.1 U1.4 U2.4 U3.4; Net-(R42-Pad2): R42.2 R43.2 R45.1 R46.1
@@ -58,7 +61,7 @@ holes 166,175,186,192
     + unconnected: J1.9 U3.5
 holes 57,63,66,68,74,75,129,138,139
     Net-(Q1-B): Q1.2 R16.2 R17.1; Net-(Q3-C): Q3.1 R10.2 R14.2
-    + unconnected: R26.2 R27.1 R50.2
+    + unconnected: R26.1 R27.1 R50.2
 holes 87,88,96
     C/NET5: Q5.2; A/NET5: R19.1 R20.1
 holes 81,92,93,99,102,126
@@ -72,11 +75,10 @@ holes 14,15,45,77
 holes 141,142
     D/NET3: R36.2; C/NET3: R37.1
 
-## GAP (6): schematic net split across PCB nets
+## GAP (5): schematic net split across PCB nets
 +15V: Q1.1 R1.1 R40.2 U1.8 U2.8 U3.8 | Q12.1
 -15V: R4.2 R47.1 U1.4 U2.4 U3.4 | R48.2
 C/IN+: Q3.3 | R12.1 | R13.2 | U2.5
-C/IN-: C3.2 | U2.6
 C/NET2: R35.1 | R39.1
 Net-(U1B-+): C1.1 U1.5 | R19.2
 
