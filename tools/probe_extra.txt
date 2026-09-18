@@ -1,4 +1,4 @@
 # Follow-up probe steps, shown first in overlay/probe.html.
 # anchor: target target ... | title
-51: 39 25 43 | where does R12.1 go? U2.5 / J1.3 / C3.1
-43: 50 | C3.1 vs R12.2
+167: 193 176 183 157 166 177 | U4.2 (78L62 GND pin): GND? -15V? +15V? REF+? REF-? Q13.E?
+124: 96 105 193 11 | R31.1: NET5 (Q5.B)? Q6.B? GND? NET1?

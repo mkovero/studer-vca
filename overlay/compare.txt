@@ -1,4 +1,4 @@
-# probes: 89 measured, 62 beep; 0 probe steps left (overlay/probe.html)
+# probes: 89 measured, 62 beep; 2 probe steps left (overlay/probe.html)
 # MEASURED OPEN but drawn connected: holes 31-42 step3 J1.4
 # MEASURED OPEN but drawn connected: holes 31-100 step3 J1.4
 # MEASURED OPEN but drawn connected: holes 31-97 step3 J1.4
