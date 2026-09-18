@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Build ngspice decks of the module from the KiCad schematic, in two builds:
+
+  orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
+  smd   - SMD build as assigned: BC817-40/BC807-40, BCM847BS/BCM857BS
+          (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
+          OPA1642 (TI OPA164x model), R9 = 22M
+
+around the README bench rig: +-15 V, pin 3 -> 3k -> GND, pin 4 -> 3k -> source,
+pin 1 = CV source with 10k pulldown, pin 2 -> 10k -> GND, pin 17 -> inverting
+I-to-V (3k || 150p), bias servo on pins 5/6 (C203 10u, 4.3x TL072, 1N4148,
+R214 4.7k, C204 1u, R215 680k).
+
+Models are fetched on first use into overlay/sim/models (vendor files, not
+committed): Philips BJT models from the KiCad community SPICE library and
+TI's RC4559/TL072/OPA164x macro-models.
+"""
+import os, re, subprocess, sys, tempfile, urllib.request
+from collections import defaultdict
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from kicad_net import netlist, load_alias
+
+HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SIMDIR = os.path.join(HERE, 'overlay', 'sim')
+MODELS = os.path.join(SIMDIR, 'models')
+KSL = 'https://raw.githubusercontent.com/kicad-spice-library/KiCad-Spice-Library/master/Models'
+FETCH = {
+    'BJT.lib': f'{KSL}/Transistor/BJT/BJT.lib',
+    'rc4559.mod': f'{KSL}/Manufacturer/Texas%20Instruments/rc4559.mod',
+    'tl072.mod': f'{KSL}/Manufacturer/Texas%20Instruments/tl072.mod',
+    'opa1642.zip': 'https://www.ti.com/lit/zip/sbom627',
+}
+ORIG_Q = {'Q1': 'BC337-40', 'Q2': 'BC327-40', 'Q3': 'BC337-40', 'Q4': 'BC337-40', 'Q5': 'BC327-40',
+          'Q6': 'BC327-40', 'Q7': 'BC337-40', 'Q8': 'BC337-40', 'Q9': 'BC327-40', 'Q10': 'BC327-40',
+          'Q11': 'BC337-40', 'Q12': 'BC337-40', 'Q13': 'BC337-40'}
+BUILDS = {
+    'orig': dict(q=lambda orig, val: ORIG_Q[orig],
+                 opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='21.5M'),
+    'smd': dict(q=lambda orig, val: {'BC817-40': 'BC817-40', 'BC807-40': 'BC807-40',
+                                     'BCM847BS': 'BC847B', 'BCM857BS': 'BC857B'}[val],
+                opamp={'U1': 'RC4559', 'U2': 'OPA164x', 'U3': 'RC4559'}, r9='22M'),
+}
+
+
+def fetch_models():
+    os.makedirs(MODELS, exist_ok=True)
+    for f, url in FETCH.items():
+        p = os.path.join(MODELS, f)
+        if not os.path.exists(p):
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            open(p, 'wb').write(urllib.request.urlopen(req, timeout=60).read())
+    if not os.path.exists(os.path.join(MODELS, 'OPA164x.LIB')):
+        import zipfile
+        with zipfile.ZipFile(os.path.join(MODELS, 'opa1642.zip')) as z:
+            open(os.path.join(MODELS, 'OPA164x.LIB'), 'wb').write(z.read('OPA164x.LIB'))
+    # only the models used, so ngspice doesn't parse 300 kB of BJTs
+    want = {'BC337-40', 'BC327-40', 'BC817-40', 'BC807-40', 'BC847B', 'BC857B'}
+    out, keep = [], False
+    for ln in open(os.path.join(MODELS, 'BJT.lib'), errors='replace'):
+        m = re.match(r'\.model\s+(\S+)', ln, re.I)
+        if m: keep = m.group(1) in want
+        elif not ln.startswith('+'): keep = False
+        if keep: out.append(ln)
+    open(os.path.join(MODELS, 'bjt_used.lib'), 'w').writelines(out)
+    open(os.path.join(SIMDIR, '.spiceinit'), 'w').write('set ngbehavior=psa\n')
+
+
+def spice_val(v):
+    v = v.split()[0].replace('Ω', '')
+    m = re.match(r'^([\d.]+)([RkKMmunp]?)(F|)$', v) or re.match(r'^([\d.]+)([RkKMmunp])([\d]*)$', v)
+    if not m: raise ValueError(v)
+    num, suf = m.group(1), m.group(2)
+    if len(m.groups()) == 3 and m.group(3) and m.group(3).isdigit():   # 4k7 style
+        num = f'{num}.{m.group(3)}'
+    mult = {'R': '', '': '', 'k': 'k', 'K': 'k', 'M': 'Meg', 'm': 'm', 'u': 'u', 'n': 'n', 'p': 'p'}[suf]
+    return num + mult
+
+
+def export_netlist():
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, 'n.net')
+        subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o', out,
+                        os.path.join(HERE, 'studer-vca.kicad_sch')], check=True, capture_output=True)
+        comps, nets = netlist(out, alias=False)
+    return comps, nets
+
+
+def node_name(n):
+    n = n.strip('/').replace(' ', '_')
+    if n in ('GND', '+15V', '-15V'): return {'GND': '0', '+15V': 'vp', '-15V': 'vn'}[n]
+    n = n.replace('+', 'p').replace('-', 'm')
+    return 'n_' + re.sub(r'[^A-Za-z0-9_]', '_', n).lower()
+
+
+def module_deck(build):
+    """Subcircuit lines for the module; ports = J1 pins 1..12."""
+    comps, nets = export_netlist()
+    alias = load_alias()
+    B = BUILDS[build]
+    pins = defaultdict(dict)   # ref -> {pin: (node, function)}
+    for name, nodes in nets.items():
+        nn = node_name(name)
+        for r, p, f in nodes: pins[r][p] = (nn, f or '')
+    L = []
+    j1 = [pins['J1'][str(i)][0] for i in range(1, 13)]
+    for ref in sorted(pins, key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))):
+        if ref.startswith('#') or ref == 'J1': continue
+        c = comps[ref]; val = c['value']; P = pins[ref]
+        if ref[0] in 'RC':
+            v = B['r9'] if ref == 'R9' else val
+            L.append(f'{ref} {P["1"][0]} {P["2"][0]} {spice_val(v)}')
+        elif ref.startswith('Q'):
+            # group pins by unit via function names (C/B/E or C1/B1/E1, C2/B2/E2)
+            units = defaultdict(dict)
+            for p, (n, f) in P.items():
+                m = re.match(r'([CBE])(\d?)', f); units[m.group(2)][m.group(1)] = (n, p)
+            for u, t in units.items():
+                orig = alias.get((ref, t['C'][1]), (ref, t['C'][1]))[0]
+                model = B['q'](orig, val)
+                L.append(f'Q{orig}_{ref}{u} {t["C"][0]} {t["B"][0]} {t["E"][0]} {model}')
+        elif ref in ('U1', 'U2', 'U3'):
+            m = B['opamp'][ref]; n = lambda p: P[p][0]
+            L.append(f'X{ref}A {n("3")} {n("2")} {n("8")} {n("4")} {n("1")} {m}')
+            L.append(f'X{ref}B {n("5")} {n("6")} {n("8")} {n("4")} {n("7")} {m}')
+        elif ref == 'U4':
+            fn = {f.split('_')[0]: n for n, f in P.values()}
+            L.append(f'XU4 {fn["VO"]} {fn["GND"]} {fn["VI"]} REG78L62')
+        else:
+            raise ValueError(ref)
+    return j1, L
+
+
+HEADER = f'''.include {MODELS}/bjt_used.lib
+.include {MODELS}/rc4559.mod
+.include {MODELS}/tl072.mod
+.include {MODELS}/OPA164x.LIB
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100 IBV=100u)
+* 78L62: 6.2 V above its GND pin, ~1.7 V dropout, 3 mA quiescent, input
+* current = output current + quiescent
+.subckt REG78L62 VO GND VI
+B1 int GND V=min(6.2, max(0, V(VI,GND)-1.7))
+Vs int int2 0
+Rreg int2 VO 0.3
+F1 VI GND Vs 1
+Iq VI GND 3m
+.ends
+'''
+
+
+def bench(build, cv='0', pin2='10k', servo=True, ito_v=True, sig_ac=1):
+    """Full deck: module + bench rig. cv/pin2 are SPICE values/strings."""
+    j1, mod = module_deck(build)
+    cv_, adj, inp, inm, bout, bin_, out, refp, refn = j1[:9]
+    rig = [
+        'Vp vp 0 15', 'Vn vn 0 -15',
+        f'Vcv cvsrc 0 DC {cv}', f'Rcv cvsrc {cv_} 1', f'Rcvpd {cv_} 0 10k',
+        f'Radj {adj} 0 {pin2}',
+        f'Rinp {inp} 0 3k',
+        f'Vsig sig 0 DC 0 AC {sig_ac} SIN(0 0.1414 1k)', f'Rinm sig {inm} 3k',
+        f'Rref1 {refp} 0 10Meg', f'Rref2 {refn} 0 10Meg',
+    ]
+    if ito_v:
+        rig += [f'XIV 0 {out} vp vn ivout RC4559', f'R216 ivout {out} 3k', f'C205 ivout {out} 150p']
+    else:
+        rig += [f'Rout {out} 0 10Meg']
+    if servo:
+        rig += [f'C203 {bout} sp 10u', 'R211 sp 0 10k', 'R213 sm 0 10k', 'R212 so sm 33k',
+                'XSV sp sm vp vn so TL072', f'D201 da so D1N4148', f'R214 da {bin_} 4.7k',
+                f'C204 {bin_} 0 1u', f'R215 {bin_} 0 680k']
+    else:
+        rig += [f'Rb5 {bout} 0 10Meg', f'Rb6 {bin_} 0 10Meg']
+    return '\n'.join([f'* studer VCA module, {build} build, bench rig', HEADER, *mod, *rig]) + '\n', j1
+
+
+if __name__ == '__main__':
+    fetch_models()
+    for b in BUILDS:
+        deck, _ = bench(b)
+        open(os.path.join(SIMDIR, f'module_{b}.cir'), 'w').write(deck)
+        print('wrote', os.path.join(SIMDIR, f'module_{b}.cir'))
