@@ -22,6 +22,13 @@ Working notes that aren't in `README.md` (module, bench data, status summary) or
   changed only where probes proved otherwise: R19.2 on U1A output (not U1B+), C3.2 on the core input
   node, Q12.1 / R48.2 / U3.5 one net (neither on a supply), J1.9 = U3.6/U3.7 (U3B follower → REF−),
   R24.2–R25.1 link removed, R39.1 on NET1 (not NET2), NET1 = old NET4 (one net).
+- **Sheets redrawn by function** (2026-09-19, `tools/sch_redraw.py`): A CV input (U1), B input amp +
+  bias (U2, Q1–Q3, R7–R15, R50, C2, C3), C log core (Q4–Q7, R16–R18, R23–R39), D references (U3, U4,
+  Q12, Q13, R40–R49); B had been empty and bias/reference parts were spread over A/C/D. Connectivity
+  unchanged (pin groups compared with the previous netlist). Net renames: `Q1_B` → `CORE_TOP`,
+  `NET1` → `CORE_BOT`, `NET5` → `CV_POS`, `Q6_B` → `CV_NEG`, `R29_1` → `C/CORE_BIAS`; the other
+  pin-named labels (`Q4_C`, `NET2`, `R19_2`, …) are now plain wires with KiCad's auto names. PCB nets
+  renamed in place (no re-route), parity clean. Older notes below use the old names.
 - **Local labels → global labels**: same-named labels on different sheets (NET3/NET4/NET5) were meant
   to connect; KiCad doesn't connect local labels across sheets.
 - **Transistor pinouts from the component photo** (`studer-vca.jpeg`): TO-92 flat face + middle leg
@@ -116,6 +123,9 @@ CV ADJ trim (±9 V wiper through 330 k) moves core idle only 28–40 µA; not th
   run to run — retry from placement and score (unconnected, DRC errors). Default JVM heap is 1/4 of RAM;
   unconstrained multi-threaded runs were OOM-killed on this 22 GB machine → `-Xmx1536m`, ≤ 2 threads.
 - `kicad-cli pcb drc --refill-zones --save-board` is the reliable way to get filled zones into the file.
+- `tools/sch_redraw.py` rewrites all four sub-sheets from its layout tables; hand edits in the sheets
+  are lost on a re-run. After changing symbols by hand, either stop using it or port the change into
+  its tables. It refuses a pin tip lying inside a wire unless listed in `tee_pins`.
 - `tools/assign_parts.py` is one-shot; later part changes (0805, TL072, R46, R21/R22, core types) were
   edited into the sheets directly and mirrored into its tables for the record.
 - The bare board has damaged copper in places — a non-beeping pair can still be a real trace.

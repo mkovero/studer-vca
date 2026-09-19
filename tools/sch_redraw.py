@@ -1,0 +1,427 @@
+"""Redraw the four sub-sheets by function, keeping every symbol (UUID, fields, footprint, LCSC)
+and the connectivity; only placement, wiring, labels and net names change.
+
+  A "CV input"        U1, CV buffer / inverter, CV_POS / CV_NEG dividers
+  B "input and bias"  U2B input amp (BIAS OUT), U2A bias servo buffer, Q1-Q3 rail spreader, R50
+  C "log core"        Q4-Q7 matched pairs, base/collector networks, CORE_BIAS from REF+
+  D "references"      U4 / Q12 / Q13 current sink, U3 REF+ / REF- outputs
+
+Global labels carry the inter-sheet nets (CORE_TOP, CORE_BOT, CV_POS, CV_NEG, IN-, REF+, ...)
+and the edge-connector nets on the root sheet; everything else is wired.
+
+Coordinates below are in units of 1.27 mm. Usage: python3 tools/sch_redraw.py
+(then check: kicad-cli sch export netlist, compare pin groups with the previous netlist).
+"""
+import os, re, sys, uuid
+sys.path.insert(0, os.path.dirname(__file__))
+from sch_model import Sheet, kid, kids
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+U = 1.27
+SHEETS = {  # file: (sheet name, title-block comment)
+    'a-section.kicad_sch': ('A-section "CV input"', 'CV buffer and inverter, core base drive (CV_POS / CV_NEG)'),
+    'b-section.kicad_sch': ('B-section "input and bias"', 'Input amplifier (BIAS OUT), bias servo buffer, core rail spreader'),
+    'c-section.kicad_sch': ('C-section "log core"', 'Complementary log-antilog core, matched pairs Q4-Q7'),
+    'd-section.kicad_sch': ('D-section "references"', 'Current sink (U4, Q12, Q13) and REF+ / REF- outputs'),
+}
+TITLE = 'Studer 1.911.290.81 VCA'
+
+# ---------------------------------------------------------------- layout
+# parts: (ref, unit, x, y, rot, mirror, text side)   text side: R/L (beside), U/D (above/below)
+# wires: polylines of (x, y) or 'REF.PIN'
+# labels: (name, point, direction the label points: L/R/U/D)
+# power: (value, point)
+
+A = dict(
+    offset=(12, 14),
+    parts=[
+        ('R3', 1, 38, 38, 90, None, 'U'), ('C1', 1, 46, 44, 180, None, 'L'),
+        ('U1', 1, 60, 40, 0, None, 'U'),
+        ('R19', 1, 80, 40, 270, None, 'U'), ('R20', 1, 98, 46, 0, None, 'R'),
+        ('R6', 1, 72, 52, 180, None, 'R'),
+        ('U1', 2, 84, 62, 0, 'x', 'D'), ('R5', 1, 84, 56, 90, None, 'U'),
+        ('R2', 1, 66, 66, 0, None, 'R'), ('R1', 1, 58, 72, 90, None, 'U'), ('R4', 1, 66, 78, 0, None, 'R'),
+        ('R22', 1, 100, 62, 270, None, 'U'), ('R21', 1, 108, 68, 180, None, 'R'),
+        ('U1', 3, 130, 50, 0, None, 'R'),
+    ],
+    wires=[
+        [(30, 38), 'R3.1'], ['R3.2', 'U1.3'], [(46, 38), 'C1.2'],
+        ['U1.1', 'R19.2'], ['R19.1', (116, 40)], [(98, 40), 'R20.1'],
+        [(68, 40), (68, 46), (54, 46), 'U1.2'],
+        [(72, 40), 'R6.2'], ['R6.1', (72, 60)],
+        [(60, 60), 'U1.6'], [(76, 60), (76, 56), 'R5.1'], ['R5.2', (94, 56), (94, 62)],
+        [(66, 60), 'R2.1'], ['R2.2', 'R4.1'], [(52, 72), 'R1.1'], ['R1.2', (66, 72)],
+        ['U1.5', (76, 64), (76, 66)],
+        ['U1.7', 'R22.2'], ['R22.1', (116, 62)], [(108, 62), 'R21.2'],
+    ],
+    labels=[('CV', (30, 38), 'L'), ('CV_POS', (116, 40), 'R'), ('CV ADJ', (60, 60), 'L'),
+            ('CV_NEG', (116, 62), 'R')],
+    power=[('GND', 'C1.1'), ('GND', 'R20.2'), ('+15V', (52, 72)), ('-15V', 'R4.2'), ('GND', (76, 66)),
+           ('GND', 'R21.1'), ('+15V', 'U1.8'), ('-15V', 'U1.4')],
+)
+
+B = dict(
+    offset=(12, 0),
+    parts=[
+        ('R12', 1, 20, 74, 0, None, 'L'), ('C3', 1, 20, 82, 0, None, 'L'),
+        ('U2', 2, 36, 72, 0, None, 'U'),
+        ('R10', 1, 46, 50, 180, None, 'R'), ('R11', 1, 46, 94, 180, None, 'R'),
+        ('Q3', 1, 62, 72, 0, 'y', 'L'), ('R13', 1, 68, 80, 0, None, 'R'),
+        ('R8', 1, 84, 90, 90, None, 'U'), ('C2', 1, 90, 96, 180, None, 'L'), ('R9', 1, 96, 96, 0, None, 'R'),
+        ('U2', 1, 108, 88, 0, 'x', 'D'), ('R7', 1, 118, 80, 180, None, 'R'),
+        ('Q1', 1, 128, 52, 0, 'y', 'L'), ('Q2', 1, 128, 64, 180, None, 'L'),
+        ('R14', 1, 138, 50, 180, None, 'R'), ('R15', 1, 138, 76, 180, None, 'R'),
+        ('R50', 1, 146, 34, 0, None, 'R'),
+        ('U2', 3, 30, 108, 0, None, 'R'),
+    ],
+    wires=[
+        [(14, 70), 'U2.5'], [(20, 70), 'R12.1'], ['R12.2', 'C3.1'],
+        [(14, 88), (26, 88), (26, 74), 'U2.6'], ['C3.2', (20, 88)],
+        ['U2.7', (46, 72)], [(44, 72), (44, 66)],
+        [(46, 40), 'R10.2'], ['R10.1', 'R11.2'], ['R11.1', (46, 104)],
+        [(46, 40), (152, 40)], [(46, 104), (152, 104)],
+        ['Q3.3', (60, 40)], ['Q3.2', (60, 104)],
+        ['Q3.1', (126, 72), 'Q2.3'], [(68, 72), 'R13.1'], ['R13.2', (68, 104)],
+        [(80, 90), 'R8.1'], ['R8.2', 'U2.3'], [(90, 90), 'C2.2'], ['C2.1', (90, 104)],
+        [(96, 90), 'R9.1'], ['R9.2', (96, 104)],
+        ['U2.2', (100, 86), (100, 82), (116, 82), (116, 88)], ['U2.1', (118, 88), 'R7.1'],
+        ['R7.2', (118, 72)],
+        ['Q1.2', 'Q2.2'], ['Q1.1', (132, 40)],
+        ['R14.2', (138, 40)], ['R14.1', 'R15.2'], ['Q2.1', (138, 64)], ['R15.1', (138, 104)],
+        ['R50.2', (146, 40)],
+    ],
+    labels=[('IN+', (14, 70), 'L'), ('IN-', (14, 88), 'L'), ('BIAS OUT', (44, 66), 'U'),
+            ('BIAS IN', (80, 90), 'L'), ('REF+', 'R50.1', 'U'),
+            ('CORE_TOP', (152, 40), 'R'), ('CORE_BOT', (152, 104), 'R')],
+    power=[('+15V', 'Q1.3'), ('+15V', 'U2.8'), ('-15V', 'U2.4')],
+)
+
+C = dict(
+    offset=(0, 0),
+    tee_pins=('R29.2', 'R32.2'),
+    parts=[
+        # column A (bases face right)
+        ('R16', 1, 60, 34, 180, None, 'L'),
+        ('Q4', 1, 62, 48, 0, 'y', 'L'), ('Q5', 1, 62, 58, 180, None, 'L'),
+        ('Q6', 1, 62, 72, 0, 'y', 'L'), ('Q7', 1, 62, 82, 180, None, 'L'),
+        ('R25', 1, 60, 98, 0, None, 'L'),
+        # column B
+        ('R26', 1, 140, 34, 0, None, 'R'),
+        ('Q4', 2, 138, 48, 0, None, 'R'), ('Q5', 2, 142, 58, 180, None, 'L'),
+        ('Q6', 2, 142, 72, 0, 'y', 'L'), ('Q7', 2, 138, 82, 0, 'x', 'R'),
+        ('R35', 1, 140, 98, 0, None, 'R'),
+        # top cross-coupling
+        ('R17', 1, 72, 34, 0, None, 'R'), ('R27', 1, 128, 34, 0, None, 'R'),
+        ('R28', 1, 100, 40, 90, None, 'U'), ('R18', 1, 100, 48, 270, None, 'U'),
+        # bottom cross-coupling
+        ('R24', 1, 72, 98, 0, None, 'R'), ('R34', 1, 128, 98, 0, None, 'R'),
+        ('R23', 1, 100, 82, 90, None, 'U'), ('R33', 1, 100, 90, 90, None, 'D'),
+        # Q5B / Q6B bases, CORE_BIAS
+        ('R29', 1, 150, 61, 180, None, 'R'), ('R32', 1, 150, 69, 0, None, 'R'),
+        ('R30', 1, 158, 52, 180, None, 'R'), ('R31', 1, 158, 78, 180, None, 'R'),
+        ('R37', 1, 166, 59, 0, None, 'R'), ('R36', 1, 166, 50, 0, None, 'R'),
+        ('R38', 1, 180, 71, 180, None, 'R'), ('R39', 1, 180, 80, 180, None, 'R'),
+    ],
+    wires=[
+        [(52, 28), (140, 28)], [(52, 106), (180, 106)],
+        # column A
+        [(60, 28), 'R16.2'], ['R16.1', 'Q4.6'], ['Q4.1', 'Q5.1'], ['Q5.6', 'Q6.6'], [(60, 65), (52, 65)],
+        ['Q6.1', 'Q7.1'], ['Q7.6', 'R25.1'], ['R25.2', (60, 106)],
+        # column B
+        [(140, 28), 'R26.1'], ['R26.2', 'Q4.3'], ['Q4.4', 'Q5.4'], ['Q5.3', 'Q6.3'], [(140, 65), (132, 65)],
+        ['Q6.4', 'Q7.4'], ['Q7.3', 'R35.1'], ['R35.2', (140, 106)],
+        # top
+        [(72, 28), 'R17.1'], ['R17.2', (72, 48)], ['Q4.2', 'R18.2'], ['R18.1', (116, 48), (116, 42), (140, 42)],
+        [(60, 40), 'R28.1'], ['R28.2', (122, 40), (122, 48), 'Q4.5'],
+        [(128, 28), 'R27.1'], ['R27.2', (128, 48)],
+        # bottom
+        ['R24.2', (72, 106)], ['R24.1', (72, 82)], ['Q7.2', 'R23.1'], ['R23.2', (116, 82), (116, 88), (140, 88)],
+        [(60, 90), 'R33.1'], ['R33.2', (122, 90), (122, 82), 'Q7.5'],
+        ['R34.2', (128, 106)], ['R34.1', (128, 82)],
+        # Q5B / Q6B bases
+        ['Q5.5', (158, 58), 'R30.1'], [(150, 58), 'R29.2'],
+        ['Q6.5', (158, 72), 'R31.2'], [(150, 72), 'R32.2'],
+        ['R29.1', 'R32.1'], [(150, 65), (180, 65)],
+        ['R37.2', (166, 65)], ['R36.2', 'R37.1'],
+        [(180, 65), 'R38.2'], ['R38.1', 'R39.2'], ['R39.1', (180, 106)],
+    ],
+    labels=[('CORE_TOP', (52, 28), 'L'), ('CORE_BOT', (52, 106), 'L'),
+            ('IN-', (52, 65), 'L'), ('OUT', (132, 65), 'L'),
+            ('CV_POS', 'Q5.2', 'R'), ('CV_NEG', 'Q6.2', 'R'),
+            ('CV_NEG', 'R30.2', 'U'), ('CV_POS', 'R31.1', 'D'), ('REF+', 'R36.1', 'U'),
+            ('~CORE_BIAS', (168, 65), 'R')],
+    power=[],
+)
+
+D = dict(
+    offset=(10, 8),
+    parts=[
+        ('R40', 1, 40, 50, 180, None, 'L'), ('R47', 1, 40, 72, 180, None, 'L'),
+        ('U4', 1, 50, 60, 0, None, 'U'),
+        ('R41', 1, 64, 60, 270, None, 'U'),
+        ('Q12', 1, 80, 60, 0, None, 'R'), ('R49', 1, 72, 68, 180, None, 'L'),
+        ('Q13', 1, 80, 76, 0, None, 'R'),
+        ('R42', 1, 64, 86, 0, None, 'L'), ('R43', 1, 72, 86, 0, None, 'L'),
+        ('R45', 1, 82, 88, 180, None, 'L'), ('R46', 1, 90, 88, 180, None, 'R'),
+        ('U3', 2, 112, 36, 0, None, 'U'),
+        ('R48', 1, 92, 50, 270, None, 'U'), ('R44', 1, 116, 50, 90, None, 'U'),
+        ('U3', 1, 116, 58, 0, 'x', 'D'),
+        ('U3', 3, 140, 80, 0, None, 'R'),
+    ],
+    wires=[
+        ['R40.1', (40, 60), 'U4.3'], [(40, 60), 'R47.2'], ['R47.1', (40, 100)], [(40, 100), (90, 100)],
+        ['U4.2', (50, 100)],
+        ['U4.1', 'R41.2'], ['R41.1', 'Q12.1'], [(72, 60), 'R49.2'], ['R49.1', (72, 76), 'Q13.1'],
+        [(64, 76), (72, 76)], [(64, 76), 'R42.1'], [(72, 76), 'R43.1'], ['R42.2', (64, 100)], ['R43.2', (72, 100)],
+        ['Q12.2', 'Q13.3'], ['Q13.2', 'R45.2'], [(82, 82), (90, 82), 'R46.2'],
+        ['R45.1', (82, 100)], ['R46.1', (90, 100)],
+        ['Q12.3', (82, 34), 'U3.5'], [(82, 50), 'R48.2'], ['R48.1', 'R44.1'], [(106, 50), (106, 56), 'U3.2'],
+        ['R44.2', (124, 50), (124, 58)], ['U3.1', (130, 58)],
+        ['U3.6', (104, 38), (104, 42), (120, 42), (120, 36)], ['U3.7', (126, 36)],
+        ['U3.3', (108, 60), (108, 62)],
+    ],
+    labels=[('REF+', (130, 58), 'R'), ('REF-', (126, 36), 'R')],
+    power=[('+15V', 'R40.2'), ('-15V', (40, 100)), ('GND', (108, 62)), ('PWR_FLAG', (42, 60)),
+           ('+15V', 'U3.8'), ('-15V', 'U3.4')],
+)
+
+LAYOUT = {'a-section.kicad_sch': A, 'b-section.kicad_sch': B, 'c-section.kicad_sch': C, 'd-section.kicad_sch': D}
+
+
+# ---------------------------------------------------------------- helpers
+def uid(): return str(uuid.uuid4())
+def mm(v): return f'{round(v, 4):g}'
+
+
+def block_span(text, node):
+    s = text.rfind('\n', 0, node.start) + 1
+    return text[s:node.end]
+
+
+def font(just=None, hide=False):
+    j = f' (justify {just})' if just else ''
+    h = ' (hide yes)' if hide else ''
+    return f'(effects (font (size 1.27 1.27)){j}{h})'
+
+
+def field_spots(lib_id, x, y, rot, mirror, side, pins):
+    """-> ((rx, ry), (vx, vy), angle, displayed justify) in mm for Reference / Value."""
+    X, Y = x * U, y * U
+    if lib_id in ('Device:R', 'Device:C'):
+        w = 2.8 if lib_id == 'Device:C' else 2.0
+        if rot in (0, 180):
+            dx = w if side == 'R' else -w
+            return (X + dx, Y - 1.27), (X + dx, Y + 1.27), 0, 'left' if side == 'R' else 'right'
+        d = 1.27 if lib_id == 'Device:R' else 2.3
+        if side == 'U': return (X, Y - d - 2.8), (X, Y - d - 0.8), 90, None
+        return (X, Y + d + 0.8), (X, Y + d + 2.8), 90, None
+    if lib_id.startswith('Transistor_BJT'):
+        if side in ('R', 'L'):
+            dx = 4.6 if side == 'R' else -4.6
+            return (X + dx, Y - 1.27), (X + dx, Y + 1.27), 0, 'left' if side == 'R' else 'right'
+        return (X, Y + 7.3), (X, Y + 9.6), 0, None
+    if lib_id.startswith('Amplifier_Operational'):
+        if len(pins) == 2:      # power unit
+            return (X + 0.5, Y - 1.27), (X + 0.5, Y + 1.27), 0, 'left'
+        if side == 'U': return (X, Y - 9.0), (X, Y - 6.6), 0, None
+        return (X, Y + 6.6), (X, Y + 9.0), 0, None
+    if lib_id.startswith('Regulator_Linear'):
+        return (X, Y - 6.35), (X, Y - 3.81), 0, None
+    raise ValueError(lib_id)
+
+
+def stored_justify(disp, rot, mirror):
+    """KiCad applies the symbol's orientation to field justification; undo it."""
+    if disp is None: return None
+    flip = (rot == 180) != (mirror == 'y')
+    if flip: return {'left': 'right', 'right': 'left'}[disp]
+    return disp
+
+
+def place(block, x, y, rot, mirror, path, ref, unit, fields):
+    """Rewrite a symbol block: position, orientation, field spots, instance path."""
+    X, Y = x * U, y * U
+    b = block
+    b = re.sub(r'^(\t\t\(at )[^)]*\)', lambda m: f'{m.group(1)}{mm(X)} {mm(Y)} {rot})', b, count=1, flags=re.M)
+    b = re.sub(r'^\t\t\(mirror [xy]\)\n', '', b, flags=re.M)
+    if mirror:
+        b = re.sub(r'^(\t\t\(at [^)]*\)\n)', lambda m: m.group(1) + f'\t\t(mirror {mirror})\n', b, count=1, flags=re.M)
+    b = re.sub(r'^\t\t\(fields_autoplaced yes\)\n', '', b, flags=re.M)
+
+    def fix_prop(m):
+        name, body = m.group(1), m.group(0)
+        hidden = '(hide yes)' in body
+        if name in fields:
+            (fx, fy), ang, just = fields[name]
+            at = f'(at {mm(fx)} {mm(fy)} {ang})'
+            eff = font(just, hidden)
+        else:
+            at = f'(at {mm(X)} {mm(Y)} 0)'
+            eff = font(None, True)
+        body = re.sub(r'\(at [^)]*\)', at, body, count=1)
+        body = re.sub(r'\(effects(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)', eff, body, count=1)
+        return body
+    b = re.sub(r'\(property "([^"]*)"(?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\)', fix_prop, b)
+    b = re.sub(r'\(instances(?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\)',
+               f'(instances (project "studer-vca" (path "{path}" (reference "{ref}") (unit {unit}))))', b)
+    return b
+
+
+# ---------------------------------------------------------------- main
+def main():
+    root_path = os.path.join(HERE, 'studer-vca.kicad_sch')
+    root = Sheet(root_path)
+    root_uuid = kid(root.root, 'uuid')[1]
+    sheet_uuid = {}
+    for sh in kids(root.root, 'sheet'):
+        f = [p[2] for p in kids(sh, 'property') if p[1] == 'Sheetfile'][0]
+        sheet_uuid[f] = kid(sh, 'uuid')[1]
+
+    # every symbol block and library symbol, from all sheets
+    blocks, libs, lib_pins, pwr_tpl = {}, {}, {}, {}
+    file_uuid = {}
+    for f in SHEETS:
+        sh = Sheet(os.path.join(HERE, f))
+        file_uuid[f] = kid(sh.root, 'uuid')[1]
+        ls = kid(sh.root, 'lib_symbols')
+        for s in (kids(ls, 'symbol') if ls else []):
+            libs[s[1]] = block_span(sh.text, s)
+        lib_pins.update(sh.lib)
+        for s in sh.symbols:
+            txt = block_span(sh.text, s['node'])
+            if s['ref'].startswith('#'):
+                pwr_tpl.setdefault(s['lib_id'], txt)
+            else:
+                blocks[(s['ref'], s['unit'])] = (s, txt)
+    for s in root.symbols:
+        if s['ref'].startswith('#'): pwr_tpl.setdefault(s['lib_id'], block_span(root.text, s['node']))
+    ls = kid(root.root, 'lib_symbols')
+    for s in kids(ls, 'symbol'): libs.setdefault(s[1], block_span(root.text, s))
+
+    used = set()
+    pwr_n = {'#PWR': 100, '#FLG': 100}   # above the root sheet's numbers
+    probe = Sheet(os.path.join(HERE, 'c-section.kicad_sch'))  # borrowed for its pin maths
+    probe.lib = lib_pins
+
+    outputs = {}
+    for f, L in LAYOUT.items():
+        ox, oy = L['offset']
+        path = f'/{root_uuid}/{sheet_uuid[f]}'
+        pins, out_syms, lib_ids = {}, [], set()
+
+        def pin_list(lib_id, unit, x, y, rot, mirror):
+            d = dict(lib_id=lib_id, unit=unit, x=x * U, y=y * U, rot=rot, mirror=mirror)
+            return [(n, (round(p[0] / 100 / U, 3), round(p[1] / 100 / U, 3)), a) for n, p, a in probe.pins(d)]
+
+        for ref, unit, x, y, rot, mir, side in L['parts']:
+            x += ox; y += oy
+            s, txt = blocks[(ref, unit)]
+            used.add((ref, unit))
+            pl = pin_list(s['lib_id'], unit, x, y, rot, mir)
+            for n, p, _ in pl: pins[f'{ref}.{n}'] = p
+            (rx, ry), (vx, vy), ang, just = field_spots(s['lib_id'], x, y, rot, mir, side, pl)
+            sj = stored_justify(just, rot, mir)
+            fields = {'Reference': ((rx, ry), ang, sj), 'Value': ((vx, vy), ang, sj)}
+            out_syms.append(place(txt, x, y, rot, mir, path, ref, unit, fields))
+            lib_ids.add(s['lib_id'])
+
+        def pt(p):
+            if isinstance(p, str): return pins[p]
+            return (p[0] + ox, p[1] + oy)
+
+        segs = []
+        for poly in L['wires']:
+            ps = [pt(p) for p in poly]
+            for a, b in zip(ps, ps[1:]):
+                if a[0] != b[0] and a[1] != b[1]:
+                    raise ValueError(f'{f}: diagonal wire {poly}')
+                if a != b: segs.append((a, b))
+
+        # power symbols
+        for val, p in L['power']:
+            lib_id = 'power:' + val
+            p = pt(p)
+            rot = 180 if val == '-15V' else 0
+            key = '#FLG' if val == 'PWR_FLAG' else '#PWR'
+            pwr_n[key] += 1
+            ref = f'{key}0{pwr_n[key]}'
+            txt = pwr_tpl[lib_id]
+            txt = re.sub(r'\(uuid "[^"]*"\)', lambda m: f'(uuid "{uid()}")', txt)
+            txt = re.sub(r'(\(property "Reference" )"[^"]*"', rf'\1"{ref}"', txt)
+            dy = {'+15V': -3.556, '-15V': 3.556, 'GND': 3.81, 'PWR_FLAG': -3.81}[val]
+            X, Y = p[0] * U, p[1] * U
+            fields = {'Reference': ((X, Y), 0, None), 'Value': ((X, Y + dy), 0, None)}
+            t = place(txt, p[0], p[1], rot, None, path, ref, 1, fields)
+            out_syms.append(t)
+            lib_ids.add(lib_id)
+            pins[f'{ref}.1'] = p
+
+        # labels
+        lab_txt, lab_pts = [], []
+        for name, p, d in L['labels']:
+            p = pt(p)
+            ang, just = {'R': (0, 'left'), 'L': (180, 'right'), 'U': (90, 'left'), 'D': (270, 'right')}[d]
+            lab_pts.append(p)
+            if name.startswith('~'):
+                lab_txt.append(f'\t(label "{name[1:]}" (at {mm(p[0] * U)} {mm(p[1] * U)} {ang % 180}) '
+                               f'{font("left bottom" if ang in (0, 90) else "right bottom")} (uuid "{uid()}"))')
+                continue
+            lab_txt.append(
+                f'\t(global_label "{name}"\n\t\t(shape passive)\n\t\t(at {mm(p[0] * U)} {mm(p[1] * U)} {ang})\n'
+                f'\t\t(fields_autoplaced yes)\n\t\t{font(just)}\n\t\t(uuid "{uid()}")\n'
+                f'\t\t(property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at {mm(p[0] * U)} {mm(p[1] * U)} 0) '
+                f'{font(just, True)})\n\t)')
+
+        # junctions: 3+ connections at a point
+        def on_interior(p, a, b):
+            return (a[0] == b[0] == p[0] and min(a[1], b[1]) < p[1] < max(a[1], b[1])) or \
+                   (a[1] == b[1] == p[1] and min(a[0], b[0]) < p[0] < max(a[0], b[0]))
+        pin_pts = list(pins.values())
+        cand = {q for s in segs for q in s} | set(pin_pts)
+        junc = []
+        for p in sorted(cand):
+            n = sum((a == p) + (b == p) for a, b in segs) + 2 * sum(on_interior(p, a, b) for a, b in segs)
+            n += pin_pts.count(p)
+            if n >= 3: junc.append(p)
+        # a pin tip inside a wire connects in KiCad: allowed only where the layout says so
+        for name, p in pins.items():
+            if name[0] != '#' and any(on_interior(p, a, b) for a, b in segs) and name not in L.get('tee_pins', ()):
+                raise ValueError(f'{f}: pin {name} lies inside a wire')
+
+        body = []
+        body.append('\t(lib_symbols\n' + '\n'.join(libs[l] for l in sorted(lib_ids)) + '\n\t)')
+        for p in junc:
+            body.append(f'\t(junction (at {mm(p[0] * U)} {mm(p[1] * U)}) (diameter 0) (color 0 0 0 0) (uuid "{uid()}"))')
+        for a, b in segs:
+            body.append(f'\t(wire (pts (xy {mm(a[0] * U)} {mm(a[1] * U)}) (xy {mm(b[0] * U)} {mm(b[1] * U)})) '
+                        f'(stroke (width 0) (type default)) (uuid "{uid()}"))')
+        body += lab_txt
+        body += out_syms
+        name, comment = SHEETS[f]
+        page = {'a': 2, 'b': 3, 'c': 4, 'd': 5}[f[0]]
+        head = (f'(kicad_sch\n\t(version 20260306)\n\t(generator "eeschema")\n\t(generator_version "10.0")\n'
+                f'\t(uuid "{file_uuid[f]}")\n\t(paper "A4")\n'
+                f'\t(title_block (title "{TITLE}") (date "2026-09-19") '
+                f'(comment 1 "{name.replace(chr(34), chr(92) + chr(34))}") (comment 2 "{comment}"))\n')
+        outputs[f] = head + '\n'.join(body) + '\n)\n'
+        print(f'{f}: {len(L["parts"])} parts, {len(segs)} wires, {len(junc)} junctions')
+
+    missing = set(blocks) - used
+    if missing: raise SystemExit(f'symbols not placed: {sorted(missing)}')
+    for f, text in outputs.items():
+        open(os.path.join(HERE, f), 'w').write(text)
+
+    # root: sheet names
+    t = open(root_path).read()
+    for f, (name, _) in SHEETS.items():
+        esc = name.replace('"', '\\"')
+        t = re.sub(r'(\(property "Sheetname" )"(?:[^"\\]|\\.)*"(\s*\(at [^)]*\)(?:(?!\(property).)*?\(property "Sheetfile" "'
+                   + re.escape(f) + '")', lambda m: m.group(1) + f'"{esc}"' + m.group(2), t, flags=re.S)
+    if '(title_block' not in t:
+        t = t.replace('\t(paper "A4")\n', f'\t(paper "A4")\n\t(title_block (title "{TITLE}") (date "2026-09-19") '
+                      '(comment 1 "Edge connector J1 and sheet index"))\n', 1)
+    open(root_path, 'w').write(t)
+
+
+if __name__ == '__main__':
+    main()

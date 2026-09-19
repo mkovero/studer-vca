@@ -56,6 +56,7 @@ Data files:
 | `kicad_net.py` | KiCad s-expression netlist reader; shortens sheet-prefixed net names (`/A-section "…"/CV` → `A/CV`); applies `ref_alias.csv` |
 | `sch_model.py` | Schematic model: s-expression parse with text spans, pin tip positions (rotation, then mirror — KiCad order), wire/label/power connectivity. `check()` compares with kicad-cli; `PWR_FLAG` is not a net name |
 | `sch_apply.py` | Brings the sheets in line with `overlay/pcb_netlist.json`: local → global labels, mirrors 3-pin symbols whose pins 1/3 are swapped, cuts wrong wire branches, joins nets with global labels (one unique name per net), removes power symbols its cuts orphaned; verifies with kicad-cli. Refuses to edit if its model disagrees with kicad-cli |
+| `sch_redraw.py` | Redraws the four sub-sheets by function from layout tables (grid coordinates, pin-to-pin wires, global labels, power symbols); keeps every symbol block (UUID, fields, footprint, LCSC). Refuses diagonal wires and pins lying inside wires. Verify afterwards: kicad-cli netlist pin groups vs the previous one, ERC, PCB schematic parity |
 | `assign_parts.py` | **One-shot** (already applied; it converts BC337/BC327 symbols, so don't re-run on the current sheets): footprints, LCSC/MPN fields, dual matched pairs, BC817/807, `ref_alias.csv`, project edge-connector footprint |
 | `jlc_bom.py` | `production/bom_jlc.csv` (JLC format) and `bom_manual.csv` (parts without LCSC number) |
 
