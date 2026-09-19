@@ -2059,7 +2059,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 69.088 68.58 90)
 			(hide yes)
 			(show_name no)
@@ -2070,7 +2070,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C95204"
+		(property "LCSC" "C110775"
 			(at 67.31 68.58 0)
 			(hide yes)
 			(effects
@@ -2079,7 +2079,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD0710KL"
+		(property "MPN" "RT0805BRD0710KL"
 			(at 67.31 68.58 0)
 			(hide yes)
 			(effects
@@ -2088,7 +2088,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 67.31 68.58 0)
 			(hide yes)
 			(effects
@@ -2168,7 +2168,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 165.608 77.47 90)
 			(hide yes)
 			(show_name no)
@@ -2179,7 +2179,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C861501"
+		(property "LCSC" "C351557"
 			(at 163.83 77.47 0)
 			(hide yes)
 			(effects
@@ -2188,7 +2188,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD07620RL"
+		(property "MPN" "PTFR0805B620RN9"
 			(at 163.83 77.47 0)
 			(hide yes)
 			(effects
@@ -2197,7 +2197,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 163.83 77.47 0)
 			(hide yes)
 			(effects
@@ -2277,7 +2277,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 165.608 85.09 90)
 			(hide yes)
 			(show_name no)
@@ -2288,7 +2288,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C861598"
+		(property "LCSC" "C351542"
 			(at 163.83 85.09 0)
 			(hide yes)
 			(effects
@@ -2297,7 +2297,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD07910RL"
+		(property "MPN" "PTFR0805B910RN9"
 			(at 163.83 85.09 0)
 			(hide yes)
 			(effects
@@ -2306,7 +2306,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 163.83 85.09 0)
 			(hide yes)
 			(effects
@@ -2384,7 +2384,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 130.81 69.342 90)
 			(hide yes)
 			(show_name no)
@@ -2395,7 +2395,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C351629"
+		(property "LCSC" "C136905"
 			(at 130.81 71.12 0)
 			(hide yes)
 			(effects
@@ -2404,7 +2404,7 @@
 				)
 			)
 		)
-		(property "MPN" "PTFR0603B750RP9"
+		(property "MPN" "RT0805FRD07750RL"
 			(at 130.81 71.12 0)
 			(hide yes)
 			(effects
@@ -2413,7 +2413,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 1% 25ppm (0.1% not stocked)"
 			(at 130.81 71.12 0)
 			(hide yes)
 			(effects
@@ -2604,7 +2604,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 83.312 66.04 90)
 			(hide yes)
 			(show_name no)
@@ -2615,7 +2615,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C351647"
+		(property "LCSC" "C351568"
 			(at 85.09 66.04 0)
 			(hide yes)
 			(effects
@@ -2624,7 +2624,7 @@
 				)
 			)
 		)
-		(property "MPN" "PTFR0603B3K60P9"
+		(property "MPN" "PTFR0805B3K60N9"
 			(at 85.09 66.04 0)
 			(hide yes)
 			(effects
@@ -2633,7 +2633,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 85.09 66.04 0)
 			(hide yes)
 			(effects
@@ -2963,7 +2963,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 72.39 118.872 90)
 			(hide yes)
 			(show_name no)
@@ -2974,7 +2974,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C705741"
+		(property "LCSC" "C126687"
 			(at 72.39 120.65 0)
 			(hide yes)
 			(effects
@@ -2983,7 +2983,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD071K5L"
+		(property "MPN" "RT0805BRD071K5L"
 			(at 72.39 120.65 0)
 			(hide yes)
 			(effects
@@ -2992,7 +2992,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 72.39 120.65 0)
 			(hide yes)
 			(effects
@@ -3072,7 +3072,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 182.118 85.09 90)
 			(hide yes)
 			(show_name no)
@@ -3083,7 +3083,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C705785"
+		(property "LCSC" "C351560"
 			(at 180.34 85.09 0)
 			(hide yes)
 			(effects
@@ -3092,7 +3092,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD0756KL"
+		(property "MPN" "PTFR0805B56K0N9"
 			(at 180.34 85.09 0)
 			(hide yes)
 			(effects
@@ -3101,7 +3101,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 180.34 85.09 0)
 			(hide yes)
 			(effects
@@ -3287,7 +3287,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 182.118 77.47 90)
 			(hide yes)
 			(show_name no)
@@ -3298,7 +3298,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C705745"
+		(property "LCSC" "C351596"
 			(at 180.34 77.47 0)
 			(hide yes)
 			(effects
@@ -3307,7 +3307,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD071K8L"
+		(property "MPN" "PTFR0805B1K80N9"
 			(at 180.34 77.47 0)
 			(hide yes)
 			(effects
@@ -3316,7 +3316,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm; measured 1.8k on the original (was read as 1.2k)"
+		(property "Note" "thin film 0.1%; measured 1.8k on the original (was read as 1.2k)"
 			(at 180.34 77.47 0)
 			(hide yes)
 			(effects
@@ -3394,7 +3394,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 78.232 124.46 90)
 			(hide yes)
 			(show_name no)
@@ -3405,7 +3405,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C705741"
+		(property "LCSC" "C126687"
 			(at 80.01 124.46 0)
 			(hide yes)
 			(effects
@@ -3414,7 +3414,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD071K5L"
+		(property "MPN" "RT0805BRD071K5L"
 			(at 80.01 124.46 0)
 			(hide yes)
 			(effects
@@ -3423,7 +3423,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 80.01 124.46 0)
 			(hide yes)
 			(effects
@@ -3501,7 +3501,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 120.65 55.372 90)
 			(hide yes)
 			(show_name no)
@@ -3512,7 +3512,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C351647"
+		(property "LCSC" "C351568"
 			(at 120.65 57.15 0)
 			(hide yes)
 			(effects
@@ -3521,7 +3521,7 @@
 				)
 			)
 		)
-		(property "MPN" "PTFR0603B3K60P9"
+		(property "MPN" "PTFR0805B3K60N9"
 			(at 120.65 57.15 0)
 			(hide yes)
 			(effects
@@ -3530,7 +3530,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 120.65 57.15 0)
 			(hide yes)
 			(effects
@@ -3813,7 +3813,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 65.532 104.14 90)
 			(hide yes)
 			(show_name no)
@@ -3824,7 +3824,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C95204"
+		(property "LCSC" "C110775"
 			(at 67.31 104.14 0)
 			(hide yes)
 			(effects
@@ -3833,7 +3833,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD0710KL"
+		(property "MPN" "RT0805BRD0710KL"
 			(at 67.31 104.14 0)
 			(hide yes)
 			(effects
@@ -3842,7 +3842,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 67.31 104.14 0)
 			(hide yes)
 			(effects
@@ -4182,7 +4182,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 77.47 58.928 90)
 			(hide yes)
 			(show_name no)
@@ -4193,7 +4193,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C95204"
+		(property "LCSC" "C110775"
 			(at 77.47 57.15 0)
 			(hide yes)
 			(effects
@@ -4202,7 +4202,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0603BRD0710KL"
+		(property "MPN" "RT0805BRD0710KL"
 			(at 77.47 57.15 0)
 			(hide yes)
 			(effects
@@ -4211,7 +4211,7 @@
 				)
 			)
 		)
-		(property "Note" "thin film 0.1% 25ppm"
+		(property "Note" "thin film 0.1%"
 			(at 77.47 57.15 0)
 			(hide yes)
 			(effects

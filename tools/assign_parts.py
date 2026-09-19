@@ -2,10 +2,10 @@
 """Assign SMD footprints and JLCPCB/LCSC parts to the schematic.
 
 Choices (stock/basic status checked against JLC's catalogue, Sept 2026):
-  resistors   thin film 0.1 % 25 ppm/K, 0603 (9k only in 0805) - low excess
+  resistors   thin film 0.1 % 10-25 ppm/K, 0805 (hand-solderable) - low excess
               noise and voltage coefficient, tight tempco for the core
   C1, C2      10 nF C0G 0805 (originals were film caps)
-  C3          220 pF C0G 0603
+  C3          220 pF C0G 0805
   core        Q4/Q8, Q6/Q10 -> BCM847BS matched NPN pairs; Q5/Q9, Q7/Q11 ->
               BCM857BS matched PNP pairs (SOT-363): mirror-image devices of the
               translinear core share a die, replacing the hand-matched potted set
@@ -31,23 +31,36 @@ from sch_model import Design, parse, kids, kid
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.join(HERE, 'studer-vca.kicad_sch')
 LIBDIR = '/usr/share/kicad/symbols'
-R0603 = 'Resistor_SMD:R_0603_1608Metric'
+R0603 = 'Resistor_SMD:R_0805_2012Metric'   # all 0805 now (hand-solderable)
 R0805 = 'Resistor_SMD:R_0805_2012Metric'
 
 # value -> (LCSC, MPN) thin film 0.1 %
-THIN = {
-    '1R': ('C861215', 'RT0603BRD071RL'), '10R': ('C861082', 'RT0603BRD0710RL'),
-    '18R': ('C861178', 'RT0603BRD0718RL'), '20R': ('C136969', 'RT0603BRD0720RL'),
-    '68R': ('C351632', 'PTFR0603B68R0P9'), '82R': ('C543682', 'ERA-3VEB82R0V'),
-    '560R': ('C860442', 'RT0603BRB07560RL'), '620R': ('C861501', 'RT0603BRD07620RL'),
-    '750R': ('C351629', 'PTFR0603B750RP9'), '910R': ('C861598', 'RT0603BRD07910RL'),
-    '1.2k': ('C2984430', 'ARG03BTC1201'), '1.5k': ('C705741', 'RT0603BRD071K5L'), '1.8k': ('C705745', 'RT0603BRD071K8L'),
-    '2.2k': ('C861295', 'RT0603BRD072K2L'), '3.3k': ('C309653', 'RT0603BRD073K3L'),
-    '3.6k': ('C351647', 'PTFR0603B3K60P9'), '4.7k': ('C513565', 'RT0603BRD074K7L'),
-    '6.2k': ('C319500', 'AR03BTCX6201'), '9k': ('C2828721', 'ARG05BTC9001N'),
-    '10k': ('C95204', 'RT0603BRD0710KL'), '20k': ('C723637', 'RT0603BRD0720KL'),
-    '22k': ('C469656', 'RT0603BRD0722KL'), '47k': ('C326725', 'RT0603BRD0747KL'),
-    '56k': ('C705785', 'RT0603BRD0756KL'), '1M': ('C335092', 'ARG03BTC1004'),
+THIN = {  # 0805 thin film 0.1 % (750R: 1 %)
+    '1R': ('C2828753', 'ARG05BTC0010'),
+    '10R': ('C865142', 'RT0805BRD0710RL'),
+    '18R': ('C784584', 'RT0805BRD0718RL'),
+    '20R': ('C2828741', 'ARG05BTC0200'),
+    '68R': ('C351552', 'PTFR0805B68R0N9'),
+    '82R': ('C351544', 'PTFR0805B82R0N9'),
+    '560R': ('C374648', 'AR05BTB5600'),
+    '620R': ('C351557', 'PTFR0805B620RN9'),
+    '750R': ('C136905', 'RT0805FRD07750RL'),
+    '910R': ('C351542', 'PTFR0805B910RN9'),
+    '1.2k': ('C351600', 'PTFR0805B1K20N9'),
+    '1.5k': ('C126687', 'RT0805BRD071K5L'),
+    '1.8k': ('C351596', 'PTFR0805B1K80N9'),
+    '2.2k': ('C706201', 'RT0805BRB072K2L'),
+    '3.3k': ('C2989690', 'TC0525B3301T5G'),
+    '3.6k': ('C351568', 'PTFR0805B3K60N9'),
+    '4.7k': ('C2988931', 'TC0525B4701T5G'),
+    '6.2k': ('C351551', 'PTFR0805B6K20N9'),
+    '9k': ('C2828721', 'ARG05BTC9001N'),
+    '10k': ('C110775', 'RT0805BRD0710KL'),
+    '20k': ('C469660', 'RT0805BRD0720KL'),
+    '22k': ('C374726', 'AR05BTS2202'),
+    '47k': ('C2989281', 'TC0525B4702T5G'),
+    '56k': ('C351560', 'PTFR0805B56K0N9'),
+    '1M': ('C706228', 'RT0805BRD071ML'),
 }
 
 PARTS = {  # ref -> (value, footprint, LCSC, MPN, note)
@@ -55,7 +68,7 @@ PARTS = {  # ref -> (value, footprint, LCSC, MPN, note)
     'C2': ('10nF C0G', 'Capacitor_SMD:C_0805_2012Metric', 'C97905', 'GRM2195C1H103JA01D', ''),
     'R9': ('22M', 'Resistor_SMD:R_0805_2012Metric', 'C3013338', 'FRG0805F2205TS',
            'orig. 21.5M 1% (measured 21.493M); 21.5M not stocked, 22M 1% +2.4%'),
-    'C3': ('220pF C0G', 'Capacitor_SMD:C_0603_1608Metric', 'C106210', 'CC0603JRNPO9BN221', ''),
+    'C3': ('220pF C0G', 'Capacitor_SMD:C_0805_2012Metric', 'C61747', 'CL21C221JBANNNC', ''),
     'U1': ('NJM4580E', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C3000516', 'NJM4580E-TE1',
            'orig. RC4559; 4580 is its JRC successor'),
     'U3': ('NJM4580E', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C3000516', 'NJM4580E-TE1',

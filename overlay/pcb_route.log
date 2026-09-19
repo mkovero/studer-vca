@@ -1,3 +1,12 @@
 The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
+  Net 'NET2' (2 unrouted connections):
+  Net 'Net-(Q5B-B2)' (1 unrouted connection):
+  Net 'Q7_B' (2 unrouted connections):
+  Net 'IN-' (1 unrouted connection):
+  Net 'OUT' (1 unrouted connection):
   Net 'GND' (1 unrouted connection):
-2026-09-19 01:47:16.147 INFO   [169B54\8691CA] Auto-routing stage completed: started with 133 unrouted nets, completed in 14.21 seconds, final score: 992.47 (1 unrouted and 0 violations), using 13.61 total CPU seconds, 76.26 GB total allocated, and 446.2 MB peak heap usage.
+  Net 'NET5' (1 unrouted connection):
+  Net 'Q8_C' (2 unrouted connections):
+  Net 'Q4_C' (1 unrouted connection):
+  Net 'Net-(Q4A-E1)' (1 unrouted connection):
+2026-09-19 03:36:47.171 INFO   [79A6E3\FB1014] Auto-routing stage completed: started with 132 unrouted nets, completed in 117.53 seconds, final score: 902.24 (13 unrouted and 0 violations), using 114.84 total CPU seconds, 653.76 GB total allocated, and 675.8 MB peak heap usage.
