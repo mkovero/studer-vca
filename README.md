@@ -44,10 +44,16 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 - **Simulation** (`tools/sim/`, ngspice on the bench rig described below): with original parts,
   source → I-to-V gain −20.6 / −0.5 / +19.5 dB at CV −2 / 0 / +2 V (bench −21.6 / −2.5 / +16.8 dB),
   ~10 dB/V, pin 6 open-loop −0.32 V (bench −0.333 V), references ±9.87 V (bench ±9.19 V).
-  **Open:** BIAS OUT simulates at −3.9 V vs the measured −0.096 V and THD at 0.6 % vs ~0.03 %:
-  the simulated core idles starved. All bias-loop connections are probed and resistor values
-  (R7, R10, R11, R13–R15, R36–R50) measured, so the cause is not yet located. Pin 4 simulates as a
-  virtual ground, while the bench notes 48.5 mV there — worth re-measuring.
+  Supply current (first power-up config) simulates at **+15 V 23.4 mA / −15 V 23.1 mA vs bench ~23 / ~23 mA**
+  (old macro-models corrected: TL072 quiescent 14 → 1.4 mA, op-amp output currents returned to the rails).
+  That symmetric draw requires U2B to sink the ~6.5 mA REF+ feeds through R50 into the core (otherwise
+  −15 V would read ~16.6 mA), which puts BIAS OUT several volts negative (sim −3.9 V).
+  **Bench readings that don't fit:** BIAS OUT −96 mV and pin 4 = 48.5 mV AC (a complementary core makes
+  pin 4 a virtual ground). Both are single DMM probes and conflict with the supply-current evidence —
+  suspected probing slips; re-measure when the module is next on the rig.
+  **Open:** THD simulates at 0.6 % (SMD 1.3 %) vs ~0.03 % measured; the simulated core idles at ~33 µA.
+  The simulation uses identical 1980s BC337/BC327 models for all core devices, so its THD is less
+  trustworthy than its gain and DC results.
 - **SMD build:** footprints and JLCPCB parts assigned (`tools/assign_parts.py`,
   `production/bom_jlc.csv`); core replaced by BCM847BS/BCM857BS matched pairs. Simulates within ~1 dB
   of the original build.
