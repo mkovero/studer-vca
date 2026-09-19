@@ -22,6 +22,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PCB = os.path.join(HERE, 'studer-vca.kicad_pcb')
 SCH = os.path.join(HERE, 'studer-vca.kicad_sch')
 FREEROUTING = os.environ.get('FREEROUTING', '/home/mui/src/ha/.tools/freerouting-2.4.1-linux-x64/bin/freerouting')
+# cap the router's JVM heap: default is 1/4 of RAM per run and runs were OOM-killed
+FR_ENV = dict(os.environ, JAVA_TOOL_OPTIONS=os.environ.get('JAVA_TOOL_OPTIONS', '-Xmx1536m'))
 FPLIB = '/usr/share/kicad/footprints'
 
 W, H = 60.96, 25.0              # board, mm
@@ -33,6 +35,12 @@ POWER = {'GND', '+15V', '-15V'}
 # the translinear core (matched pairs Q4-Q7, SOT-363 at 0.65 mm pitch)
 PRIORITY = ['IN-', 'OUT', 'BIAS IN']
 CORE = ['Q4', 'Q5', 'Q6', 'Q7']
+# thermal cluster: 2x2 common-centroid block at the core's original centre, NPN pairs
+# (Q4, Q6) on one diagonal, PNP pairs (Q5, Q7) on the other; top half above bottom half
+CLUSTER = {'Q4': (-1, -1), 'Q5': (1, -1), 'Q7': (-1, 1), 'Q6': (1, 1)}
+CLUSTER_PITCH = 4.0          # mm between package centres
+CLUSTER_KEEPOUT = None       # no-tracks area under the block (mm margin); None = off, it
+                             # congested the bottom layer and the thermal gain is marginal
 LOCK_PRIORITY = False       # let the main pass reroute them if it must
 # hand adjustments to the original-position placement (mm)
 NUDGE = {}
@@ -88,6 +96,27 @@ def courtyards(fp):
     ps = fp.GetCourtyard(pcbnew.F_CrtYd)
     out = [ps.Outline(i).BBox() for i in range(ps.OutlineCount())]
     return out or [fp.GetBoundingBox(False)]
+
+
+def cluster_core(board):
+    """Place the matched pairs as a tight 2x2 common-centroid block + B.Cu no-tracks area."""
+    fps = {f.GetReference(): f for f in board.GetFootprints() if f.GetReference() in CLUSTER}
+    cx = sum(f.GetPosition().x for f in fps.values()) / len(fps)
+    cy = sum(f.GetPosition().y for f in fps.values()) / len(fps)
+    half = pcbnew.FromMM(CLUSTER_PITCH / 2)
+    for r, (i, j) in CLUSTER.items():
+        fps[r].SetOrientationDegrees(0)
+        fps[r].SetPosition(pcbnew.VECTOR2I(int(cx + i * half), int(cy + j * half)))
+    print('core cluster at', round(pcbnew.ToMM(cx) - OX, 2), round(pcbnew.ToMM(cy) - OY, 2), 'mm')
+    if CLUSTER_KEEPOUT is None: return
+    k = pcbnew.ZONE(board); k.SetIsRuleArea(True); k.SetLayer(pcbnew.B_Cu)
+    k.SetDoNotAllowTracks(True); k.SetDoNotAllowVias(False); k.SetDoNotAllowPads(False)
+    k.SetDoNotAllowFootprints(False); k.SetDoNotAllowZoneFills(False)
+    m = half + pcbnew.FromMM(1.5 + CLUSTER_KEEPOUT)
+    ol = k.Outline(); ol.NewOutline()
+    for dx, dy in ((-m, -m), (m, -m), (m, m), (-m, m)): ol.Append(pcbnew.VECTOR2I(int(cx + dx), int(cy + dy)))
+    board.Add(k)
+    print('core cluster at', round(pcbnew.ToMM(cx) - OX, 2), round(pcbnew.ToMM(cy) - OY, 2), 'mm')
 
 
 def legalize(board, fixed, rounds=6):
@@ -212,6 +241,7 @@ def main():
         board.Add(fp)
         if ref in AUTO: auto.append(fp)
     for fp in auto: place_free(board, fp)
+    cluster_core(board)
     for ref in ANCHOR:
         a = next(f for f in board.GetFootprints() if f.GetReference() == ref)
         if ref in PAD_ROW_Y:     # keep original x (centre of the pad row), pads near the top edge
@@ -225,37 +255,34 @@ def main():
         for f in list(board.GetFootprints()):
             if f.GetReference() in ANCHOR: continue
             if any(box.Intersects(b) for b in courtyards(f)): place_free(board, f)
-    legalize(board, fixed={'J1'} | set(ANCHOR))
+    legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER))
 
     board.Save(PCB)
     print('placed', len([f for f in board.GetFootprints()]), 'footprints on', PCB)
 
     if args.no_route: return
-    prerouted = route_priority()
-    print('pre-routed', ', '.join(PRIORITY), '+ core nets', f'({prerouted} segments, locked={LOCK_PRIORITY})')
-    base = open(PCB).read()           # placed board, priority nets routed
+    placed = open(PCB).read()         # placed, unrouted board
     best = None
-    for attempt, threads in enumerate((1, 4, 8, 2)):
-        open(PCB, 'w').write(base)
+    for attempt, threads in enumerate((1, 2, 1, 2, 1, 2)):
+        open(PCB, 'w').write(placed)
+        prerouted = route_priority(core=True)          # stage 1: core + audio nodes
         board = pcbnew.LoadBoard(PCB)
         for z in list(board.Zones()): board.Remove(z)
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory() as td:     # stage 2: everything else (+ continuation pass)
             dsn, ses = os.path.join(td, 'b.dsn'), os.path.join(td, 'b.ses')
-            pcbnew.ExportSpecctraDSN(board, dsn)
-            r = subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', '100', '-mt', str(threads),
-                                '--gui.enabled=false'], check=True, capture_output=True, text=True, timeout=3600)
-            pcbnew.ImportSpecctraSES(board, ses)
-            # second pass continues from the result (only unrouted connections get new wires)
-            pcbnew.ExportSpecctraDSN(board, dsn)
-            subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', '100', '-mt', str(threads),
-                            '--gui.enabled=false'], check=True, capture_output=True, timeout=3600)
-            pcbnew.ImportSpecctraSES(board, ses)
+            for _ in range(2):
+                pcbnew.ExportSpecctraDSN(board, dsn)
+                r = subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', '100', '-mt', str(threads),
+                                    '--gui.enabled=false'], check=True, capture_output=True, text=True,
+                                   timeout=3600, env=FR_ENV)
+                pcbnew.ImportSpecctraSES(board, ses)
         add_pours(board)
         board.Save(PCB)
         n = drc_score()
+        if n[0] and not n[1]: n = finish_last_mile()   # close stragglers with simple tracks
         log = [l for l in (r.stdout + r.stderr).splitlines()
                if 'could not be routed' in l or l.startswith('  Net ') or 'Auto-routing stage completed' in l]
-        print(f'attempt {attempt + 1} (-mt {threads}): {n[0]} unconnected, {n[1]} DRC errors')
+        print(f'attempt {attempt + 1} (-mt {threads}, core {prerouted} seg): {n[0]} unconnected, {n[1]} DRC errors')
         if best is None or n < best[0]: best = (n, open(PCB).read(), log)
         if n == (0, 0): break
     open(PCB, 'w').write(best[1])
@@ -265,13 +292,19 @@ def main():
           best[0][0], 'unconnected,', best[0][1], 'DRC errors')
 
 
-def route_priority():
-    """Route only PRIORITY nets (others stripped to obstacles), import, lock, save."""
+def route_priority(core=False, nets=()):
+    """Route only the given nets (+ PRIORITY and core nets if core=True) on the saved board;
+    other pads become plain obstacles, existing tracks stay. Import, save."""
     board = pcbnew.LoadBoard(PCB)
     tmp = pcbnew.LoadBoard(PCB)
     for z in list(tmp.Zones()): tmp.Remove(z)
-    pri = set(PRIORITY) | {pad.GetNetname() for f in tmp.GetFootprints() if f.GetReference() in CORE
-                           for pad in f.Pads()} - POWER - {''}
+    pri = set(nets)
+    if core:
+        pri |= set(PRIORITY) | {pad.GetNetname() for f in tmp.GetFootprints() if f.GetReference() in CORE
+                                for pad in f.Pads()} - POWER - {''}
+    # nets routed in earlier stages keep their pads, so their wires stay valid in the session
+    tr = tmp.Tracks()
+    pri |= {tr[i].GetNetname() for i in range(tr.size())}
     for f in tmp.GetFootprints():
         for pad in f.Pads():
             if pad.GetNetname() not in pri: pad.SetNetCode(0)
@@ -279,7 +312,7 @@ def route_priority():
         dsn, ses = os.path.join(td, 'p.dsn'), os.path.join(td, 'p.ses')
         pcbnew.ExportSpecctraDSN(tmp, dsn)
         subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', '50', '-mt', '1', '--gui.enabled=false'],
-                       check=True, capture_output=True, timeout=1800)
+                       check=True, capture_output=True, timeout=1800, env=FR_ENV)
         pcbnew.ImportSpecctraSES(board, ses)
     n = 0
     tracks = board.Tracks()
@@ -368,6 +401,58 @@ def stitch_islands(board, net, step=0.25, r=0.5):
                     x += pcbnew.FromMM(step)
                 y += pcbnew.FromMM(step)
     print(f'island stitching vias: {added}')
+
+
+def drc_items():
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, 'd.json')
+        subprocess.run(['kicad-cli', 'pcb', 'drc', '--refill-zones', '--save-board', '--format', 'json',
+                        '-o', out, PCB], capture_output=True)
+        return json.load(open(out))
+
+
+def finish_last_mile():
+    """Close remaining unconnected pairs with simple straight / L tracks (top, or bottom via
+    vias); keep a candidate only if it adds no DRC error. Returns the new (unconnected, errors)."""
+    d = drc_items()
+    for item in d.get('unconnected_items', []):
+        a, b = item['items'][0], item['items'][1]
+        pa = (a['pos']['x'], a['pos']['y']); pb = (b['pos']['x'], b['pos']['y'])
+        base = open(PCB).read()
+        ok = False
+        for layer in ('F.Cu', 'B.Cu'):
+            for corner in ((pb[0], pa[1]), (pa[0], pb[1]), None):
+                open(PCB, 'w').write(base)
+                board = pcbnew.LoadBoard(PCB)
+                net = next(p.GetNet() for f in board.GetFootprints() for p in f.Pads()
+                           if p.GetNetname() and p.GetNetname() in a['description'] + b['description'])
+                def seg(p0, p1, lname):
+                    t = pcbnew.PCB_TRACK(board); t.SetLayer(board.GetLayerID(lname)); t.SetNet(net)
+                    t.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(p0[0]), pcbnew.FromMM(p0[1])))
+                    t.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(p1[0]), pcbnew.FromMM(p1[1])))
+                    t.SetWidth(pcbnew.FromMM(TRACK)); board.Add(t)
+                ea, eb = pa, pb
+                if layer == 'B.Cu':    # vias ~1 mm off the end points (never in an SMD pad), top stubs
+                    dx, dy = pb[0] - pa[0], pb[1] - pa[1]; L = max((dx * dx + dy * dy) ** .5, 1e-6)
+                    ea = (pa[0] + dx / L, pa[1] + dy / L); eb = (pb[0] - dx / L, pb[1] - dy / L)
+                    for end, v_at in ((pa, ea), (pb, eb)):
+                        seg(end, v_at, 'F.Cu')
+                        v = pcbnew.PCB_VIA(board); v.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(v_at[0]), pcbnew.FromMM(v_at[1])))
+                        v.SetNet(net); v.SetWidth(pcbnew.FromMM(VIA)); v.SetDrill(pcbnew.FromMM(DRILL)); board.Add(v)
+                    corner = ((eb[0], ea[1]) if corner and corner[0] == pb[0] else (ea[0], eb[1])) if corner else None
+                pts = [ea] + ([corner] if corner else []) + [eb]
+                for p0, p1 in zip(pts, pts[1:]): seg(p0, p1, layer)
+                board.Save(PCB)
+                dd = drc_items()
+                errs = sum(v['severity'] == 'error' for v in dd['violations'])
+                if errs == 0 and len(dd.get('unconnected_items', [])) < len(d.get('unconnected_items', [])):
+                    print(f"last mile: {a['description'][:40]} <-> {b['description'][:40]} on {layer}")
+                    ok = True; break
+            if ok: break
+        if not ok:
+            open(PCB, 'w').write(base); print('last mile: could not close', a['description'][:40])
+        d = drc_items()
+    return (len(d.get('unconnected_items', [])), sum(v['severity'] == 'error' for v in d['violations']))
 
 
 def drc_score():

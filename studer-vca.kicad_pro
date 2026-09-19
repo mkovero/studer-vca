@@ -316,15 +316,15 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
+        "pattern": "-15V"
+      },
+      {
+        "netclass": "Power",
         "pattern": "+15V"
       },
       {
         "netclass": "Power",
         "pattern": "GND"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "-15V"
       }
     ]
   },
