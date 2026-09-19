@@ -35,14 +35,19 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   visual connection.
 - **Transistor pinouts:** from the component photo (`studer-vca.jpeg`), flat face + bent middle leg,
   BC337/BC327 C-B-E. This corrected Q2 (C/E) and Q7 (B/C). Types confirmed by marking: Q2 BC327,
-  Q4 BC337, Q13 BC337; the other potted core types are inferred.
+  Q4 BC337, Q13 BC337. Potted core rows (owner's recollection) BC337 / BC327 / BC337 / BC327:
+  Q4/Q8 NPN, Q5/Q9 PNP, Q6/Q10 NPN, Q7/Q11 PNP — a complementary class-AB log core; the earlier
+  guess (Q6/Q10 PNP, Q7/Q11 NPN) simulated as a half-wave rectifier (44 % THD).
 - **Resistor values measured on the original parts:** R9 21.49 MΩ (fitted 22 M), R46 1.8 kΩ
   (had been read as 1.2 k), R21 = 68 Ω / R22 = 2.2 kΩ (had been swapped); R10, R11, R36–R43,
   R45, R47, R49, R50 as drawn.
-- **Simulation** (`tools/sim/`, ngspice on the bench rig described below): with original parts it
-  reproduces the idle gain (+2.8 dB vs +3.75 dB), CV law (±2 V: −21.1/+20.4 dB vs −19.1/+19.3 dB),
-  pin-4 loading and references (±9.87 V vs ±9.19 V). **Open:** BIAS OUT simulates at −4.4 V vs the
-  measured −0.096 V (core bias regulator Q1–Q3 area; R7, R13, R14, R15 not yet measured).
+- **Simulation** (`tools/sim/`, ngspice on the bench rig described below): with original parts,
+  source → I-to-V gain −20.6 / −0.5 / +19.5 dB at CV −2 / 0 / +2 V (bench −21.6 / −2.5 / +16.8 dB),
+  ~10 dB/V, pin 6 open-loop −0.32 V (bench −0.333 V), references ±9.87 V (bench ±9.19 V).
+  **Open:** BIAS OUT simulates at −3.9 V vs the measured −0.096 V and THD at 0.6 % vs ~0.03 %:
+  the simulated core idles starved. All bias-loop connections are probed and resistor values
+  (R7, R10, R11, R13–R15, R36–R50) measured, so the cause is not yet located. Pin 4 simulates as a
+  virtual ground, while the bench notes 48.5 mV there — worth re-measuring.
 - **SMD build:** footprints and JLCPCB parts assigned (`tools/assign_parts.py`,
   `production/bom_jlc.csv`); core replaced by BCM847BS/BCM857BS matched pairs. Simulates within ~1 dB
   of the original build.

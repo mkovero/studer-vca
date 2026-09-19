@@ -31,9 +31,10 @@ FETCH = {
     'tl072.mod': f'{KSL}/Manufacturer/Texas%20Instruments/tl072.mod',
     'opa1642.zip': 'https://www.ti.com/lit/zip/sbom627',
 }
+# core rows (user, from the potted module): Q4/Q8 BC337, Q5/Q9 BC327, Q6/Q10 BC337, Q7/Q11 BC327
 ORIG_Q = {'Q1': 'BC337-40', 'Q2': 'BC327-40', 'Q3': 'BC337-40', 'Q4': 'BC337-40', 'Q5': 'BC327-40',
-          'Q6': 'BC327-40', 'Q7': 'BC337-40', 'Q8': 'BC337-40', 'Q9': 'BC327-40', 'Q10': 'BC327-40',
-          'Q11': 'BC337-40', 'Q12': 'BC337-40', 'Q13': 'BC337-40'}
+          'Q6': 'BC337-40', 'Q7': 'BC327-40', 'Q8': 'BC337-40', 'Q9': 'BC327-40', 'Q10': 'BC337-40',
+          'Q11': 'BC327-40', 'Q12': 'BC337-40', 'Q13': 'BC337-40'}
 BUILDS = {
     'orig': dict(q=lambda orig, val: ORIG_Q[orig],
                  opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='21.5M'),

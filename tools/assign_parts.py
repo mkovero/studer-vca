@@ -6,7 +6,7 @@ Choices (stock/basic status checked against JLC's catalogue, Sept 2026):
               noise and voltage coefficient, tight tempco for the core
   C1, C2      10 nF C0G 0805 (originals were film caps)
   C3          220 pF C0G 0603
-  core        Q4/Q8, Q7/Q11 -> BCM847BS matched NPN pairs; Q5/Q9, Q6/Q10 ->
+  core        Q4/Q8, Q6/Q10 -> BCM847BS matched NPN pairs; Q5/Q9, Q7/Q11 ->
               BCM857BS matched PNP pairs (SOT-363): mirror-image devices of the
               translinear core share a die, replacing the hand-matched potted set
   Q1,Q3,Q12,Q13  BC817-40, Q2 BC807-40 (SOT-23; BC337/BC327 equivalents)
@@ -77,12 +77,12 @@ SINGLE = {  # ref -> (lib symbol, value, LCSC, MPN)
 DUAL = {  # old ref -> (new ref, unit, lib symbol, value, LCSC, MPN)
     'Q4': ('Q4', 1, 'BC847BS', 'BCM847BS', 'C396099', 'BCM847BS,115'),
     'Q8': ('Q4', 2, 'BC847BS', 'BCM847BS', 'C396099', 'BCM847BS,115'),
-    'Q7': ('Q7', 1, 'BC847BS', 'BCM847BS', 'C396099', 'BCM847BS,115'),
-    'Q11': ('Q7', 2, 'BC847BS', 'BCM847BS', 'C396099', 'BCM847BS,115'),
+    'Q7': ('Q7', 1, 'BC857BS', 'BCM857BS', 'C105887', 'BCM857BS,115'),
+    'Q11': ('Q7', 2, 'BC857BS', 'BCM857BS', 'C105887', 'BCM857BS,115'),
     'Q5': ('Q5', 1, 'BC857BS', 'BCM857BS', 'C105887', 'BCM857BS,115'),
     'Q9': ('Q5', 2, 'BC857BS', 'BCM857BS', 'C105887', 'BCM857BS,115'),
-    'Q6': ('Q6', 1, 'BC857BS', 'BCM857BS', 'C105887', 'BCM857BS,115'),
-    'Q10': ('Q6', 2, 'BC857BS', 'BCM857BS', 'C105887', 'BCM857BS,115'),
+    'Q6': ('Q6', 1, 'BC847BS', 'BCM847BS', 'C396099', 'BCM847BS,115'),
+    'Q10': ('Q6', 2, 'BC847BS', 'BCM847BS', 'C396099', 'BCM847BS,115'),
 }
 # BC337/BC327 symbols: 1=C 2=B 3=E
 PINMAP = {'BC817': {'1': '3', '2': '1', '3': '2'}, 'BC807': {'1': '3', '2': '1', '3': '2'},
