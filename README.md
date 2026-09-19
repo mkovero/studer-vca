@@ -24,6 +24,29 @@ The submodule itself has no published schematic. All information below combines 
 - Small ceramic and film capacitors for compensation
 - 2× small red components (look like film caps or possibly zener diodes by package shape)
 
+## Schematic reconstruction status
+
+The KiCad schematic (`studer-vca.kicad_sch`, sheets A/C/D) is reconciled against the traced PCB
+(`pcb-*.xcf`, tools in `tools/`) and continuity probing of a bare board: `tools/pcb_nets.py` reports
+all board nets equal to the schematic netlist (`overlay/compare.txt`).
+
+- **Connectivity:** 123 continuity probes (`tools/probe.csv`). The J1.4 / U2.6 ↔ core-input
+  (Q5.C/Q6.C/C3.2) trace is visible but its copper is broken on the bare board — recorded as a
+  visual connection.
+- **Transistor pinouts:** from the component photo (`studer-vca.jpeg`), flat face + bent middle leg,
+  BC337/BC327 C-B-E. This corrected Q2 (C/E) and Q7 (B/C). Types confirmed by marking: Q2 BC327,
+  Q4 BC337, Q13 BC337; the other potted core types are inferred.
+- **Resistor values measured on the original parts:** R9 21.49 MΩ (fitted 22 M), R46 1.8 kΩ
+  (had been read as 1.2 k), R21 = 68 Ω / R22 = 2.2 kΩ (had been swapped); R10, R11, R36–R43,
+  R45, R47, R49, R50 as drawn.
+- **Simulation** (`tools/sim/`, ngspice on the bench rig described below): with original parts it
+  reproduces the idle gain (+2.8 dB vs +3.75 dB), CV law (±2 V: −21.1/+20.4 dB vs −19.1/+19.3 dB),
+  pin-4 loading and references (±9.87 V vs ±9.19 V). **Open:** BIAS OUT simulates at −4.4 V vs the
+  measured −0.096 V (core bias regulator Q1–Q3 area; R7, R13, R14, R15 not yet measured).
+- **SMD build:** footprints and JLCPCB parts assigned (`tools/assign_parts.py`,
+  `production/bom_jlc.csv`); core replaced by BCM847BS/BCM857BS matched pairs. Simulates within ~1 dB
+  of the original build.
+
 ## Pin map (12-pin edge connector)
 
 | Pin | Function | Direction | Notes |
