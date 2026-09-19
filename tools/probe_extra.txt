@@ -1,9 +1,2 @@
 # Follow-up probe steps, shown first in overlay/probe.html.
 # anchor: target target ... | title      (leading '!' = re-check even if implied)
-10: 55 48 20 | bias loop: C2.2 R8.2 R9.1 U2.3
-49: 47 | bias loop: J1.6 R8.1
-157: 140 163 152 170 | bias loop: J1.8 R36.1 R44.2 R50.1 U3.1
-61: 69 | bias loop: Q1.3 Q2.3
-67: 70 71 54 | bias loop: Q2.1 Q3.2 R13.1 R7.2
-62: 72 73 | bias loop: Q2.2 R14.1 R15.2
-46: 18 19 | bias loop: R7.1 U2.1 U2.2
