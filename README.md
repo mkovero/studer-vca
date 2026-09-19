@@ -26,6 +26,9 @@ The submodule itself has no published schematic. All information below combines 
 
 ## Schematic reconstruction status
 
+Toolchain: [`tools/README.md`](tools/README.md). Decisions, open issues, next steps and gotchas:
+[`state.md`](state.md).
+
 The KiCad schematic (`studer-vca.kicad_sch`, sheets A/C/D) is reconciled against the traced PCB
 (`pcb-*.xcf`, tools in `tools/`) and continuity probing of a bare board: `tools/pcb_nets.py` reports
 all board nets equal to the schematic netlist (`overlay/compare.txt`).

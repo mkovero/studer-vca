@@ -1,10 +1,2 @@
 # Follow-up probe steps, shown first in overlay/probe.html.
 # anchor: target target ... | title      (leading '!' = re-check even if implied)
-! 46: 54 | LOCATE R7 (drawn 4.7k): measure the pulled part - no beep test
-! 71: 65 | LOCATE R13 (drawn 6.2k): measure the pulled part - no beep test
-! 72: 66 | LOCATE R14 (drawn 3.3k): measure the pulled part - no beep test
-! 59: 73 | LOCATE R15 (drawn 3.3k): measure the pulled part - no beep test
-! 148: 163 | LOCATE R44 (drawn 10k): measure the pulled part - no beep test
-! 181: 186 | LOCATE R48 (drawn 10k): measure the pulled part - no beep test
-! 68: 60 61 | LOCATE Q1 (A = base, 1 = C, 2 = E): read the marking - no beep test
-! 70: 63 64 | LOCATE Q3 (A = base, 1 = C, 2 = E): read the marking - no beep test
