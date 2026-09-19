@@ -1,2 +1,3 @@
 overlay/sim/
 __pycache__/
+*.kicad_prl
