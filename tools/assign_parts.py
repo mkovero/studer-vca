@@ -204,7 +204,7 @@ def write_edge_footprint():
     for n, pos in enumerate(list(range(1, 7)) + list(range(17, 23)), 1):
         x = (pos - 1) * 2.54
         shape = 'rect' if n == 1 else 'circle'
-        pads.append(f'\t(pad "{n}" thru_hole {shape}\n\t\t(at {x:.2f} 0)\n\t\t(size 1.8 1.8)\n\t\t(drill 1)\n'
+        pads.append(f'\t(pad "{n}" thru_hole {shape}\n\t\t(at {x:.2f} 0)\n\t\t(size 1.6 1.6)\n\t\t(drill 1)\n'
                     f'\t\t(layers "*.Cu" "*.Mask")\n\t\t(uuid "{uuid.uuid4()}")\n\t)')
     w = 21 * 2.54
     fp = f'''(footprint "Studer_Edge_12of22_P2.54mm"
@@ -225,8 +225,10 @@ def write_edge_footprint():
 	)
 	(fp_text user "1-6" (at 6.35 -2.5 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
 	(fp_text user "17-22" (at {w - 6.35:.2f} -2.5 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
-	(fp_rect (start -1.27 -1.27) (end {w + 1.27:.2f} 1.27) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
-	(fp_rect (start -1.5 -1.5) (end {w + 1.5:.2f} 1.5) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+	(fp_rect (start -1.27 -1.27) (end 13.97 1.27) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+	(fp_rect (start 39.37 -1.27) (end {w + 1.27:.2f} 1.27) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+	(fp_rect (start -1.5 -1.5) (end 14.2 1.5) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+	(fp_rect (start 39.14 -1.5) (end {w + 1.5:.2f} 1.5) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
 ''' + '\n'.join(pads) + '\n)\n'
     open(os.path.join(lib, 'Studer_Edge_12of22_P2.54mm.kicad_mod'), 'w').write(fp)
     tbl = os.path.join(HERE, 'fp-lib-table')
