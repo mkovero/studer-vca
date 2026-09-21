@@ -77,7 +77,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Area | State |
 |---|---|
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
-| Simulation | Matches the bench on the signal path, CV law, pin 6, supply current and — since the 2026-09-21 fixes — the whole bias loop. Still off on the references (±9.87 V against ±9.92–10.19 measured) and on THD |
+| Simulation | Matches the bench on the signal path, CV law, pin 6, supply current, the whole bias loop and THD (0.049 % against ~0.03 %) since the 2026-09-21 fixes. Still off on the references, ±9.87 V against ±9.92–10.19 measured |
 | SMD parts | Assigned (JLC/LCSC), all passives 0805, matched-pair core, U2 TL072, C4–C9 decoupling |
 | PCB | Decoupling added; **3 unconnected links left, DRC 0 errors**, schematic parity clean. Needs those links hand-routed and the outline redone from the caliper numbers. `production/` is stale — do not order from it |
 | Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
@@ -98,9 +98,13 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 2. **Pin 4 AC reads 48.5 mV** with 100 mV through 3 kΩ, where a complementary core should hold it at
    a virtual ground. Its DC is confirmed near zero (+7.6 mV). Re-measure the AC alongside issue 1.
-3. **THD** simulates at 0.6 % (SMD build 1.3 %) against ~0.03 % measured, with the simulated core
-   idling at ~33 µA. Probably tied to issue 1; the simulation's THD is less trustworthy than its
-   gain and DC results, since it uses identical 1980s models for all core devices.
+3. **THD — resolved with issue 1 (2026-09-21).** It simulated at 0.60 % against ~0.03 % measured
+   because the broken bias network starved the core (idling at ~33 µA). With the REF− correction
+   and the R36/R37/R38 values applied it simulates at **0.0493 %**, within 1.6× of the bench. The
+   residual is unremarkable for macro-models with identical devices standing in for a hand-matched
+   core. The CV law is unchanged by the fixes — −20.57 / −0.54 / +19.49 dB at CV −2 / 0 / +2,
+   slope 10.0 dB/V against the bench's 9.6 dB/V — so the bias corrections did not disturb what
+   already matched.
 4. **OPA1642 in U2 — resolved, and not a circuit fault.** ngspice cannot solve the DC operating
    point with TI's OPA164x macro-model in **U2B**: dynamic gmin, true gmin and source stepping all
    fail, seeding from the TL072 solution does not help, and neither do rshunt / gmin / itl / looser
@@ -121,8 +125,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 - Lift one lead each on R37 and R38 and measure them out of circuit: derived at ~6.8 k and ~9.1 k
   from R36 = 1.8 k and the measured node voltages, against 9 k and 4.7 k on record. R36 itself is
   measured and applied.
-- Re-check THD and the CV law with the corrected bias network (open question 3): the core's
-  operating point has changed, and THD depends strongly on it.
+- Re-measure pin 4 AC on the bench (open question 2), the last unverified bench reading.
 - Explain the reference discrepancy: REF+ simulates 9.865 V against 10.19 V measured, and CORE_BIAS
   and NET3 inherit that error.
 - Regenerate the PCB: the REF− correction changes copper, on top of the 3 links still unrouted.
@@ -149,7 +152,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | REF± | ±9.92 V (session 7) | ±9.87 V |
 | Supply (first power-up) | 26 / 24 mA (session 7), ~23 / ~23 (session 1) | 23.4 / 23.1 mA |
 | BIAS OUT | +82 mV (session 7), −96 mV (session 1) | −3.9 V |
-| THD @ 100 mV, CV 0 | ~0.03 % | 0.60 % |
+| THD @ 100 mV, CV 0 | ~0.03 % | 0.0493 % (was 0.60 % before the 2026-09-21 bias fixes) |
 
 The SMD build (TL072 in U2) tracks the original within ~0.1 dB of gain; THD 1.27 %. The CV ADJ trim
 (±9 V wiper through 330 k) moves the core idle current by only 28–40 µA, so it is not the bias
