@@ -181,12 +181,15 @@ C = dict(
         ['R29.1', 'R32.1'], [(150, 65), (180, 65)],
         ['R37.2', (166, 65)], ['R36.2', 'R37.1'],
         [(180, 65), 'R38.2'], ['R38.1', 'R39.2'], ['R39.1', (180, 106)],
+        # R38/R39 junction is REF- on the board (probed 2026-09-21: 0 R to J1 pad 9), making the
+        # pair a sink into the negative reference rather than a floating divider
+        [(180, 76), (188, 76)],
     ],
     labels=[('CORE_TOP', (52, 28), 'L'), ('CORE_BOT', (52, 106), 'L'),
             ('IN-', (52, 65), 'L'), ('OUT', (132, 65), 'L'),
             ('CV_POS', 'Q5.2', 'R'), ('CV_NEG', 'Q6.2', 'R'),
             ('CV_NEG', 'R30.2', 'U'), ('CV_POS', 'R31.1', 'D'), ('REF+', 'R36.1', 'U'),
-            ('~CORE_BIAS', (168, 65), 'R')],
+            ('~CORE_BIAS', (168, 65), 'R'), ('REF-', (188, 76), 'R')],
     power=[],
 )
 
