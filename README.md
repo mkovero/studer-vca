@@ -118,9 +118,9 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 - Correct the simulation's bias loop to match the measured core rails, and re-check THD afterwards
   (open questions 1 and 3 are probably the same fault).
-- Lift one lead each on R36 and R37 and measure them out of circuit. The corrected topology puts
-  them at ~880 Ω and ~3.4 kΩ against the 1.5 k and 9 k on record, and in-circuit measurement has
-  failed on them repeatedly.
+- Lift one lead each on R37 and R38 and measure them out of circuit: derived at ~6.8 k and ~9.1 k
+  from R36 = 1.8 k and the measured node voltages, against 9 k and 4.7 k on record. R36 itself is
+  measured and applied.
 - Explain CORE_TOP: the module's rails sit 6 mV apart, the model's 2 V. Everything outside the
   potted core has now been checked, so the remaining candidates are inside it.
 - Re-check THD once CORE_TOP is settled (open question 3 is probably the same fault).
@@ -176,7 +176,9 @@ explanation.
   core devices, U4's VI/VO and Q12/Q13, and it corrected Q2 (C/E swapped) and Q7 (B/C swapped).
 - **Original resistor values** (measured on pulled parts): R9 21.493 MΩ (→ 21.5 M 1 %, fitted 22 M),
   R46 1.8 k (had been read as 1.2 k), R21/R22 swapped (68 R / 2.2 k), R7 4.7 k, R10/R11 1.2 k,
-  R13 6.2 k, R14/R15 3.3 k, R36 1.5 k, R37 9 k, R38 4.7 k, R39 1.5 k, R40/R41 3.6 k, R42 56 k,
+  R13 6.2 k, R14/R15 3.3 k, **R36 1.8 k** (was recorded 1.5 k; re-measured 2026-09-21),
+  R37 9 k and R38 4.7 k (both suspect — see the bias network section; derived ~6.8 k and ~9.1 k),
+  R39 1.5 k, R40/R41 3.6 k, R42 56 k,
   R43 910 R, R44/R48 10 k, R45 620 R, R47 10 k, R49 750 R, R50 1.5 k.
 - **In-circuit re-check on the working module** (`tools/pin_ohms.py` + DMM, no power) found nothing
   that needs changing: R10, R11, R50, R29, R32, R39 match the schematic, and R36/R37/R38 were
@@ -443,13 +445,21 @@ the simulation onto the measurement for the node that started all of this:
 | I(R10) | 0.78 mA | 4.10 mA | **0.91 mA** |
 | I(R11) | 0.78 mA | 2.43 mA | **0.79 mA** |
 
-**R36 and R37 are also wrong.** With the topology corrected, the current balance at CORE_BIAS is
-determined: R38 pulls 2.22 mA into REF−, so R37 must supply ~2.27 mA, giving R37 ≈ 3.4 kΩ and
-R36 ≈ 880 Ω against the 9 k and 1.5 k recorded from the pulled parts. Simulating R36 880 Ω with
-R37 3.4 k puts CORE_BIAS at +0.377 V against +0.511 V measured, and NET3 at 7.91 V against 8.19 V.
-**Not yet applied** — in-circuit attempts on these two have given 4.8 k, 46 k and 107 k for R37 on
-different days, so they need one lead lifted and an out-of-circuit reading before the schematic
-changes.
+**R36 is 1.8 k, and R37/R38 follow from it.** With R36 measured at 1.8 kΩ (applied to the
+schematic, LCSC line changed to C351596) the chain current is fixed and the other two drop out of
+the measured node voltages by Ohm's law alone, independently of any model:
+
+    I(chain) = (10.19 − 8.185) / 1.8 kΩ            = 1.114 mA
+    R37      = (8.185 − 0.511) / 1.114 mA          ≈ 6.89 kΩ  → 6.8 k
+    R38      = (0.511 + 9.92)  / 1.164 mA          ≈ 8.96 kΩ  → 9.1 k
+
+against the 9 k and 4.7 k recorded from the pulled parts. Both land on E24 values, and the recorded
+"9 k" matches what R38 should be — so the two were probably swapped when the pulled parts were
+read. **R37 and R38 are not yet applied**: they are derived, not measured, and in-circuit attempts
+on R37 have given 4.8 k, 46 k and 107 k on different days. They need one lead lifted each.
+Simulating the derived set puts CORE_BIAS at +0.194 V against +0.511 V measured and NET3 at 7.84 V
+against 8.19 V; the residual is expected, since CORE_TOP is still 2 V wrong in the model and feeds
+this same network through R50.
 
 **Still unexplained: CORE_TOP.** The module holds its two core rails 6 mV apart (−0.994 / −1.000 V);
 the simulation puts CORE_TOP at +1.02 V regardless of core transistor polarity (all 16 combinations
