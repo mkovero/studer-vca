@@ -53,9 +53,9 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   (old macro-models corrected: TL072 quiescent 14 → 1.4 mA, op-amp output currents returned to the rails).
   That symmetric draw requires U2B to sink the ~6.5 mA REF+ feeds through R50 into the core (otherwise
   −15 V would read ~16.6 mA), which puts BIAS OUT several volts negative (sim −3.9 V).
-  **The module does not do this.** Bench session 7 measured R50 delivering 6.08 mA into CORE_TOP
-  with only 0.82 mA returning through U2B and nothing through R11 — the rest goes into the core and
-  back through the bias network. The simulation's bias-loop topology is the error, not the bench.
+  **That was wrong, and so was the schematic.** Bench session 7 traced it to the R38/R39 junction
+  returning to REF− (the schematic had it floating) plus three wrong values in the same chain.
+  Corrected, the simulation reproduces the measured bias loop — see *Where the project stands*.
   **Open:** THD simulates at 0.6 % (SMD 1.3 %) vs ~0.03 % measured; the simulated core idles at ~33 µA.
   The simulation uses identical 1980s BC337/BC327 models for all core devices, so its THD is less
   trustworthy than its gain and DC results.
@@ -77,25 +77,25 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Area | State |
 |---|---|
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
-| Simulation | Signal path, CV law, pin 6, references and supply current match the bench. **Its bias loop is wrong** (open question 1) and THD does not match |
+| Simulation | Matches the bench on the signal path, CV law, pin 6, supply current and — since the 2026-09-21 fixes — the whole bias loop. Still off on the references (±9.87 V against ±9.92–10.19 measured) and on THD |
 | SMD parts | Assigned (JLC/LCSC), all passives 0805, matched-pair core, U2 TL072, C4–C9 decoupling |
 | PCB | Decoupling added; **3 unconnected links left, DRC 0 errors**, schematic parity clean. Needs those links hand-routed and the outline redone from the caliper numbers. `production/` is stale — do not order from it |
 | Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
 
 ### Open questions
 
-1. **BIAS OUT — solved (2026-09-21).** The R38/R39 junction returns to REF−, not to a floating
-   node between the two resistors; the pair is a current sink into the negative reference. With
-   that corrected the simulation gives BIAS OUT −0.079 V against −0.058 V measured, and the R10/R11
-   currents match. R36 and R37 are also wrong (~880 Ω and ~3.4 kΩ, not 1.5 k and 9 k) and need an
-   out-of-circuit measurement. **CORE_TOP is still open**: the module's rails sit 6 mV apart, the
-   model's 2 V, and everything outside the potted core has been eliminated.
-   Measured on the module: R50 delivers 6.08 mA from REF+ into CORE_TOP, but only 0.82 mA leaves
-   through U2B via R10 and R11 carries nothing, so ~5.3 mA goes into the core and returns through
-   the bias network. The simulation routes all of it through U2B, which is what drives its BIAS OUT
-   to −3.9 V. The core rails are also asymmetric (+1.073 / +0.089 V, not ±1 V) and Q3 is
-   reverse-biased. `tools/sim/` still needs correcting to match; until then treat its DC bias
-   figures as unreliable while its gain and CV law continue to track the bench.
+1. **BIAS OUT — solved (2026-09-21).** Two faults, both inherited from the stripped board. The
+   **R38/R39 junction returns to REF−**, not to a floating node between the two resistors, so the
+   pair is a current sink into the negative reference (confirmed by a 0 Ω continuity reading to
+   pad 9). And three values in that chain were wrong: **R36 1.5 k → 1.8 k, R37 9 k → 6.81 k,
+   R38 4.7 k → 9.31 k**, the last two measured with R36's leg lifted. With all of it applied the
+   simulation matches the module across the whole bias loop — BIAS OUT −64 mV against −58 to
+   −87 mV measured, CORE_TOP +1.022 against +0.997 V, CORE_BOT −1.017 against −1.000 V, Q3's base
+   −385 mV against −375 mV, U2A's output −71 mV against −70 mV, and the R10/R11/R50 currents to
+   within 4 %. Before the fixes it put BIAS OUT at −3.904 V. The only residual is the older
+   reference discrepancy (REF+ 9.865 V simulated against 10.19 V measured), which CORE_BIAS and
+   NET3 inherit.
+
 2. **Pin 4 AC reads 48.5 mV** with 100 mV through 3 kΩ, where a complementary core should hold it at
    a virtual ground. Its DC is confirmed near zero (+7.6 mV). Re-measure the AC alongside issue 1.
 3. **THD** simulates at 0.6 % (SMD build 1.3 %) against ~0.03 % measured, with the simulated core
@@ -121,9 +121,10 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 - Lift one lead each on R37 and R38 and measure them out of circuit: derived at ~6.8 k and ~9.1 k
   from R36 = 1.8 k and the measured node voltages, against 9 k and 4.7 k on record. R36 itself is
   measured and applied.
-- Explain CORE_TOP: the module's rails sit 6 mV apart, the model's 2 V. Everything outside the
-  potted core has now been checked, so the remaining candidates are inside it.
-- Re-check THD once CORE_TOP is settled (open question 3 is probably the same fault).
+- Re-check THD and the CV law with the corrected bias network (open question 3): the core's
+  operating point has changed, and THD depends strongly on it.
+- Explain the reference discrepancy: REF+ simulates 9.865 V against 10.19 V measured, and CORE_BIAS
+  and NET3 inherit that error.
 - Regenerate the PCB: the REF− correction changes copper, on top of the 3 links still unrouted.
 - Pin 4 AC, alongside any repeat of the signal measurements.
 - Correct the PCB outline from the caliper numbers (blocked on one more span measurement, below).
@@ -391,38 +392,38 @@ Two further observations from the same sweep:
 
 ### With the bias servo connected (bench session 7, closed loop)
 
-The external servo from the parent schematic was reconnected (the rig from sessions 1-6: C203 10 µ
-into a TL072, D201, R214 4k7, C204 1 µ, R215 680 k, plus the 10 k tie-downs on pads 1/2, pad 3 to
-ground and 3 k in series into pad 4). Pad 6 settling at −20 mV against session 1's −19.8 mV
-confirms the loop is regulating.
+The external servo from the parent schematic was reconnected (the rig from sessions 1-6). Pad 6
+settling at −20 mV against session 1's −19.8 mV confirms the loop is regulating.
 
-| Node | Closed loop | Open loop | Simulation (closed) |
-|---|---|---|---|
-| BIAS OUT (pad 5) | **−58 mV** | +92 mV | −3.856 V |
-| BIAS IN (pad 6) | −20 mV | −320 mV | −0.0195 V |
-| CORE_TOP (R10 rail side) | **−0.994 V** | +1.073 V | +1.02 V |
-| CORE_BOT (R11 rail side) | **−0.988 V** | +0.089 V | −1.00 V |
-
-Currents, taking REF+ as the 10.193 V measured earlier in the session:
-
-| Path | Calculation | Result |
+| Node | Measured | Simulation (after the fixes below) |
 |---|---|---|
-| R10, BIAS OUT → CORE_TOP | (−0.058 + 0.994) / 1.2 kΩ | **0.78 mA out of U2B** |
-| R11, BIAS OUT → CORE_BOT | (−0.058 + 0.988) / 1.2 kΩ | **0.78 mA out of U2B** |
-| R50, REF+ → CORE_TOP | (10.193 + 0.994) / 1.5 kΩ | **7.46 mA in** |
+| BIAS OUT (pad 5) | −58 to −87 mV | −64 mV |
+| BIAS IN (pad 6) | −20 mV | −19.5 mV |
+| CORE_TOP (R10 core side) | **+0.997 V** | +1.022 V |
+| CORE_BOT (R11 core side) | −1.000 V | −1.017 V |
+| Q4 / Q8 collectors and bases | +1.011 V | +1.022 V |
+| Q3 base (R13/R7) | −375 mV | −385 mV |
+| U2A output (U2 pin 1) | −70 mV | −71 mV |
+| CORE_BIAS | +0.511 V | +0.267 V |
+| NET3 (R36/R37) | 8.185 V | 7.859 V |
 
-**Two things the simulation gets wrong, now measured in the module's designed operating state:**
+Currents, from the measured voltages across known resistors:
 
-1. **U2B sources ~1.56 mA into the core rails; it does not sink ~6.5 mA from them.** The sign is
-   inverted. The core's standing current comes from R50 (7.46 mA), and U2B contributes a little
-   rather than swallowing all of it — which is why the model has to drive BIAS OUT to −3.9 V and
-   the module does not.
-2. **The rails sit 6 mV apart** (−0.994 / −0.988 V), not the 2 V spread the model produces. Both
-   are about a volt *below* ground, where the model straddles it.
+| Path | Measured | Simulation |
+|---|---|---|
+| R10, CORE_TOP → BIAS OUT | 0.90 mA into U2B | 0.905 mA |
+| R11, BIAS OUT → CORE_BOT | 0.76 mA out of U2B | 0.794 mA |
+| R50, REF+ → CORE_TOP | 6.13 mA | 5.90 mA |
 
-The open-loop caveat is therefore retired: the disagreement is not an artefact of the servo being
-absent, and today's asymmetric open-loop rails were a red herring. `tools/sim/` needs its bias loop
-rebuilt against these numbers before any of its DC or THD figures are quoted again.
+**A measurement trap worth recording.** CORE_TOP was first read as −0.994 V, which made the rails
+look 6 mV apart instead of 2 V, and sent a long hunt through core transistor polarity (16
+combinations), collector/emitter orientation (16 more), and R37's value — none of which changed the
+simulation's 2.039 V rail spread by more than a few millivolts. That invariance was the clue: the
+reading was CORE_BOT taken twice. R10 and R11 each have one lead on BIAS OUT and one on a rail, and
+probing the wrong lead of each gives two nearly identical numbers that look like a collapsed rail
+pair. Reading **both leads of one resistor in the same sweep** (−87 mV and +0.997 V) settles it
+immediately. The remaining residuals — CORE_BIAS 244 mV, NET3 326 mV — track REF+'s own 325 mV
+error, which is the older, separate reference discrepancy.
 
 ### The bias network: R38/R39 return to REF−, not to each other (2026-09-21)
 
@@ -477,13 +478,11 @@ NET3's and CORE_BIAS's residuals track REF+'s own 325 mV error, so those nodes a
 to their source; the reference discrepancy is the older, separate issue. CORE_TOP is a clean,
 isolated ~2.0 V offset with every surrounding node correct.
 
-**Still unexplained: CORE_TOP.** The module holds its two core rails 6 mV apart (−0.994 / −1.000 V);
-the simulation puts CORE_TOP at +1.02 V regardless of core transistor polarity (all 16 combinations
-give a 1.8–2.3 V spread), R37's value, or the REF− correction. A 1 Ω bridge between the rails would
-explain it, but CORE_TOP to CORE_BOT measures 791 Ω against the netlist's 1584 Ω — consistent with
-the drawn network plus junction conduction, not with a bridge. That points inside the **potted
-core block**, whose internal connections were inferred rather than probed, and which cannot be
-measured directly.
+**CORE_TOP was not an anomaly.** It was first read as −0.994 V, which is CORE_BOT — see the
+measurement trap noted above. Read correctly it is +0.997 V against +1.022 V simulated, so the core
+sits as the model has it and no core-side error remains. The hunt it triggered did produce a useful
+negative result: the simulated rail spread is invariant at 2.039 V across all 16 core transistor
+polarity combinations and all 16 collector/emitter orientations, so those cannot be what sets it.
 
 ### The op-amps in this unit, and a suspect section
 
