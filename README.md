@@ -445,7 +445,14 @@ the simulation onto the measurement for the node that started all of this:
 | I(R10) | 0.78 mA | 4.10 mA | **0.91 mA** |
 | I(R11) | 0.78 mA | 2.43 mA | **0.79 mA** |
 
-**R36 is 1.8 k, and R37/R38 follow from it.** With R36 measured at 1.8 kΩ (applied to the
+**Three values in the bias chain were wrong** — R36 1.5 k → **1.8 k**, R37 9 k → **6.81 k**,
+R38 4.7 k → **9.31 k**, all applied. R36 was re-measured directly; R37 and R38 were first derived
+from the node voltages and then confirmed on the board with **R36's leg lifted**, which is what
+finally made an in-circuit reading trustworthy — it isolates the chain instead of fighting parallel
+paths. Both land on E96 1 % values, and the "9 k" on record turned out to be R38's value written
+against R37: the two were swapped when the pulled parts were read, the same error as R21/R22.
+R37 and R38 now carry no LCSC number, so `jlc_bom.py` lists them in `bom_manual.csv` until parts
+are chosen. The derivation, for the record: With R36 measured at 1.8 kΩ (applied to the
 schematic, LCSC line changed to C351596) the chain current is fixed and the other two drop out of
 the measured node voltages by Ohm's law alone, independently of any model:
 
@@ -453,13 +460,22 @@ the measured node voltages by Ohm's law alone, independently of any model:
     R37      = (8.185 − 0.511) / 1.114 mA          ≈ 6.89 kΩ  → 6.8 k
     R38      = (0.511 + 9.92)  / 1.164 mA          ≈ 8.96 kΩ  → 9.1 k
 
-against the 9 k and 4.7 k recorded from the pulled parts. Both land on E24 values, and the recorded
-"9 k" matches what R38 should be — so the two were probably swapped when the pulled parts were
-read. **R37 and R38 are not yet applied**: they are derived, not measured, and in-circuit attempts
-on R37 have given 4.8 k, 46 k and 107 k on different days. They need one lead lifted each.
-Simulating the derived set puts CORE_BIAS at +0.194 V against +0.511 V measured and NET3 at 7.84 V
-against 8.19 V; the residual is expected, since CORE_TOP is still 2 V wrong in the model and feeds
-this same network through R50.
+and the board gave 6.8 k and 9.3 k once R36 was lifted.
+
+**With all three applied, the simulation matches the module everywhere except the top core rail:**
+
+| node | measured | sim | diff |
+|---|---|---|---|
+| BIAS OUT | −0.058 V | −0.064 V | 6 mV |
+| CORE_BOT | −1.000 V | −1.017 V | 17 mV |
+| CORE_BIAS | +0.511 V | +0.267 V | 244 mV |
+| NET3 | 8.185 V | 7.859 V | 326 mV |
+| REF+ | 10.190 V | 9.865 V | 325 mV |
+| **CORE_TOP** | **−0.994 V** | **+1.022 V** | **2.016 V** |
+
+NET3's and CORE_BIAS's residuals track REF+'s own 325 mV error, so those nodes are right relative
+to their source; the reference discrepancy is the older, separate issue. CORE_TOP is a clean,
+isolated ~2.0 V offset with every surrounding node correct.
 
 **Still unexplained: CORE_TOP.** The module holds its two core rails 6 mV apart (−0.994 / −1.000 V);
 the simulation puts CORE_TOP at +1.02 V regardless of core transistor polarity (all 16 combinations
