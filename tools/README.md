@@ -145,6 +145,11 @@ Things that cost time once and should not cost it twice.
   readings (1.1 MΩ across a 1.2 k part, 46 kΩ across a ~16 kΩ shunt). A reading only means
   something when it repeats. `pin_ohms.py` gives the expected edge-pin resistances, but treat them
   as order-of-magnitude checks, not evidence of a few per cent.
+- **A 10 MΩ meter is a divider on a high-impedance node.** U2A's + input floats on 21 MΩ with the
+  external servo disconnected; probing it read −320 mV where the node truly sat at −1.04 V, which
+  looked exactly like a broken follower. Where a node's source impedance is within an order of
+  magnitude of the meter's input, read the low-impedance side of the circuit instead — an op-amp
+  output tells you its own input voltage far more reliably than probing that input does.
 - Powering the module needs its four tie-downs (pads 1/2 to GND through 10 kΩ, pads 3/4 through
   3 kΩ) or U2B saturates to a rail and the CV node commands maximum gain. Nothing else is required
   for the DC fingerprint — the servo and I-to-V rigs are only needed for signal measurements.

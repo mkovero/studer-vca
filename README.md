@@ -111,8 +111,8 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 - Correct the simulation's bias loop to match the measured core rails, and re-check THD afterwards
   (open questions 1 and 3 are probably the same fault).
-- Swap the LF353N in U2 for a known-good part and re-measure: its A section looks degraded, which
-  may be what makes the core rails asymmetric on this unit.
+- Re-measure the core rails with the external bias servo connected: the readings above are the
+  open-loop state, where U2A's + input floats on a 21 MΩ node and the rails need not be symmetric.
 - Pin 4 AC, alongside any repeat of the signal measurements.
 - Correct the PCB outline from the caliper numbers (blocked on one more span measurement, below).
 - Hand-route the 3 unconnected links in the GUI — they sit in the congested core area where a
@@ -394,21 +394,23 @@ U2's full pin sweep, which also confirms the pin numbering (rails on 4 and 8):
 | 7 (out B) | +82 mV | BIAS OUT ✓ |
 | 8 (V+) | +15 V | ✓ |
 
-**The B section is healthy. The A section looks degraded**, on two independent numbers:
+**Both sections are fine.** The A section first looked degraded — its output sits 0.72 V from the
+pin 3 reading, against a 10 mV offset spec — but that comparison was invalid. With pads 5/6
+floating, R8's far end goes nowhere, so U2A's + input is a **floating 21 MΩ node** (R9 alone), and
+a 10 MΩ DMM on a 21 MΩ source reads a divider, not the node:
 
-- Its output sits **0.72 V** from its own + input while wired as a unity follower (offset spec:
-  10 mV).
-- Pin 3 holds at −320 mV although its only DC feed is R9 (21 M) from CORE_BOT at +89 mV, which
-  needs about **20 nA** flowing into the pin (input current spec: 50 pA).
+    true node (from the follower's own output) −1.040 V
+    × 10 M / (10 M + 21 M) = −0.34 V, and pin 3 measured −320 mV
 
-High input leakage and large offset in one section, with the other section normal, is what an aged
-or damaged JFET input stage looks like. It matters beyond this measurement: U2A drives Q3's base
-through R7, Q3 is currently off, and the rails are asymmetric — those may all be downstream of one
-failed op-amp section, which would put an asterisk on bench data taken from this module.
+The follower is following; the output, being low-impedance, is the trustworthy reading of the two.
+Holding that node at −1.04 V needs about 54 nA of leakage, which on a floating 21 MΩ node on a
+forty-year-old board is unremarkable surface leakage and not evidence against the chip. **With the
+external servo connected, pin 6 is driven through R214 and the node is defined, so the effect
+disappears.** The same caution applies to the asymmetric rails: this is the open-loop state, and
+session 1 already recorded pin 6 moving from −333 mV open-loop to −19.8 mV with the loop closed.
 
-**Test not yet done:** socket the LF353N, fit a known-good LF353 or TL072, and re-read pins 1/2/3
-and the two core rails. If the follower error disappears and the rails become symmetric, that is
-the confirmation.
+None of this touches the R50 / R10 / R11 currents above — those are three low-impedance nodes where
+meter loading is irrelevant, and the arithmetic does not depend on the servo being connected.
 
 The bias-path resistors were checked in circuit along the way and are all **as drawn**: R7 4.7 k
 from U2A's output to Q3's base, R8 1 M from BIAS IN, R9 21 M to CORE_BOT (nominal 22 M, 21.493 M on
