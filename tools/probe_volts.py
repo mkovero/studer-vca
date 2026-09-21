@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Powered DC probe page: where to put the meter for the core-rail measurements.
+
+Unlike probe_plan.py (continuity on the bare board) this one is for the assembled, powered
+module: each target is a net, drawn at every pad that carries it, so you can pick whichever is
+reachable. The view flips between the copper-side photo and its mirror, because with the module
+powered you are usually probing from the solder side.
+
+Writes overlay/probe_volts.html. Usage: python3 tools/probe_volts.py
+"""
+import base64, csv, json, os, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kicad_net import netlist, load_alias
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS = os.path.join(HERE, 'tools')
+OVL = os.path.join(HERE, 'overlay')
+SCH = os.path.join(HERE, 'studer-vca.kicad_sch')
+
+# (label, net in the current schematic, expected, why it matters)
+TARGETS = [
+    ('GND reference', 'GND', '0 V', 'Park the black lead here (J1 pad 12) and leave it there.'),
+    ('BIAS OUT', 'BIAS OUT', 'bench +82 mV / sim −3.90 V',
+     'Re-read in the same sweep so the rail readings can be compared against it.'),
+    ('CORE_TOP', 'CORE_TOP', 'sim +1.02 V',
+     'Top core rail: R50/R10 junction. I(R10) = (V_BIASOUT − V_CORE_TOP) / 1.2 kΩ.'),
+    ('CORE_BOT', 'CORE_BOT', 'sim −1.00 V',
+     'Bottom core rail: core-side end of R11/R39. I(R11) = (V_BIASOUT − V_CORE_BOT) / 1.2 kΩ.'),
+    ('U2A output', 'Net-(U2A--)', 'unknown',
+     'U2 pin 1. Drives Q3 base through R7; shows what the bias servo half is doing.'),
+    ('Q3 base', 'Net-(Q2-C)', 'unknown',
+     'R13/R7 junction. Sets the rail spread between CORE_TOP and CORE_BOT.'),
+    ('REF+', 'REF+', '+9.92 V measured',
+     'Source of the ~6 mA through R50 that the simulation cannot account for.'),
+]
+
+
+def main():
+    with tempfile.TemporaryDirectory() as td:
+        net = os.path.join(td, 'n.net')
+        subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '--format', 'kicadsexpr',
+                        '-o', net, SCH], check=True, capture_output=True)
+        comps, nets = netlist(net, alias=False)
+
+    alias = load_alias()                       # SMD ref.pin -> original board ref.pin
+    holes = {}
+    for r in csv.DictReader(open(os.path.join(TOOLS, 'pinmap.csv'))):
+        holes[(r['ref'], r['pin'])] = (float(r['x']), float(r['y']))
+
+    from PIL import Image
+    import io
+    img = Image.open(os.path.join(OVL, 'overlay_top.png')).convert('RGB')
+    W, H = img.size
+    buf = io.BytesIO(); img.save(buf, 'JPEG', quality=88); buf = buf.getvalue()
+
+    out = []
+    for label, netname, expect, why in TARGETS:
+        nodes = nets.get(netname)
+        if nodes is None:
+            print(f'  ! net {netname!r} not in the schematic, skipped'); continue
+        pads = []
+        for ref, pin, _ in nodes:
+            if ref.startswith('#'): continue
+            o = alias.get((ref, pin), (ref, pin))
+            p = holes.get(o)
+            if p: pads.append(dict(name=f'{o[0]}.{o[1]}', x=round(p[0], 1), y=round(p[1], 1)))
+        pads.sort(key=lambda d: d['name'])
+        out.append(dict(label=label, net=netname, expect=expect, why=why, pads=pads))
+        print(f'  {label:14} {netname:16} {len(pads)} pads')
+
+    # J1 pads 1 and 12 are always drawn: they tell you at a glance whether the view is flipped
+    marks = []
+    for pin, tag in (('1', 'J1 pad 1 (CV)'), ('12', 'J1 pad 12 (GND)')):
+        p0 = holes.get(('J1', pin))
+        if p0: marks.append(dict(name=tag, x=round(p0[0], 1), y=round(p0[1], 1)))
+    data = dict(W=W, H=H, img='data:image/jpeg;base64,' + base64.b64encode(buf).decode(),
+                targets=out, marks=marks)
+    path = os.path.join(OVL, 'probe_volts.html')
+    open(path, 'w').write(TEMPLATE.replace('/*DATA*/', json.dumps(data, separators=(',', ':'))))
+    print('wrote', path)
+
+
+TEMPLATE = r'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Core rail probe points</title>
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--ink:#1d1d1b;--muted:#6b6a66;--line:#e2e0da;--accent:#2f6fdf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--panel:#1f1f1f;--ink:#ecebe7;--muted:#9c9a94;--line:#333;--accent:#7aa7ff}}
+:root[data-theme="dark"]{--bg:#161616;--panel:#1f1f1f;--ink:#ecebe7;--muted:#9c9a94;--line:#333;--accent:#7aa7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;display:flex;height:100vh}
+#view{flex:1;background:#111;overflow:hidden;position:relative}
+svg{width:100%;height:100%;display:block}
+aside{width:380px;max-width:46vw;background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:auto}
+h1{font-size:17px;margin:0 0 2px}
+.muted{color:var(--muted);font-size:13px}
+.nav{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+button{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.t{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;cursor:pointer}
+.t.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.t h2{font-size:14px;margin:0 0 3px}
+.pads{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);margin-top:5px;word-spacing:6px}
+.exp{font-size:12px}
+.badge{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;color:var(--muted)}
+</style></head><body>
+<div id="view"><svg id="svg"></svg></div>
+<aside>
+  <h1>Core rail probe points</h1>
+  <div class="muted">Powered module, first power-up config. Black lead parked on GND, every reading taken twice.</div>
+  <div class="nav">
+    <button id="side" class="on">Solder side (mirrored)</button>
+    <button id="reset">Fit</button>
+  </div>
+  <div class="muted" id="hint"></div>
+  <div class="muted" style="margin-top:6px">J1 pad 1 and pad 12 are ringed in green. If they are not
+  where you see them on the board in front of you, press the side button.</div>
+  <div id="list"></div>
+  <div class="muted" style="margin-top:14px">
+    With BIAS OUT and both rails measured, the currents follow without trusting any model:<br>
+    I(R10) = (V<sub>BIAS OUT</sub> − V<sub>CORE_TOP</sub>) / 1.2 kΩ<br>
+    I(R11) = (V<sub>BIAS OUT</sub> − V<sub>CORE_BOT</sub>) / 1.2 kΩ<br>
+    The simulation needs those to total about 6 mA into U2B. If they do not, the model is wrong
+    about where REF+'s current goes.
+  </div>
+</aside>
+<script>
+const D=/*DATA*/;
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const svg=document.getElementById('svg');
+let sel=0, mirror=true, vb={x:0,y:0,w:D.W,h:D.H};
+function draw(){
+  svg.innerHTML='';
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const g=el('g',{},svg);
+  if(mirror) g.setAttribute('transform',`translate(${D.W},0) scale(-1,1)`);
+  el('image',{href:D.img,width:D.W,height:D.H,opacity:0.85},g);
+  (D.marks||[]).forEach(m=>{
+    el('circle',{cx:m.x,cy:m.y,r:16,fill:'none',stroke:'#12b886','stroke-width':3,
+                 'stroke-dasharray':'5 4'},g);
+    const tx=el('text',{x:m.x,y:m.y-24,fill:'#12b886','font-size':20,'font-weight':700,
+                        'text-anchor':'middle','font-family':'system-ui,sans-serif'},g);
+    if(mirror) tx.setAttribute('transform',`translate(${2*m.x},0) scale(-1,1)`);
+    tx.textContent=m.name;
+  });
+  D.targets.forEach((t,i)=>{
+    t.pads.forEach(p=>{
+      const on = i===sel;
+      el('circle',{cx:p.x,cy:p.y,r:on?13:7,fill:'none',
+                   stroke:on?'#e11d48':'#2f6fdf',
+                   'stroke-width':on?4:2,opacity:on?1:0.45},g);
+      if(on){
+        const tx=el('text',{x:p.x+17,y:p.y-13,fill:'#e11d48','font-size':19,'font-weight':700,
+                            'font-family':'ui-monospace,monospace'},g);
+        if(mirror) tx.setAttribute('transform',`translate(${2*(p.x+17)},0) scale(-1,1)`);
+        tx.textContent=p.name;
+      }
+    });
+  });
+}
+function list(){
+  const L=document.getElementById('list'); L.innerHTML='';
+  D.targets.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='t'+(i===sel?' sel':'');
+    d.innerHTML=`<h2>${t.label}<span class="badge">${t.expect}</span></h2>`+
+                `<div class="exp">${t.why}</div>`+
+                `<div class="pads">${t.pads.map(p=>p.name).join(' ')||'no mapped pad'}</div>`;
+    d.onclick=()=>{sel=i;draw();list();};
+    L.appendChild(d);
+  });
+  document.getElementById('hint').textContent = mirror
+    ? 'Mirrored: the board as you see it from the solder side. Pad positions are correct; the copper image is flipped.'
+    : 'Component-side frame (the photo as registered).';
+}
+document.getElementById('side').onclick=e=>{mirror=!mirror;e.target.classList.toggle('on',mirror);
+  e.target.textContent=mirror?'Solder side (mirrored)':'Component side';draw();list();};
+document.getElementById('reset').onclick=()=>{vb={x:0,y:0,w:D.W,h:D.H};draw();};
+svg.addEventListener('wheel',e=>{e.preventDefault();
+  const r=svg.getBoundingClientRect(), k=e.deltaY<0?0.85:1.18;
+  const mx=vb.x+(e.clientX-r.left)/r.width*vb.w, my=vb.y+(e.clientY-r.top)/r.height*vb.h;
+  vb={x:mx-(mx-vb.x)*k,y:my-(my-vb.y)*k,w:vb.w*k,h:vb.h*k};draw();},{passive:false});
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:{...vb}};svg.setPointerCapture(e.pointerId);});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect();
+  vb.x=drag.vb.x-(e.clientX-drag.x)/r.width*vb.w; vb.y=drag.vb.y-(e.clientY-drag.y)/r.height*vb.h;draw();});
+svg.addEventListener('pointerup',()=>drag=null);
+addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel=(sel+1)%D.targets.length;draw();list();}
+  if(e.key==='ArrowUp'){sel=(sel-1+D.targets.length)%D.targets.length;draw();list();}});
+draw();list();
+</script></body></html>
+'''
+
+
+if __name__ == '__main__':
+    main()

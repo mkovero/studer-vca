@@ -36,6 +36,7 @@ pcb-*.xcf ──► pcb_overlay.py ──► pcb_nets.py ──► sch_apply.py 
 | `pcb_nets.py` | Stroke connectivity (crossing detection, gap bridging, pad capture radius), hole → pin map (`pinmap.csv`), continuity probes (`probe.csv`) override the drawing, orientation solver for R/C, compares with the schematic netlist | `overlay/compare.txt`, `pcb_nets.txt`, `pcb_netlist.json`, `netmap.png`, `holemap.png`, `review.html`, `probe.html` |
 | `review_html.py` | Interactive review page (pan/zoom, layers, click a hole → its PCB net and schematic nets, issue list) | `overlay/review.html` |
 | `pin_ohms.py` | Expected DC resistance between the J1 edge pins from the schematic's resistor network (caps/transistors/op-amps open), for checking an assembled module with a DMM and no power. Flags pairs where a junction can shunt the reading |
+| `probe_volts.py` | Powered DC probe page (`overlay/probe_volts.html`): the core-rail measurement points drawn at every pad carrying each net, with a solder-side (mirrored) view and J1 landmarks |
 | `probe_plan.py` | Continuity probe steps for the bare board from conflicts/gaps + `probe_extra.txt`; skips pairs already implied by measurements | `overlay/probe.html`, `probe_plan.txt` |
 
 Data files:
