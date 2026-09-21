@@ -84,7 +84,10 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 ### Open questions
 
-1. **BIAS OUT — answered (bench session 7): the simulation's bias loop is wrong, not the bench.**
+1. **BIAS OUT — answered (bench session 7), confirmed closed-loop: the simulation's bias loop is
+   wrong, not the bench.** With the servo connected the module gives BIAS OUT −58 mV against the
+   model's −3.856 V, U2B *sources* 1.56 mA into the rails instead of sinking 6.5 mA from them, and
+   the rails sit 6 mV apart near −1 V rather than straddling ground ±1 V.
    Measured on the module: R50 delivers 6.08 mA from REF+ into CORE_TOP, but only 0.82 mA leaves
    through U2B via R10 and R11 carries nothing, so ~5.3 mA goes into the core and returns through
    the bias network. The simulation routes all of it through U2B, which is what drives its BIAS OUT
@@ -113,8 +116,9 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 - Correct the simulation's bias loop to match the measured core rails, and re-check THD afterwards
   (open questions 1 and 3 are probably the same fault).
-- Re-measure the core rails with the external bias servo connected: the readings above are the
-  open-loop state, where U2A's + input floats on a 21 MΩ node and the rails need not be symmetric.
+- Rebuild the simulation's bias loop against the closed-loop measurements: U2B sources ~1.56 mA
+  into the rails rather than sinking ~6.5 mA, R50 supplies the core's 7.46 mA, and the rails sit
+  6 mV apart near −1 V. Re-check THD afterwards (open question 3 is probably the same fault).
 - Pin 4 AC, alongside any repeat of the signal measurements.
 - Correct the PCB outline from the caliper numbers (blocked on one more span measurement, below).
 - Hand-route the 3 unconnected links in the GUI — they sit in the congested core area where a
@@ -376,6 +380,41 @@ Two further observations from the same sweep:
   just above BIAS OUT, where the simulation has them straddling ground at ±1 V.
 - **Q3 is off.** Base −473 mV against an emitter at +89 mV is Vbe = −0.56 V, reverse-biased, so the
   rail spread is not being set by the Q3 spreader the way the model assumes.
+
+### With the bias servo connected (bench session 7, closed loop)
+
+The external servo from the parent schematic was reconnected (the rig from sessions 1-6: C203 10 µ
+into a TL072, D201, R214 4k7, C204 1 µ, R215 680 k, plus the 10 k tie-downs on pads 1/2, pad 3 to
+ground and 3 k in series into pad 4). Pad 6 settling at −20 mV against session 1's −19.8 mV
+confirms the loop is regulating.
+
+| Node | Closed loop | Open loop | Simulation (closed) |
+|---|---|---|---|
+| BIAS OUT (pad 5) | **−58 mV** | +92 mV | −3.856 V |
+| BIAS IN (pad 6) | −20 mV | −320 mV | −0.0195 V |
+| CORE_TOP (R10 rail side) | **−0.994 V** | +1.073 V | +1.02 V |
+| CORE_BOT (R11 rail side) | **−0.988 V** | +0.089 V | −1.00 V |
+
+Currents, taking REF+ as the 10.193 V measured earlier in the session:
+
+| Path | Calculation | Result |
+|---|---|---|
+| R10, BIAS OUT → CORE_TOP | (−0.058 + 0.994) / 1.2 kΩ | **0.78 mA out of U2B** |
+| R11, BIAS OUT → CORE_BOT | (−0.058 + 0.988) / 1.2 kΩ | **0.78 mA out of U2B** |
+| R50, REF+ → CORE_TOP | (10.193 + 0.994) / 1.5 kΩ | **7.46 mA in** |
+
+**Two things the simulation gets wrong, now measured in the module's designed operating state:**
+
+1. **U2B sources ~1.56 mA into the core rails; it does not sink ~6.5 mA from them.** The sign is
+   inverted. The core's standing current comes from R50 (7.46 mA), and U2B contributes a little
+   rather than swallowing all of it — which is why the model has to drive BIAS OUT to −3.9 V and
+   the module does not.
+2. **The rails sit 6 mV apart** (−0.994 / −0.988 V), not the 2 V spread the model produces. Both
+   are about a volt *below* ground, where the model straddles it.
+
+The open-loop caveat is therefore retired: the disagreement is not an artefact of the servo being
+absent, and today's asymmetric open-loop rails were a red herring. `tools/sim/` needs its bias loop
+rebuilt against these numbers before any of its DC or THD figures are quoted again.
 
 ### The op-amps in this unit, and a suspect section
 
