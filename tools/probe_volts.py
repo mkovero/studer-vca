@@ -35,6 +35,39 @@ TARGETS = [
 ]
 
 
+def fit_frame(img):
+    """pcb_overlay.py renders a crop of the XCF frame at some scale and never records the offset,
+    but it rings every hole in magenta. Recover (scale, x0, y0) by voting the hole set against
+    those rings: image = (frame - (x0, y0)) * scale."""
+    import numpy as np
+    a = np.asarray(img.convert('RGB')).astype(int)
+    ring = (a[:, :, 0] > 180) & (a[:, :, 2] > 180) & (a[:, :, 1] < 90)
+    H, W = ring.shape
+    near = ring.copy()
+    for k in range(1, 8):                      # tolerate landing a few px off the ring
+        near[k:, :] |= ring[:-k, :]; near[:-k, :] |= ring[k:, :]
+        near[:, k:] |= ring[:, :-k]; near[:, :-k] |= ring[:, k:]
+    hx, hy = [], []
+    for r in csv.DictReader(open(os.path.join(OVL, 'holes.csv'))):
+        hx.append(float(r['x'])); hy.append(float(r['y']))
+    hx, hy = np.array(hx), np.array(hy)
+    best = None
+    for sc in (1.0, 1.5, 2.0, 2.5, 3.0):
+        for x0 in range(0, int(hx.min()) + 60):
+            ix = ((hx - x0) * sc).astype(int)
+            if ix.min() < 0 or ix.max() >= W: continue
+            for y0 in range(max(0, int(hy.min()) - 120), int(hy.min()) + 20):
+                iy = ((hy - y0) * sc).astype(int)
+                if iy.min() < 0 or iy.max() >= H: continue
+                hits = int(near[iy, ix].sum())
+                if best is None or hits > best[0]: best = (hits, sc, x0, y0)
+    hits, sc, x0, y0 = best
+    if hits < 0.9 * len(hx):
+        raise SystemExit(f'could not fit the overlay frame ({hits}/{len(hx)} holes on a ring) - '
+                         'was overlay_top.png regenerated with different settings?')
+    return sc, x0, y0
+
+
 def main():
     with tempfile.TemporaryDirectory() as td:
         net = os.path.join(td, 'n.net')
@@ -51,6 +84,8 @@ def main():
     import io
     img = Image.open(os.path.join(OVL, 'overlay_top.png')).convert('RGB')
     W, H = img.size
+    sc, ox, oy = fit_frame(img)          # hole coords are in the XCF frame, the overlay is a crop
+    print(f'  overlay frame: scale {sc}, origin {ox},{oy}')
 
     def jpeg(im):
         b = io.BytesIO(); im.save(b, 'JPEG', quality=82)
@@ -69,7 +104,8 @@ def main():
             if ref.startswith('#'): continue
             o = alias.get((ref, pin), (ref, pin))
             p = holes.get(o)
-            if p: pads.append(dict(name=f'{o[0]}.{o[1]}', x=round(p[0], 1), y=round(p[1], 1)))
+            if p: pads.append(dict(name=f'{o[0]}.{o[1]}',
+                                   x=round((p[0] - ox) * sc, 1), y=round((p[1] - oy) * sc, 1)))
         pads.sort(key=lambda d: d['name'])
         out.append(dict(label=label, net=netname, expect=expect, why=why, pads=pads))
         print(f'  {label:14} {netname:16} {len(pads)} pads')
@@ -78,7 +114,8 @@ def main():
     marks = []
     for pin, tag in (('1', 'J1 pad 1 (CV)'), ('12', 'J1 pad 12 (GND)')):
         p0 = holes.get(('J1', pin))
-        if p0: marks.append(dict(name=tag, x=round(p0[0], 1), y=round(p0[1], 1)))
+        if p0: marks.append(dict(name=tag, x=round((p0[0] - ox) * sc, 1),
+                                 y=round((p0[1] - oy) * sc, 1)))
     data = dict(W=W, H=H, img=img_front, imgBack=img_back, targets=out, marks=marks)
     path = os.path.join(OVL, 'probe_volts.html')
     open(path, 'w').write(TEMPLATE.replace('/*DATA*/', json.dumps(data, separators=(',', ':'))))
