@@ -18,7 +18,9 @@ The submodule itself has no published schematic. All information below combines 
 
 - 1× potted block (epoxy/compound encapsulated): contains matched transistor array, almost certainly four hand-matched BC337 NPN transistors forming the translinear core. Three TO-92 cases are partially visible at the edges of the potting; additional devices are buried inside.
 - 2× RC4559 dual opamps (Texas Instruments / Raytheon): one acts as the differential input stage and V-to-I converter; the other is associated with the output current path and bias generation.
-- 1× TL072 (Portugal-marked, dated 41 4XB): JFET-input dual opamp, likely used in the bias reference generator and/or high-impedance buffer for pin 5 (BIAS OUT).
+- 1× TL072 or LF353N (the photographed board has a Portugal-marked TL072 dated 41 4XB; the working
+  unit has an LF353N — Studer's own parts list gives the TL072 as the accepted alternate for the
+  LF353N position, so both are factory-correct): JFET-input dual opamp, likely used in the bias reference generator and/or high-impedance buffer for pin 5 (BIAS OUT).
 - Several discrete BC-series transistors (TO-92), likely BC560 PNP and possibly BC337 NPN, in non-potted positions; serve as current sources, switches, and reference circuitry around the log core.
 - Numerous 1% metal-film resistors (visible by 4-band color coding in green/blue body)
 - Small ceramic and film capacitors for compensation
@@ -869,6 +871,14 @@ For documentation when comparing bench measurements to parent-board behavior:
 
 ## External circuit requirements (per channel)
 
+Values below are confirmed against the parent schematic —
+[`studer_component_1.915.700_info.pdf`](studer_component_1.915.700_info.pdf), page 3, SC 1.915.700
+dated 3.3.83 / 16.7.84. VCA 1's support circuitry there reads: pin 5 → C103 10 µ → node with
+R111 10 k to ground → LF353 (IC102.2) + input; − input with R113 10 k to ground and R112 33 k
+feedback (gain 4.3); output → D101, cathode at the op-amp → R114 4k7 → node with C104 1 µ and
+R115 680 k to ground → pin 6. The I-to-V is R146 3k3 with C105 150 p into an NE5532. The tables
+below use the VCA 2 (200-series) designators; the two channels are identical.
+
 ### Bias servo loop (required for module operation)
 
 Component values from the parent schematic. The servo must be closed for the module to operate correctly; without it, the log core's bias is undefined.
@@ -1091,7 +1101,12 @@ The same module is used in 900-series console boards (different application, pos
 ## References
 
 - Parent schematic: Studer 1.915.700 Dual Limiter, edition 19. April 1993, BOM dated August 1994
-- Datasheet: Studer Professional Audio System Components, Dual Limiter 1.915.700 (date printed 11.12.2006)
+- Datasheet, schematic and parts list: `studer_component_1.915.700_info.pdf` — Studer Professional
+  Audio System Components, Dual Limiter 1.915.700 (printed 11.12.2006). Page 3 is the full parent
+  schematic SC 1.915.700 (3.3.83 / 16.7.84), page 4 the card layout, page 5 the parts list, which
+  lists both VCA positions as **1.911.290.81 STUDER VCA-BOARD** — this module — and gives
+  `IC..2 LF353N … TL072` as interchangeable. The schematic draws the VCA as a numbered box, so it
+  confirms the module's pin usage and everything around it, but nothing of its internals.
 - General reference for log-domain VCA topology: Frey, "Log-Domain Filtering"; Blackmer, US Patents 3,681,618 and 3,714,462; THAT Corporation 2180 datasheet (later commercial implementation of similar topology)
 
 ## Build status / log
