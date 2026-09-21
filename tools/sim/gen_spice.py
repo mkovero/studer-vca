@@ -6,7 +6,7 @@
           (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
           TL072, R9 = 22M
   opa   - smd build with U2 = OPA1642, everything else as drawn. Matches the
-          TL072 build at every CV; see state.md issue 4. Its op point must be
+          TL072 build at every CV; see README.md, open question 4. Its op point must be
           read from a settled transient: ngspice cannot solve the DC operating
           point with TI's OPA164x macro-model in U2B (gmin/source stepping all
           fail, and the transient-op fallback stops long before R9*C2 = 0.22 s

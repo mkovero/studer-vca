@@ -26,8 +26,8 @@ The submodule itself has no published schematic. All information below combines 
 
 ## Schematic reconstruction status
 
-Toolchain: [`tools/README.md`](tools/README.md). Decisions, open issues, next steps and gotchas:
-[`state.md`](state.md).
+Toolchain and tooling gotchas: [`tools/README.md`](tools/README.md). Design decisions, open
+questions and what is left to do are below.
 
 The KiCad schematic (`studer-vca.kicad_sch`, sheets A CV input / B input and bias / C log core / D references) is reconciled against the traced PCB
 (`pcb-*.xcf`, tools in `tools/`) and continuity probing of a bare board: `tools/pcb_nets.py` reports
@@ -46,14 +46,14 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   R45, R47, R49, R50 as drawn.
 - **Simulation** (`tools/sim/`, ngspice on the bench rig described below): with original parts,
   source → I-to-V gain −20.6 / −0.5 / +19.5 dB at CV −2 / 0 / +2 V (bench −21.6 / −2.5 / +16.8 dB),
-  ~10 dB/V, pin 6 open-loop −0.32 V (bench −0.333 V), references ±9.87 V (bench ±9.19 V).
+  ~10 dB/V, pin 6 open-loop −0.32 V (bench −0.333 V), references ±9.87 V (bench ±9.92 V, agreeing).
   Supply current (first power-up config) simulates at **+15 V 23.4 mA / −15 V 23.1 mA vs bench ~23 / ~23 mA**
   (old macro-models corrected: TL072 quiescent 14 → 1.4 mA, op-amp output currents returned to the rails).
   That symmetric draw requires U2B to sink the ~6.5 mA REF+ feeds through R50 into the core (otherwise
   −15 V would read ~16.6 mA), which puts BIAS OUT several volts negative (sim −3.9 V).
-  **Bench readings that don't fit:** BIAS OUT −96 mV and pin 4 = 48.5 mV AC (a complementary core makes
-  pin 4 a virtual ground). Both are single DMM probes and conflict with the supply-current evidence —
-  suspected probing slips; re-measure when the module is next on the rig.
+  **The module does not do this.** Bench session 7 re-measured BIAS OUT at +82 mV with −IN at
+  +7.6 mV in the same sweep, which excludes the probing-slip theory that had been the working
+  explanation — the simulation's −3.9 V is the error, and where R50's current actually goes is open.
   **Open:** THD simulates at 0.6 % (SMD 1.3 %) vs ~0.03 % measured; the simulated core idles at ~33 µA.
   The simulation uses identical 1980s BC337/BC327 models for all core devices, so its THD is less
   trustworthy than its gain and DC results.
@@ -66,7 +66,148 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   original. The matched pairs form a 2 × 2 common-centroid block (NPN pairs on one diagonal, each
   pair's mirror devices on one die, so the gain-setting Vbe differences are isothermal). Core, IN−,
   OUT and BIAS IN are routed first; GND poured on both layers. DRC clean, schematic parity clean.
-  Dimensions come from the photos — confirm with calipers before ordering.
+  **The photo-derived outline is wrong** — see the caliper numbers under Design decisions; the board
+  is 60.25 × 24.30 mm with pin 1 at 2.54 mm, and `make_pcb.py` has not been corrected yet. The board
+  currently also has 3 unconnected links left by the autorouter, so `production/` is stale.
+
+## Where the project stands
+
+| Area | State |
+|---|---|
+| Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
+| Simulation | Signal path, CV law, pin 6, references and supply current match the bench. **BIAS OUT and THD do not** |
+| SMD parts | Assigned (JLC/LCSC), all passives 0805, matched-pair core, U2 TL072, C4–C9 decoupling |
+| PCB | Decoupling added; **3 unconnected links left, DRC 0 errors**, schematic parity clean. Needs those links hand-routed and the outline redone from the caliper numbers. `production/` is stale — do not order from it |
+| Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
+
+### Open questions
+
+1. **BIAS OUT sits near ground; the simulation says −3.9 V.** Measured +82 mV (bench session 7) and
+   −96 mV (session 1). R50 feeds ~6 mA from REF+ into the core's top rail and, with the probed
+   wiring, the simulation can only route it out through U2B via R10/R11 — which forces BIAS OUT
+   several volts negative. The module disagrees. Ruled out so far: a probing slip (pad 4 and pad 5
+   read 7.6 mV and 82 mV in the same sweep), a second DC state, the R14/R15 ratio, core resistors
+   from 1 Ω to 1 k, R50 on other nets, all 8 core type combinations, Q1/Q3 as PNP, the CV ADJ trim
+   position, and every resistor value in the bias path (re-checked in circuit on the working board).
+   Next: the core rails (R50/R10 junction, core-side end of R11/R39), U2 pin 1, Q3 base (R13/R7).
+2. **Pin 4 AC reads 48.5 mV** with 100 mV through 3 kΩ, where a complementary core should hold it at
+   a virtual ground. Its DC is confirmed near zero (+7.6 mV). Re-measure the AC alongside issue 1.
+3. **THD** simulates at 0.6 % (SMD build 1.3 %) against ~0.03 % measured, with the simulated core
+   idling at ~33 µA. Probably tied to issue 1; the simulation's THD is less trustworthy than its
+   gain and DC results, since it uses identical 1980s models for all core devices.
+4. **OPA1642 in U2 — resolved, and not a circuit fault.** ngspice cannot solve the DC operating
+   point with TI's OPA164x macro-model in **U2B**: dynamic gmin, true gmin and source stepping all
+   fail, seeding from the TL072 solution does not help, and neither do rshunt / gmin / itl / looser
+   tolerances. It then falls back silently to a transient op that stops long before R9·C2 = 0.22 s
+   and the servo's 10 µF/1 µF settle, so the reported operating point is an unsettled snapshot —
+   which is what looked like a rail lock and a dead CV law. The same model in U2A converges fine.
+   Read from a **settled transient** (`tran` to ~2.5 s) the OPA1642 matches the TL072 build exactly:
+   gain −20.62 / −0.54 / +19.45 dB at CV −2 / 0 / +2, BIAS OUT within 3 mV, steady from 1.0 s to
+   2.5 s. C3 stays at 220 pF (470 pF measures identically). Cross-check: TLE2062, a 9.4 MHz JFET
+   dual with a plain Boyle model that does converge, reproduces the TL072's CV law at C3 = 220 pF,
+   so the core loop tolerates a fast JFET part. **Not being fitted**: U2 stays TL072 until issues 1
+   and 3 are understood, rather than adding a variable to the measurements that do not yet add up.
+
+### What is left to do
+
+- Finish issue 1 on the bench: core rails, U2 pin 1, Q3 base, and pin 4 AC.
+- Correct the PCB outline from the caliper numbers (blocked on one more span measurement, below).
+- Hand-route the 3 unconnected links in the GUI — they sit in the congested core area where a
+  0.6 mm via (the fab minimum) will not fit, so the autorouter cannot close them.
+- Before ordering: review the autorouted tracks (IN−, OUT, CV paths), check the JLC CPL rotations
+  (SOT-23 / SOT-363 / SOIC most likely off), decide the edge-pin hardware for J1, and confirm the
+  board thickness against the fab's stock list.
+- `tools/sim/run_sim.py` still reports gain relative to pin 4; the meaningful comparison is source →
+  I-to-V output. It also has to keep excluding the `opa` build from its `op`+`ac` path (issue 4).
+- Offered, not started: thermal/mismatch simulations — global temperature sweep (CV slope drift),
+  intra-loop ΔT of 0.1 K (one die) against 1 K (separate TO-92s), top/bottom-half ΔT, Is mismatch.
+- Optional: the distortion-null trim network is external; not on this board.
+
+### Simulation against bench
+
+| | Bench | Simulation |
+|---|---|---|
+| Source → I-to-V, CV −2 / 0 / +2 V | −21.6 / −2.5 / +16.8 dB | −20.6 / −0.5 / +19.5 dB |
+| Slope | 9.6–9.74 dB/V | ~10.0 dB/V |
+| Pin 6 open loop | −0.333 V | −0.32 V |
+| REF± | ±9.92 V (session 7) | ±9.87 V |
+| Supply (first power-up) | 26 / 24 mA (session 7), ~23 / ~23 (session 1) | 23.4 / 23.1 mA |
+| BIAS OUT | +82 mV (session 7), −96 mV (session 1) | −3.9 V |
+| THD @ 100 mV, CV 0 | ~0.03 % | 0.60 % |
+
+The SMD build (TL072 in U2) tracks the original within ~0.1 dB of gain; THD 1.27 %. The CV ADJ trim
+(±9 V wiper through 330 k) moves the core idle current by only 28–40 µA, so it is not the bias
+explanation.
+
+## Design decisions
+
+**Reconstruction**
+
+- **The board is the truth and probes override the drawing.** 123 bare-board continuity probes
+  (`tools/probe.csv`: 80 beep, 37 open, 6 "visual"). The J1.4/U2.6 ↔ core-input trace is visibly
+  present but its copper is broken on the bare board; recorded as `visual`, i.e. connected.
+- **Existing schematic connections were trusted where they existed** and changed only where probes
+  proved otherwise: R19.2 on U1A's output (not U1B+), C3.2 on the core input node, Q12.1 / R48.2 /
+  U3.5 as one net (neither on a supply), J1.9 = U3.6/U3.7 (U3B follower → REF−), the R24.2–R25.1
+  link removed, R39.1 on the lower core rail (not NET2), and NET1 = old NET4 as one net.
+- **Sheets are split by function** (`tools/sch_redraw.py`): A CV input (U1), B input amp and bias
+  (U2, Q1–Q3, R7–R15, R50, C2, C3), C log core (Q4–Q7, R16–R18, R23–R39), D references (U3, U4,
+  Q12, Q13, R40–R49). Inter-sheet nets carry functional names — CORE_TOP, CORE_BOT, CV_POS, CV_NEG,
+  CORE_BIAS — replacing the earlier pin-derived labels (`Q1_B`, `NET1`, `NET5`, `Q6_B`, `R29_1`).
+- **Local labels became global labels**: same-named local labels on different sheets (NET3/NET4/
+  NET5) were meant to connect, and KiCad does not connect local labels across sheets.
+- **TO-92 pinouts came from the component photo**: flat face with the middle leg bent to the round
+  side, BC337/BC327 reading C-B-E at the flat face. The rule reproduced the known emitters of all 8
+  core devices, U4's VI/VO and Q12/Q13, and it corrected Q2 (C/E swapped) and Q7 (B/C swapped).
+- **Original resistor values** (measured on pulled parts): R9 21.493 MΩ (→ 21.5 M 1 %, fitted 22 M),
+  R46 1.8 k (had been read as 1.2 k), R21/R22 swapped (68 R / 2.2 k), R7 4.7 k, R10/R11 1.2 k,
+  R13 6.2 k, R14/R15 3.3 k, R36 1.5 k, R37 9 k, R38 4.7 k, R39 1.5 k, R40/R41 3.6 k, R42 56 k,
+  R43 910 R, R44/R48 10 k, R45 620 R, R47 10 k, R49 750 R, R50 1.5 k.
+- **In-circuit re-check on the working module** (`tools/pin_ohms.py` + DMM, no power) found nothing
+  that needs changing: R10, R11, R50, R29, R32, R39 match the schematic, and R36/R37/R38 were
+  confirmed by colour code and by the removed parts. Readings that came out *above* nominal were
+  contact resistance. See the measurement gotcha in `tools/README.md` before repeating this.
+
+**Parts and board**
+
+- **SMD parts** (`tools/assign_parts.py` carries the table): thin-film 0.1 % 0805 throughout (R49
+  750 R only 1 % in 0805), C1/C2 10 n C0G 0805 (originally film), C3 220 p C0G; the core becomes
+  BCM847BS (Q4 = Q4+Q8, Q6 = Q6+Q10) and BCM857BS (Q5 = Q5+Q9, Q7 = Q7+Q11), each dual holding one
+  gain loop's mirror devices on a single die; Q1/Q3/Q12/Q13 BC817-40, Q2 BC807-40; U1/U3 NJM4580E
+  (no 4559 at JLC); U2 TL072; U4 LM78L62ACZ in TO-92, hand-soldered (no 6.2 V 78L in SMD, and an
+  L78L06 in SOT-89 would give 6.0 V); J1 uses the project footprint `Studer_Edge_12of22_P2.54mm`.
+- **Decoupling** (added 2026-09-20): C4–C9, 100 nF X7R 0805, one per op-amp supply pin — C4/C5 on
+  U1, C6/C7 on U2, C8/C9 on U3. Each sits on the back directly under its op-amp, one pad by the
+  supply pin and the other in the B.Cu ground pour. The original board has none at all.
+- **Only the decoupling caps are JLC basic parts**; every other line is extended stock.
+- **PCB layout**: parts sit at their original positions; U4 keeps its top-right spot with the body
+  over the board edge as on the original; the matched pairs form a 2 × 2 common-centroid cluster
+  (NPN pairs on one diagonal, top half above bottom half, 4 mm pitch); core, IN−, OUT and BIAS IN
+  are routed first on a clear board; GND is poured on both layers (SMD solid, THT thermal, floating
+  islands removed) with stitching vias; rules are 0.2 mm signal / 0.127 mm clearance / 0.3 mm
+  supplies, with board minimums at the fab's standard process (0.1 mm track, 0.2 mm hole clearance).
+  A no-tracks area under the core cluster was tried and dropped — it congested the bottom layer for
+  marginal thermal gain.
+- **Board outline — the photo-derived numbers are wrong.** Caliper measurements of the working
+  board against what `make_pcb.py` currently builds:
+
+  | | design | measured |
+  |---|---|---|
+  | outline | 60.96 × 25.0 mm | **60.25 × 24.30 mm** |
+  | J1 pin 1 centre from left edge | 5.08 mm | **2.54 mm** (a full pitch out) |
+  | last fitted pad from right edge | 2.73 mm (from photos) | 3.54 mm |
+  | pad row centre above bottom edge | 2.11 mm | **1.0 mm** |
+  | pitch | 2.54 mm | 2.54 mm confirmed |
+  | thickness | 1.6 mm assumed | **1.4 mm** |
+
+  Pin 1 being 2.54 mm out on its own would stop the board seating. **Not yet applied**: the two edge
+  margins do not reconcile with the pitch (60.25 − 2.54 − 3.54 = 54.17 mm against 21 × 2.54 =
+  53.34 mm, 0.83 mm unaccounted), so the pad 1 → pad 22 centre span still needs measuring. The
+  photo-derived geometry for the record: 60.83 × 24.92 mm, J1.1 4.94 mm from the left, J1.12
+  2.73 mm from the right, pad row 2.11 mm above the bottom edge, photo scale 47.67 px = 2.54 mm.
+  `Untitled.dxf` (640 × 175.5 mm) and `chassi.dxf` are not this module — they are chassis drawings.
+  Check the 1.4 mm thickness against the fab's stock list; it sets how the edge connector grips, and
+  1.2 / 1.6 mm are the usual options.
 
 ## Pin map (12-pin edge connector)
 
@@ -79,8 +220,8 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | 5 | BIAS OUT | Output | Internal bias reference output. Sits at a stable **negative DC voltage** relative to ground at idle (confirmed from C203 polarity in schematic). Drives the external bias servo loop. |
 | 6 | BIAS IN | Input | External bias servo input. Receives regulated bias from external LF353 + diode + RC network. Also sits at a **negative DC voltage** at idle (confirmed from C204 polarity in schematic). |
 | 17 | Signal output | Output | Current-mode output. Drives a virtual-ground summing junction of an external I-to-V converter (NE5532 in the parent application). |
-| 18 | Trim reference A (positive) | Output | Internal reference voltage. **Verified: +9.19 V DC at idle.** Used as positive endpoint for external CV trim. |
-| 19 | Trim reference B (negative) | Output | Internal reference voltage. **Verified: −9.19 V DC at idle.** Used as negative endpoint for external CV trim. Together with pin 18, provides symmetric ±9.19 V bipolar reference span. |
+| 18 | Trim reference A (positive) | Output | Internal reference voltage. **Measured +9.92 V DC at idle** (bench session 7; session 1's +9.19 V superseded). Positive endpoint for external CV trim. |
+| 19 | Trim reference B (negative) | Output | Internal reference voltage. **Measured −9.92 V DC at idle** (bench session 7; session 1's −9.19 V superseded). Negative endpoint for external CV trim. Symmetric ±9.92 V bipolar span. |
 | 20 | −15 V | Power | Negative supply rail. |
 | 21 | +15 V | Power | Positive supply rail. |
 | 22 | GND | Power | Ground / signal common. |
@@ -89,10 +230,24 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 The connector has 12 physical positions. Studer labels them 1–6 on one bank and 17–22 on the other, with positions 7–16 numerically skipped (not electrically present). This is presumably inherited from a larger standard Studer module connector footprint.
 
+When probing it is often easier to count the 12 fitted pads consecutively from the pin-1 end. That
+is also how the KiCad symbol numbers them, so it is the numbering used by `tools/pin_ohms.py`:
+
+| Pad | 1 | 2 | 3 | 4 | 5 | 6 | *gap* | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Studer pin | 1 | 2 | 3 | 4 | 5 | 6 | *7–16 unfitted* | 17 | 18 | 19 | 20 | 21 | 22 |
+| Function | CV | CV ADJ | +IN | −IN | BIAS OUT | BIAS IN | | OUT | REF+ | REF− | −15 V | +15 V | GND |
+
+The last three pads are −15 V, +15 V, GND in that order, with GND at the board edge — the negative
+rail comes first. That bank sits at the U4 / Q12 / Q13 end of the board. Before powering an
+unknown module, confirm it: the 78L62's **GND pin (middle leg) ties to −15 V**, not to board
+ground, because the regulator floats on the negative rail.
+
 ### Notes on pin direction (verified)
 
-- **Pins 18/19 are confirmed outputs** delivering symmetric ±9.19 V references. Verified empirically during first power-up by measuring DC voltages with pins 18/19 disconnected externally — both pins produced stable, distinct DC values, confirming the references-output hypothesis.
-- The actual reference voltages (±9.19 V) are slightly less than the previously assumed "±10 V" shorthand. This is consistent with internal regulator dropout from the ±15 V rails. The symmetric design means external CV trim is centered at 0 V with bipolar adjustment range.
+- **Pins 18/19 are confirmed outputs** delivering symmetric ±9.92 V references (re-measured in
+  bench session 7; session 1 read ±9.19 V and that figure is superseded). Verified empirically during first power-up by measuring DC voltages with pins 18/19 disconnected externally — both pins produced stable, distinct DC values, confirming the references-output hypothesis.
+- The actual reference voltages (±9.92 V) are close to the "±10 V" shorthand originally assumed. This is consistent with internal regulator dropout from the ±15 V rails. The symmetric design means external CV trim is centered at 0 V with bipolar adjustment range.
 - **Implication for test rig:** no external precision regulator needed. Just a 100 kΩ trim pot between pins 18/19 with wiper through 330 kΩ to pin 2.
 - The references can drive the modest loads required by the trim network (~92 µA through 100 kΩ pot) without dropping out of regulation.
 
@@ -112,6 +267,10 @@ Configuration: pins 3 and 4 grounded through 3 kΩ each; pin 1 grounded through 
 | 18 (+ ref) | +9.19 V | Stable. Confirms output direction. |
 | 19 (− ref) | −9.19 V | Stable. Confirms output direction. |
 | Current draw | ~23 mA per rail | Consistent with module's share of dual limiter's 100 mA total. Nothing warm. |
+
+> **Superseded in part.** Bench session 7 (below) re-measured this fingerprint: the references are
+> ±9.92 V, not ±9.19 V. BIAS OUT was confirmed near ground (+82 mV there, −96 mV here), which rules
+> out the probing-slip theory and puts the error in the simulation instead.
 
 ### After bias servo loop closed (TL072-based, no signal)
 
@@ -143,6 +302,41 @@ Configuration: as above, plus NE5532-equivalent I-to-V converter on pin 17 (R216
 When pin 1 (CV) was disconnected from its 10 kΩ-to-ground tie-down without a replacement source, output rose to **12.9 V AC** (clipping at ±15 V supply rails of the I-to-V converter). Internal pull-up/down resistors at pin 1 floated the CV node to a value commanding maximum gain.
 
 **Lesson:** never leave pin 1 floating during testing. Always have either the 10 kΩ pulldown OR a defined CV source connected. Ideally use both: keep the 10 kΩ pulldown in place AND drive pin 1 through a 1 kΩ series resistor from the CV source — this provides redundant safety against CV source disconnect. (Direct drive without series resistor is also acceptable as long as the 10 kΩ pulldown is in place — the pulldown alone provides the safety net.)
+
+### Re-measurement on the working module (bench session 7, 2026-09-21)
+
+Same first power-up configuration as session 1 (pads 1/2 to GND through 10 kΩ, pads 3/4 through
+3 kΩ, nothing else connected), taken to settle the BIAS OUT disagreement between bench and
+simulation. Each reading taken twice, ground lead parked on the GND pad.
+
+| Pad (Studer pin) | Measured DC | Session 1 | Simulation | |
+|---|---|---|---|---|
+| 8 (18) REF+ | **+9.92 V** | +9.19 V | +9.87 V | session 1 figure superseded |
+| 9 (19) REF− | **−9.92 V** | −9.19 V | −9.87 V | session 1 figure superseded |
+| 5 (5) BIAS OUT | **+82 mV** | −96 mV | −3.90 V | **simulation is wrong** |
+| 6 (6) BIAS IN | −320 mV | −333 mV | −0.32 V | agrees |
+| 4 (4) −IN | **+7.6 mV** | not recorded | ~0 V | new |
+| 7 (17) OUT | −13.2 mV | −200 mV, drifting | −0.47 V | drifts without a load; not meaningful |
+| Supply | +26 mA / −24 mA | ~23 / ~23 mA | 23.4 / 23.1 mA | healthy |
+
+**Two corrections come out of this.**
+
+**The references are ±9.92 V, not ±9.19 V.** That matches the simulation's ±9.87 V to within 0.5 %.
+The session 1 figure of ±9.19 V, quoted as "verified" throughout the earlier sections, is wrong —
+every place it is used as a design fixed point (CV trim span, distortion-null network endpoints)
+should use ±9.92 V. The supply voltage actually present at the pads during this session still needs
+confirming, as that is the one thing that could scale the result.
+
+**BIAS OUT really does sit near ground, so the simulation's −3.9 V is the error.** The working
+theory until now was a probing slip — that −96 mV had been read one pin off, on the −IN pin which
+sits at a virtual ground. That is now excluded: pad 4 reads +7.6 mV and pad 5 reads +82 mV in the
+same sweep, on different pins. The simulation's claim that R50's ~6 mA can only leave through U2B
+via R10/R11, which forces BIAS OUT several volts negative, does not describe this module. Where
+that current actually goes is open; the next measurements are the core rails (R50/R10 junction and
+the core-side end of R11/R39), U2 pin 1 and Q3's base.
+
+Note the sign flip against session 1 (+82 mV against −96 mV). Both are within ~100 mV of ground and
+both contradict the simulation equally, but the polarity difference is unexplained.
 
 ## CV-to-gain transfer function (measured)
 
@@ -464,7 +658,7 @@ This module is being characterized to enable its use in a 500-series format comp
 | Parameter | Value | Source |
 |---|---|---|
 | Power supply | ±15 V at ~25 mA per rail | Verified at idle |
-| Reference outputs | ±9.19 V on pins 18/19 | Verified |
+| Reference outputs | ±9.92 V on pins 18/19 | Verified (bench session 7; earlier ±9.19 V superseded) |
 | Audio input | Differential (pins 3, 4) or single-ended (pin 4 with pin 3 grounded) | Schematic + verified |
 | Audio output | Current-mode on pin 17, requires external I-to-V converter | Verified |
 | CV input | Pin 1, 9.74 dB/V slope, linear at least to +4 V (positive side); negative side characterised to −2 V | Measured (bench 2/3/5) |
@@ -777,7 +971,7 @@ Goal: produce a reusable artifact for the audio-engineering community.
 
 History-keeping list. Items already verified are kept (struck-through with a result note) so that anyone tracing the project can see what was originally hypothesised vs. measured. Items still open are at the bottom.
 
-1. ~~**Pin 18/19 direction.**~~ **VERIFIED:** outputs at ±9.19 V symmetric.
+1. ~~**Pin 18/19 direction.**~~ **VERIFIED:** outputs at ±9.92 V symmetric (bench session 7).
 2. **Internal topology of the potted block.** Hypothesis: Blackmer-class translinear cell with four matched BC337 NPN. Verification: requires netlist extraction of daughter board and possibly decapsulation of potting. **Not required for 500-series build use.**
 3. **Function of the auxiliary RC4559 and TL072.** Hypotheses: differential input stage / I-to-V converter / bias generator / reference buffer. Verification: trace power, inputs, and outputs of each opamp on daughter board. **Not required for 500-series build use.**
 4. **Whether the differential input is truly balanced or just provides single-ended access.** The Dual Limiter uses pin 4 only with pin 3 grounded. The 900-series console application may use both. Verification: test the module driven differentially vs. single-ended and compare CMRR/THD.
@@ -829,6 +1023,7 @@ The same module is used in 900-series console boards (different application, pos
 | Bench session 1 | Bias servo loop built and verified | TL072-based servo on perfboard. Standalone test (4.3× gain, asymmetric integration) passed. Connected to module: pin 6 settled at −19.8 mV with loop closed, all DC voltages stable. |
 | Bench session 1 | I-to-V converter built (3 kΩ feedback used instead of 3.3 kΩ) | Module signal path verified: 1 kHz, 48.54 mV at pin 4 → 74.72 mV at I-to-V output. Idle gain +3.75 dB at 0 V CV, untrimmed. Idle noise floor 1.1 mV AC. |
 | Bench session 1 | Pin 1 floating caution noted | Disconnecting 10 kΩ pulldown without replacement source caused output to clip at 12.9 V AC. Always maintain defined CV. |
+| Bench session 7 | BIAS OUT disagreement settled against the simulation | Re-measured the first power-up fingerprint on the working module. References are ±9.92 V (session 1's ±9.19 V superseded). BIAS OUT +82 mV with −IN at +7.6 mV in the same sweep, excluding the probing-slip theory: the simulation's −3.90 V is the error. Supply 26/24 mA. |
 | Bench session 2 | CV-to-gain transfer function characterized | Sweep from −10 V to +10 V via separate PSU. Linear region from −2 V to +2 V at 9.6 dB/V symmetric slope. Active range ±4 V. Polarity: positive CV = more gain. Saturation at high gain limited by I-to-V clipping (12.9 V AC); at low gain limited by 1.1 mV bench noise floor. |
 | Bench session 2 | Goal reframed: 500-series compressor PCB build | Reverse-engineering complete enough for PCB design. Remaining work shifts to audio quality measurements (THD, frequency response, multi-module variance) for design refinement. |
 | Bench session 3 | First AC sweeps with `ac` CLI via Fireface | Four log-spaced 20 Hz – 20 kHz sweeps at CV = 0 / −1 / −2 / +1 V. Gain at 1 kHz reproduces bench-2 transfer function within ≤0.7 dB; effective slope ≈9.7 dB/V. Frequency response flat ±0.5 dB / 100 Hz – 12 kHz at every CV. THD <0.1% above 100 Hz. LF (≤65 Hz) THD numbers are CV-independent → analyser artefact, not DUT. Noise floor scales 1:1 with gain → dominated by source-amplified noise, not DUT-intrinsic. Rig ceiling reached at CV = +1 V (ADC at −1.28 dBFS); higher CV requires source attenuation. Caveat: cold-side grounded → absolute dBu off by up to ~6 dB, ratios unaffected. |

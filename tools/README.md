@@ -68,7 +68,7 @@ Data files:
 | `gen_spice.py` | Netlist → ngspice deck in two builds: `orig` (BC337-40/BC327-40, RC4559, TL072, R9 21.5 M) and `smd` (BC817-40/BC807-40, BC847B/BC857B for the matched duals, RC4559 model for NJM4580, TL072, R9 22 M); adds the README bench rig (±15 V, 3 k input network, CV source + 10 k pulldown, 10 k on pin 2, I-to-V 3 k‖150 p, bias servo). Fetches vendor models into `overlay/sim/models` (not committed) |
 | `run_sim.py` | DC fingerprint, servo DC and a CV sweep vs the bench data → `overlay/sim/report.txt` |
 
-Model caveats (see `state.md`): the TI RC4559/TL072 macro-models return op-amp output current to
+Model caveats (see the Gotchas below): the TI RC4559/TL072 macro-models return op-amp output current to
 ground and the TL072 model draws 14 mA quiescent (real 1.4 mA) — correct for this before comparing
 supply currents. All devices run at one temperature with identical models (perfect matching and
 thermal coupling).
@@ -89,3 +89,61 @@ python3 tools/fab.py
 <venv>/bin/python tools/sch_apply.py # after pcb_nets.py, when the board netlist changed
 python3 tools/sim/run_sim.py
 ```
+
+## Gotchas
+
+Things that cost time once and should not cost it twice.
+
+**KiCad / schematic**
+
+- KiCad applies **mirror after rotation** — `mirror y` at rot 90 swaps a BJT's C/E in place.
+- `PWR_FLAG` lives in the `power` library but must never be treated as a net name.
+- `sch_redraw.py` rewrites all four sub-sheets from its layout tables, so hand edits to the sheets
+  are lost on the next run. After changing a symbol by hand, either stop using it or port the change
+  into its tables. It refuses a pin tip lying inside a wire unless the pin is listed in `tee_pins`.
+- `assign_parts.py` is one-shot. Later part changes (0805, TL072, R46, R21/R22, core types) were
+  edited into the sheets directly and mirrored into its tables for the record.
+
+**ngspice**
+
+- Needs `set ngbehavior=psa` for TI's OPA164x model. Node names containing `+`/`-` break
+  expressions, so `gen_spice.py` sanitises them to `n_…p` / `n_…m`.
+- The old TI macro-models (RC4559, TL072) return op-amp output current to ground, not to the rails —
+  correct for that before comparing supply currents.
+- **A failed DC operating point is silent.** When `op` cannot converge, ngspice falls back to a
+  transient op and prints only a note; the numbers that follow look plausible but are an unsettled
+  snapshot. This module needs seconds to settle (R9·C2 = 0.22 s, servo 10 µF/1 µF), so the fallback
+  is nowhere near steady state. Check for `Transient op` in the output before trusting any `op` or
+  `ac` result — this is what made the OPA1642 look broken for weeks.
+
+**pcbnew / routing**
+
+- pcbnew 10 on Python 3.14: iterating `board.Tracks()` / `GetTracks()` raises
+  (`SwigPyIterator.next`) — index with `.size()` instead. Python objects are proxies, so compare
+  footprints by reference, not with `is`. Courtyard caches need `BuildCourtyardCaches()` after a
+  footprint moves.
+- `GetCourtyard(F_CrtYd)` is empty for a flipped footprint — use `B_CrtYd`, and only compare
+  courtyards between footprints on the same side, or back-side parts collide with front-side ones.
+- Freerouting treats any net that has a zone as a plane, so add pours **after** routing. Its result
+  varies run to run: retry from placement and score each attempt, preferring **0 DRC errors** over
+  a lower unconnected count, since unconnected links can still be closed by hand but errors cannot.
+  It has no time limit of its own — bound it with `FR_TIMEOUT` and let a timeout fail one attempt
+  rather than the whole run. Default JVM heap is 1/4 of RAM; unconstrained multi-threaded runs were
+  OOM-killed on a 22 GB machine, hence `-Xmx1536m` and at most 2 threads.
+- Locking the stage-1 core routing before stage 2 was tried and is much worse (88–126 DRC errors):
+  freerouting cannot move locked tracks and routes into them.
+- `kicad-cli pcb drc --refill-zones --save-board` is the reliable way to get filled zones into the
+  file.
+
+**Measuring the hardware**
+
+- The bare board has damaged copper in places — a pair that does not beep can still be a real trace.
+- **An in-circuit resistance reading is bounded neither above nor below.** The rest of the network
+  is in parallel with the part (pulling the reading down) and the probes add contact resistance in
+  series (pushing it up). On this module contact was marginal enough to produce two impossible
+  readings (1.1 MΩ across a 1.2 k part, 46 kΩ across a ~16 kΩ shunt). A reading only means
+  something when it repeats. `pin_ohms.py` gives the expected edge-pin resistances, but treat them
+  as order-of-magnitude checks, not evidence of a few per cent.
+- Powering the module needs its four tie-downs (pads 1/2 to GND through 10 kΩ, pads 3/4 through
+  3 kΩ) or U2B saturates to a rail and the CV node commands maximum gain. Nothing else is required
+  for the DC fingerprint — the servo and I-to-V rigs are only needed for signal measurements.
