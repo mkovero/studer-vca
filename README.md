@@ -51,9 +51,9 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   (old macro-models corrected: TL072 quiescent 14 → 1.4 mA, op-amp output currents returned to the rails).
   That symmetric draw requires U2B to sink the ~6.5 mA REF+ feeds through R50 into the core (otherwise
   −15 V would read ~16.6 mA), which puts BIAS OUT several volts negative (sim −3.9 V).
-  **The module does not do this.** Bench session 7 re-measured BIAS OUT at +82 mV with −IN at
-  +7.6 mV in the same sweep, which excludes the probing-slip theory that had been the working
-  explanation — the simulation's −3.9 V is the error, and where R50's current actually goes is open.
+  **The module does not do this.** Bench session 7 measured R50 delivering 6.08 mA into CORE_TOP
+  with only 0.82 mA returning through U2B and nothing through R11 — the rest goes into the core and
+  back through the bias network. The simulation's bias-loop topology is the error, not the bench.
   **Open:** THD simulates at 0.6 % (SMD 1.3 %) vs ~0.03 % measured; the simulated core idles at ~33 µA.
   The simulation uses identical 1980s BC337/BC327 models for all core devices, so its THD is less
   trustworthy than its gain and DC results.
@@ -75,21 +75,20 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Area | State |
 |---|---|
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
-| Simulation | Signal path, CV law, pin 6, references and supply current match the bench. **BIAS OUT and THD do not** |
+| Simulation | Signal path, CV law, pin 6, references and supply current match the bench. **Its bias loop is wrong** (open question 1) and THD does not match |
 | SMD parts | Assigned (JLC/LCSC), all passives 0805, matched-pair core, U2 TL072, C4–C9 decoupling |
 | PCB | Decoupling added; **3 unconnected links left, DRC 0 errors**, schematic parity clean. Needs those links hand-routed and the outline redone from the caliper numbers. `production/` is stale — do not order from it |
 | Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
 
 ### Open questions
 
-1. **BIAS OUT sits near ground; the simulation says −3.9 V.** Measured +82 mV (bench session 7) and
-   −96 mV (session 1). R50 feeds ~6 mA from REF+ into the core's top rail and, with the probed
-   wiring, the simulation can only route it out through U2B via R10/R11 — which forces BIAS OUT
-   several volts negative. The module disagrees. Ruled out so far: a probing slip (pad 4 and pad 5
-   read 7.6 mV and 82 mV in the same sweep), a second DC state, the R14/R15 ratio, core resistors
-   from 1 Ω to 1 k, R50 on other nets, all 8 core type combinations, Q1/Q3 as PNP, the CV ADJ trim
-   position, and every resistor value in the bias path (re-checked in circuit on the working board).
-   Next: the core rails (R50/R10 junction, core-side end of R11/R39), U2 pin 1, Q3 base (R13/R7).
+1. **BIAS OUT — answered (bench session 7): the simulation's bias loop is wrong, not the bench.**
+   Measured on the module: R50 delivers 6.08 mA from REF+ into CORE_TOP, but only 0.82 mA leaves
+   through U2B via R10 and R11 carries nothing, so ~5.3 mA goes into the core and returns through
+   the bias network. The simulation routes all of it through U2B, which is what drives its BIAS OUT
+   to −3.9 V. The core rails are also asymmetric (+1.073 / +0.089 V, not ±1 V) and Q3 is
+   reverse-biased. `tools/sim/` still needs correcting to match; until then treat its DC bias
+   figures as unreliable while its gain and CV law continue to track the bench.
 2. **Pin 4 AC reads 48.5 mV** with 100 mV through 3 kΩ, where a complementary core should hold it at
    a virtual ground. Its DC is confirmed near zero (+7.6 mV). Re-measure the AC alongside issue 1.
 3. **THD** simulates at 0.6 % (SMD build 1.3 %) against ~0.03 % measured, with the simulated core
@@ -110,7 +109,11 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 ### What is left to do
 
-- Finish issue 1 on the bench: core rails, U2 pin 1, Q3 base, and pin 4 AC.
+- Correct the simulation's bias loop to match the measured core rails, and re-check THD afterwards
+  (open questions 1 and 3 are probably the same fault).
+- Swap the LF353N in U2 for a known-good part and re-measure: its A section looks degraded, which
+  may be what makes the core rails asymmetric on this unit.
+- Pin 4 AC, alongside any repeat of the signal measurements.
 - Correct the PCB outline from the caliper numbers (blocked on one more span measurement, below).
 - Hand-route the 3 unconnected links in the GUI — they sit in the congested core area where a
   0.6 mm via (the fab minimum) will not fit, so the autorouter cannot close them.
@@ -337,6 +340,82 @@ the core-side end of R11/R39), U2 pin 1 and Q3's base.
 
 Note the sign flip against session 1 (+82 mV against −96 mV). Both are within ~100 mV of ground and
 both contradict the simulation equally, but the polarity difference is unexplained.
+
+### Core rails: where R50's current actually goes (bench session 7, continued)
+
+Probed on the assembled board with `overlay/probe_volts.html`, same configuration.
+
+| Node | Measured | Simulation |
+|---|---|---|
+| BIAS OUT (pad 5) | +92 mV | −3.90 V |
+| CORE_TOP (R50/R10 junction) | **+1.073 V** | +1.02 V |
+| CORE_BOT (core-side R11/R39) | **+0.089 V** | −1.00 V |
+| REF+ (pad 8) | +10.193 V | +9.87 V |
+| Q3 base (R13/R7 junction) | −473 mV | — |
+| U2A output (U2 pin 1) | −1.040 V | — |
+
+Ohm's law over three of those settles the question, with no model involved:
+
+| Path | Calculation | Current |
+|---|---|---|
+| R50, REF+ → CORE_TOP | (10.193 − 1.073) / 1.5 kΩ | **6.08 mA in** |
+| R10, CORE_TOP → BIAS OUT | (0.092 − 1.073) / 1.2 kΩ | **0.82 mA out** |
+| R11, BIAS OUT → CORE_BOT | (0.092 − 0.089) / 1.2 kΩ | **~2 µA, nothing** |
+
+**R50 delivers the ~6 mA the simulation predicts, but only 0.82 mA of it leaves through U2B, and
+R11 carries nothing.** The remaining ~5.3 mA goes into the core and returns through the bias
+network. The simulation's premise — that this current can only exit via U2B through R10/R11, which
+is what drives BIAS OUT to −3.9 V — does not hold on the real module. That is open question 1
+answered: the module is right and the model's bias-loop topology is wrong.
+
+Two further observations from the same sweep:
+
+- **The core rails are not symmetric.** They sit at +1.073 V and +0.089 V, a 0.98 V spread perched
+  just above BIAS OUT, where the simulation has them straddling ground at ±1 V.
+- **Q3 is off.** Base −473 mV against an emitter at +89 mV is Vbe = −0.56 V, reverse-biased, so the
+  rail spread is not being set by the Q3 spreader the way the model assumes.
+
+### The op-amps in this unit, and a suspect section
+
+This module carries **RC4559 (U1, upper left) / LF353N (U2, lower left) / RC4559 (U3, right)**. The
+component list earlier in this README says "2× RC4559 + 1× TL072" — that came from the photographed
+board, so the TL072 belongs to the *other* unit. Both are JFET-input duals with the same pinout, so
+the substitution is unremarkable in itself, but it is one more way the two boards differ.
+
+U2's full pin sweep, which also confirms the pin numbering (rails on 4 and 8):
+
+| Pin | Measured | Expected |
+|---|---|---|
+| 1, 2 (out A, −in A, tied) | −1.040 V | = pin 3 |
+| 3 (+in A) | −320 mV | |
+| 4 (V−) | −14.9 V | −15 V ✓ |
+| 5 (+in B) | 0 V | IN+ through 3 k ✓ |
+| 6 (−in B) | −7.8 mV | virtual ground ✓ (within the LF353's 10 mV offset) |
+| 7 (out B) | +82 mV | BIAS OUT ✓ |
+| 8 (V+) | +15 V | ✓ |
+
+**The B section is healthy. The A section looks degraded**, on two independent numbers:
+
+- Its output sits **0.72 V** from its own + input while wired as a unity follower (offset spec:
+  10 mV).
+- Pin 3 holds at −320 mV although its only DC feed is R9 (21 M) from CORE_BOT at +89 mV, which
+  needs about **20 nA** flowing into the pin (input current spec: 50 pA).
+
+High input leakage and large offset in one section, with the other section normal, is what an aged
+or damaged JFET input stage looks like. It matters beyond this measurement: U2A drives Q3's base
+through R7, Q3 is currently off, and the rails are asymmetric — those may all be downstream of one
+failed op-amp section, which would put an asterisk on bench data taken from this module.
+
+**Test not yet done:** socket the LF353N, fit a known-good LF353 or TL072, and re-read pins 1/2/3
+and the two core rails. If the follower error disappears and the rails become symmetric, that is
+the confirmation.
+
+The bias-path resistors were checked in circuit along the way and are all **as drawn**: R7 4.7 k
+from U2A's output to Q3's base, R8 1 M from BIAS IN, R9 21 M to CORE_BOT (nominal 22 M, 21.493 M on
+the pulled part), R10, R11, R50, R13. Three intermediate claims made while measuring — that R9 ran
+output → + input, that a pulldown on pad 6 was missing, and that 780 nA of bias current implied a
+bipolar op-amp — were all wrong, and all came from inferring topology out of voltages. Resistance
+measurements settled each one. See the measurement gotcha in `tools/README.md`.
 
 ## CV-to-gain transfer function (measured)
 
@@ -1023,6 +1102,7 @@ The same module is used in 900-series console boards (different application, pos
 | Bench session 1 | Bias servo loop built and verified | TL072-based servo on perfboard. Standalone test (4.3× gain, asymmetric integration) passed. Connected to module: pin 6 settled at −19.8 mV with loop closed, all DC voltages stable. |
 | Bench session 1 | I-to-V converter built (3 kΩ feedback used instead of 3.3 kΩ) | Module signal path verified: 1 kHz, 48.54 mV at pin 4 → 74.72 mV at I-to-V output. Idle gain +3.75 dB at 0 V CV, untrimmed. Idle noise floor 1.1 mV AC. |
 | Bench session 1 | Pin 1 floating caution noted | Disconnecting 10 kΩ pulldown without replacement source caused output to clip at 12.9 V AC. Always maintain defined CV. |
+| Bench session 7 | Core rails measured; U2 identified as LF353N with a suspect A section | R50 delivers 6.08 mA into CORE_TOP, only 0.82 mA leaves via U2B, R11 carries nothing. Rails +1.073/+0.089 V, Q3 reverse-biased. U2 is an LF353N here (not the photographed board's TL072); its A section shows 0.72 V follower error and ~20 nA input current while the B section is normal. |
 | Bench session 7 | BIAS OUT disagreement settled against the simulation | Re-measured the first power-up fingerprint on the working module. References are ±9.92 V (session 1's ±9.19 V superseded). BIAS OUT +82 mV with −IN at +7.6 mV in the same sweep, excluding the probing-slip theory: the simulation's −3.90 V is the error. Supply 26/24 mA. |
 | Bench session 2 | CV-to-gain transfer function characterized | Sweep from −10 V to +10 V via separate PSU. Linear region from −2 V to +2 V at 9.6 dB/V symmetric slope. Active range ±4 V. Polarity: positive CV = more gain. Saturation at high gain limited by I-to-V clipping (12.9 V AC); at low gain limited by 1.1 mV bench noise floor. |
 | Bench session 2 | Goal reframed: 500-series compressor PCB build | Reverse-engineering complete enough for PCB design. Remaining work shifts to audio quality measurements (THD, frequency response, multi-module variance) for design refinement. |
