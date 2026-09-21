@@ -32,6 +32,14 @@ TARGETS = [
      'R13/R7 junction. Sets the rail spread between CORE_TOP and CORE_BOT.'),
     ('REF+', 'REF+', '+9.92 V measured',
      'Source of the ~6 mA through R50 that the simulation cannot account for.'),
+    ('CORE_BIAS', 'C/CORE_BIAS', 'measured −0.529 V, sim +2.189 V',
+     'R29/R32/R37/R38 junction. The node where model and board disagree most; its current balance '
+     'does not close with the netlist.'),
+    ('R38/R39 junction', 'Net-(R38-Pad1)', '≈ −0.88 V expected',
+     'Between CORE_BIAS and CORE_BOT, 4.7 k and 1.5 k either side. A reading outside that range '
+     'means the node has a connection the netlist does not have.'),
+    ('NET3 (R36/R37)', 'Net-(R36-Pad2)', 'measured 8.30 V',
+     'Between REF+ and CORE_BIAS: gives the injection current into the core bias network.'),
 ]
 
 
