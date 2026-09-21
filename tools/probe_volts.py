@@ -51,7 +51,13 @@ def main():
     import io
     img = Image.open(os.path.join(OVL, 'overlay_top.png')).convert('RGB')
     W, H = img.size
-    buf = io.BytesIO(); img.save(buf, 'JPEG', quality=88); buf = buf.getvalue()
+
+    def jpeg(im):
+        b = io.BytesIO(); im.save(b, 'JPEG', quality=82)
+        return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+    # the flipped view is a second image rather than an SVG transform: mirroring the group would
+    # put pan/zoom into flipped coordinates and the markers drift away from the pointer
+    img_front, img_back = jpeg(img), jpeg(img.transpose(Image.FLIP_LEFT_RIGHT))
 
     out = []
     for label, netname, expect, why in TARGETS:
@@ -73,8 +79,7 @@ def main():
     for pin, tag in (('1', 'J1 pad 1 (CV)'), ('12', 'J1 pad 12 (GND)')):
         p0 = holes.get(('J1', pin))
         if p0: marks.append(dict(name=tag, x=round(p0[0], 1), y=round(p0[1], 1)))
-    data = dict(W=W, H=H, img='data:image/jpeg;base64,' + base64.b64encode(buf).decode(),
-                targets=out, marks=marks)
+    data = dict(W=W, H=H, img=img_front, imgBack=img_back, targets=out, marks=marks)
     path = os.path.join(OVL, 'probe_volts.html')
     open(path, 'w').write(TEMPLATE.replace('/*DATA*/', json.dumps(data, separators=(',', ':'))))
     print('wrote', path)
@@ -135,26 +140,24 @@ function draw(){
   svg.innerHTML='';
   svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   const g=el('g',{},svg);
-  if(mirror) g.setAttribute('transform',`translate(${D.W},0) scale(-1,1)`);
-  el('image',{href:D.img,width:D.W,height:D.H,opacity:0.85},g);
+  const MX = x => mirror ? D.W - x : x;      // markers follow the image, nothing else flips
+  el('image',{href:mirror?D.imgBack:D.img,width:D.W,height:D.H,opacity:0.85},g);
   (D.marks||[]).forEach(m=>{
-    el('circle',{cx:m.x,cy:m.y,r:16,fill:'none',stroke:'#12b886','stroke-width':3,
+    el('circle',{cx:MX(m.x),cy:m.y,r:16,fill:'none',stroke:'#12b886','stroke-width':3,
                  'stroke-dasharray':'5 4'},g);
-    const tx=el('text',{x:m.x,y:m.y-24,fill:'#12b886','font-size':20,'font-weight':700,
+    const tx=el('text',{x:MX(m.x),y:m.y-24,fill:'#12b886','font-size':20,'font-weight':700,
                         'text-anchor':'middle','font-family':'system-ui,sans-serif'},g);
-    if(mirror) tx.setAttribute('transform',`translate(${2*m.x},0) scale(-1,1)`);
     tx.textContent=m.name;
   });
   D.targets.forEach((t,i)=>{
     t.pads.forEach(p=>{
       const on = i===sel;
-      el('circle',{cx:p.x,cy:p.y,r:on?13:7,fill:'none',
+      el('circle',{cx:MX(p.x),cy:p.y,r:on?13:7,fill:'none',
                    stroke:on?'#e11d48':'#2f6fdf',
                    'stroke-width':on?4:2,opacity:on?1:0.45},g);
       if(on){
-        const tx=el('text',{x:p.x+17,y:p.y-13,fill:'#e11d48','font-size':19,'font-weight':700,
+        const tx=el('text',{x:MX(p.x)+17,y:p.y-13,fill:'#e11d48','font-size':19,'font-weight':700,
                             'font-family':'ui-monospace,monospace'},g);
-        if(mirror) tx.setAttribute('transform',`translate(${2*(p.x+17)},0) scale(-1,1)`);
         tx.textContent=p.name;
       }
     });
