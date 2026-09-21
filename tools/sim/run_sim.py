@@ -6,6 +6,11 @@ import math, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from gen_spice import SIMDIR, BUILDS, bench, fetch_models
 
+# The 'opa' build (U2 = OPA1642) has no solvable DC operating point in ngspice, and the silent
+# transient-op fallback misreports every op-based figure below - see state.md issue 4. Measure it
+# with a settled transient instead (tran 5u 2.5s, read the last 2 ms); it matches 'smd' at every CV.
+BUILDS = {b: v for b, v in BUILDS.items() if b != 'opa'}
+
 # README bench data (original module)
 BENCH_DC = {'pin5 BIAS OUT': -0.096, 'pin6 BIAS IN': -0.333, 'pin18 REF+': 9.19, 'pin19 REF-': -9.19}
 BENCH_CV = {-2: -19.10, -1: -9.49, -0.5: -4.69, 0: 0.0, 0.484: 4.76, 0.986: 9.58, 1.99: 19.27}

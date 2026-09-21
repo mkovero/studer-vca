@@ -26,11 +26,44 @@ SHEETS = {  # file: (sheet name, title-block comment)
 }
 TITLE = 'Studer 1.911.290.81 VCA'
 
+# ---------------------------------------------------------------- new parts
+# Decoupling: 100 nF X7R 0805 per op-amp supply pin (JLC basic C49678). UUIDs are fixed so
+# re-runs keep the same symbol identity (symbol, pin 1, pin 2).
+DECOUPLE_VALUE = '100nF X7R'
+NEW = {
+    'C4': ('2e9b3cee-27bb-4213-ae21-d219b5d9c4f8', '4f49fa1e-707d-428d-b837-41025653d1f9', '9f778469-b29f-45e5-ad7c-c2d633829325'),
+    'C5': ('e1d0e566-2639-41da-8989-06bcb242bd27', '698a40b3-2509-4f34-89df-de27f1e5f69f', '46031a7b-6dd6-4a14-8b78-23d05ed9c958'),
+    'C6': ('27396ad5-2542-4a9f-8c1f-b5faa72d0ef1', '608064e6-5b26-4d20-8708-5fe690e4c6fc', 'e7f9a555-d977-4879-9e7e-1f0600011b90'),
+    'C7': ('a006fb4b-c58b-406e-bd87-40c67dc73616', '82290ff1-f1f6-4464-92bb-2bcf507a7ab0', '444bdc28-2d1e-4fce-a473-314bb1994df1'),
+    'C8': ('d72ccd8d-428f-4120-9c0c-712b2f580444', 'e25e4c7b-3390-4e79-ac6a-0bb36db0889a', 'bebf4468-bd70-4977-8cd1-a9f579e27892'),
+    'C9': ('cf58b6db-4350-485d-8d2a-53a718c00d56', 'b1670178-4532-4a3b-bc9d-67c60952b137', 'ac28a67c-16ea-482d-aff6-544d8e542e99'),
+}
+
+
+def new_cap(ref):
+    """A Device:C symbol block for one of the NEW decoupling caps (placed later like any other)."""
+    su, p1, p2 = NEW[ref]
+    def prop(name, value, hide=True):
+        h = '\n\t\t\t(hide yes)' if hide else ''
+        return (f'\t\t(property "{name}" "{value}"\n\t\t\t(at 0 0 0){h}\n\t\t\t(show_name no)\n'
+                f'\t\t\t(do_not_autoplace no)\n\t\t\t{font(None, hide)}\n\t\t)')
+    return ('\t(symbol\n\t\t(lib_id "Device:C")\n\t\t(at 0 0 0)\n\t\t(unit 1)\n\t\t(body_style 1)\n'
+            '\t\t(exclude_from_sim no)\n\t\t(in_bom yes)\n\t\t(on_board yes)\n\t\t(in_pos_files yes)\n'
+            f'\t\t(dnp no)\n\t\t(uuid "{su}")\n'
+            + prop('Reference', ref, False) + '\n' + prop('Value', DECOUPLE_VALUE, False) + '\n'
+            + prop('Footprint', 'Capacitor_SMD:C_0805_2012Metric') + '\n'
+            + prop('LCSC', 'C49678') + '\n' + prop('MPN', 'CL21B104KBCNNNC') + '\n'
+            + prop('Datasheet', '') + '\n' + prop('Description', 'Unpolarized capacitor') + '\n'
+            + f'\t\t(pin "1"\n\t\t\t(uuid "{p1}")\n\t\t)\n\t\t(pin "2"\n\t\t\t(uuid "{p2}")\n\t\t)\n'
+            '\t\t(instances)\n\t)')
+
+
 # ---------------------------------------------------------------- layout
 # parts: (ref, unit, x, y, rot, mirror, text side)   text side: R/L (beside), U/D (above/below)
 # wires: polylines of (x, y) or 'REF.PIN'
 # labels: (name, point, direction the label points: L/R/U/D)
-# power: (value, point)
+# power: (value, point[, 'U'|'D' = which way the symbol points; default up for the rails,
+#         down for GND/PWR_FLAG])
 
 A = dict(
     offset=(12, 14),
@@ -43,6 +76,7 @@ A = dict(
         ('R2', 1, 66, 66, 0, None, 'R'), ('R1', 1, 58, 72, 90, None, 'U'), ('R4', 1, 66, 78, 0, None, 'R'),
         ('R22', 1, 100, 62, 270, None, 'U'), ('R21', 1, 108, 68, 180, None, 'R'),
         ('U1', 3, 130, 50, 0, None, 'R'),
+        ('C4', 1, 142, 44, 0, None, 'R'), ('C5', 1, 142, 61, 0, None, 'R'),
     ],
     wires=[
         [(30, 38), 'R3.1'], ['R3.2', 'U1.3'], [(46, 38), 'C1.2'],
@@ -57,7 +91,8 @@ A = dict(
     labels=[('CV', (30, 38), 'L'), ('CV_POS', (116, 40), 'R'), ('CV ADJ', (60, 60), 'L'),
             ('CV_NEG', (116, 62), 'R')],
     power=[('GND', 'C1.1'), ('GND', 'R20.2'), ('+15V', (52, 72)), ('-15V', 'R4.2'), ('GND', (76, 66)),
-           ('GND', 'R21.1'), ('+15V', 'U1.8'), ('-15V', 'U1.4')],
+           ('GND', 'R21.1'), ('+15V', 'U1.8'), ('-15V', 'U1.4'),
+           ('+15V', 'C4.1'), ('GND', 'C4.2'), ('GND', 'C5.1', 'U'), ('-15V', 'C5.2')],
 )
 
 B = dict(
@@ -73,6 +108,7 @@ B = dict(
         ('R14', 1, 138, 50, 180, None, 'R'), ('R15', 1, 138, 76, 180, None, 'R'),
         ('R50', 1, 146, 34, 0, None, 'R'),
         ('U2', 3, 30, 108, 0, None, 'R'),
+        ('C6', 1, 40, 102, 0, None, 'R'), ('C7', 1, 40, 119, 0, None, 'R'),
     ],
     wires=[
         [(14, 70), 'U2.5'], [(20, 70), 'R12.1'], ['R12.2', 'C3.1'],
@@ -93,7 +129,8 @@ B = dict(
     labels=[('IN+', (14, 70), 'L'), ('IN-', (14, 88), 'L'), ('BIAS OUT', (44, 66), 'U'),
             ('BIAS IN', (80, 90), 'L'), ('REF+', 'R50.1', 'U'),
             ('CORE_TOP', (152, 40), 'R'), ('CORE_BOT', (152, 104), 'R')],
-    power=[('+15V', 'Q1.3'), ('+15V', 'U2.8'), ('-15V', 'U2.4')],
+    power=[('+15V', 'Q1.3'), ('+15V', 'U2.8'), ('-15V', 'U2.4'),
+           ('+15V', 'C6.1'), ('GND', 'C6.2'), ('GND', 'C7.1', 'U'), ('-15V', 'C7.2')],
 )
 
 C = dict(
@@ -167,6 +204,7 @@ D = dict(
         ('R48', 1, 92, 50, 270, None, 'U'), ('R44', 1, 116, 50, 90, None, 'U'),
         ('U3', 1, 116, 58, 0, 'x', 'D'),
         ('U3', 3, 140, 80, 0, None, 'R'),
+        ('C8', 1, 150, 74, 0, None, 'R'), ('C9', 1, 150, 91, 0, None, 'R'),
     ],
     wires=[
         ['R40.1', (40, 60), 'U4.3'], [(40, 60), 'R47.2'], ['R47.1', (40, 100)], [(40, 100), (90, 100)],
@@ -182,7 +220,8 @@ D = dict(
     ],
     labels=[('REF+', (130, 58), 'R'), ('REF-', (126, 36), 'R')],
     power=[('+15V', 'R40.2'), ('-15V', (40, 100)), ('GND', (108, 62)), ('PWR_FLAG', (42, 60)),
-           ('+15V', 'U3.8'), ('-15V', 'U3.4')],
+           ('+15V', 'U3.8'), ('-15V', 'U3.4'),
+           ('+15V', 'C8.1'), ('GND', 'C8.2'), ('GND', 'C9.1', 'U'), ('-15V', 'C9.2')],
 )
 
 LAYOUT = {'a-section.kicad_sch': A, 'b-section.kicad_sch': B, 'c-section.kicad_sch': C, 'd-section.kicad_sch': D}
@@ -315,6 +354,8 @@ def main():
 
         for ref, unit, x, y, rot, mir, side in L['parts']:
             x += ox; y += oy
+            if (ref, unit) not in blocks and ref in NEW:
+                blocks[(ref, unit)] = (dict(lib_id='Device:C'), new_cap(ref))
             s, txt = blocks[(ref, unit)]
             used.add((ref, unit))
             pl = pin_list(s['lib_id'], unit, x, y, rot, mir)
@@ -338,17 +379,22 @@ def main():
                 if a != b: segs.append((a, b))
 
         # power symbols
-        for val, p in L['power']:
+        for item in L['power']:
+            val, p = item[0], item[1]
+            want = item[2] if len(item) > 2 else ('D' if val in ('GND', '-15V') else 'U')
             lib_id = 'power:' + val
             p = pt(p)
-            rot = 180 if val == '-15V' else 0
+            # every power symbol draws upward at rot 0 except GND, which draws down
+            up_at_0 = val != 'GND'
+            rot = 0 if (want == 'U') == up_at_0 else 180
             key = '#FLG' if val == 'PWR_FLAG' else '#PWR'
             pwr_n[key] += 1
             ref = f'{key}0{pwr_n[key]}'
             txt = pwr_tpl[lib_id]
             txt = re.sub(r'\(uuid "[^"]*"\)', lambda m: f'(uuid "{uid()}")', txt)
             txt = re.sub(r'(\(property "Reference" )"[^"]*"', rf'\1"{ref}"', txt)
-            dy = {'+15V': -3.556, '-15V': 3.556, 'GND': 3.81, 'PWR_FLAG': -3.81}[val]
+            dy = {'+15V': -3.556, '-15V': -3.556, 'GND': 3.81, 'PWR_FLAG': -3.81}[val]
+            if rot == 180: dy = -dy
             X, Y = p[0] * U, p[1] * U
             fields = {'Reference': ((X, Y), 0, None), 'Value': ((X, Y + dy), 0, None)}
             t = place(txt, p[0], p[1], rot, None, path, ref, 1, fields)

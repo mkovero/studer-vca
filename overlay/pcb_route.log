@@ -1,40 +1,35 @@
 The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
-  Net 'GND' (1 unrouted connection):
+  Net '-15V' (1 unrouted connection):
+  Net '+15V' (1 unrouted connection):
+  Net 'Net-(Q13-B)' (3 unrouted connections):
+  Net 'Net-(Q4A-C1)' (2 unrouted connections):
   Net 'Net-(Q6B-B2)' (1 unrouted connection):
-  Net 'NET3' (1 unrouted connection):
-  Net 'R29_1' (1 unrouted connection):
-  Net 'REF+' (2 unrouted connections):
-  Net 'Net-(U2A--)' (1 unrouted connection):
-  Net 'Net-(U2A-+)' (1 unrouted connection):
-  Net '-15V' (2 unrouted connections):
-  Net 'IN+' (1 unrouted connection):
   Net 'IN-' (2 unrouted connections):
-  Net '+15V' (3 unrouted connections):
-  Net 'CV ADJ' (1 unrouted connection):
-  Net 'OUT' (1 unrouted connection):
-  Net 'REF-' (1 unrouted connection):
-  Net 'Net-(Q7B-B2)' (1 unrouted connection):
-  Net 'NET1' (4 unrouted connections):
-  Net 'Q1_B' (4 unrouted connections):
-  Net 'Net-(Q1-E)' (1 unrouted connection):
-  Net 'Q6_B' (1 unrouted connection):
-  Net 'Net-(R22-Pad2)' (3 unrouted connections):
-  Net 'Net-(U4-VI)' (1 unrouted connection):
-  Net 'R44_1' (1 unrouted connection):
-  Net 'Net-(R1-Pad2)' (1 unrouted connection):
-  Net 'NET2' (2 unrouted connections):
-  Net 'Q4_C' (2 unrouted connections):
-  Net 'Net-(Q2-B)' (1 unrouted connection):
-  Net 'Net-(C3-Pad1)' (1 unrouted connection):
-  Net 'R19_2' (1 unrouted connection):
-  Net 'Q12_C' (1 unrouted connection):
-  Net 'Net-(Q13-B)' (2 unrouted connections):
-  Net 'Q13_E' (1 unrouted connection):
-  Net 'Net-(Q12-E)' (2 unrouted connections):
-  Net 'Net-(Q4A-E1)' (1 unrouted connection):
-  Net 'Q8_C' (1 unrouted connection):
-  Net 'Net-(Q4B-B2)' (1 unrouted connection):
+  Net 'BIAS OUT' (3 unrouted connections):
+  Net 'Net-(R36-Pad2)' (1 unrouted connection):
   Net 'Net-(U4-VO)' (1 unrouted connection):
+  Net 'CV ADJ' (2 unrouted connections):
+  Net 'OUT' (2 unrouted connections):
+  Net 'REF-' (2 unrouted connections):
+  Net 'GND' (6 unrouted connections):
+  Net 'Net-(U3A--)' (1 unrouted connection):
+  Net 'Net-(Q4B-B2)' (1 unrouted connection):
+  Net 'Net-(Q7A-C1)' (2 unrouted connections):
+  Net 'Net-(Q12-E)' (1 unrouted connection):
+  Net 'Net-(U1A--)' (3 unrouted connections):
+  Net 'Net-(Q2-B)' (2 unrouted connections):
+  Net 'Net-(Q1-E)' (1 unrouted connection):
+  Net 'Net-(Q2-C)' (1 unrouted connection):
+  Net 'Net-(Q4B-C2)' (1 unrouted connection):
+  Net 'Net-(Q13-E)' (1 unrouted connection):
+  Net 'Net-(Q7A-B1)' (1 unrouted connection):
+  Net 'Net-(Q7B-C2)' (2 unrouted connections):
+  Net 'Net-(Q7B-B2)' (1 unrouted connection):
+  Net 'Net-(R22-Pad2)' (2 unrouted connections):
+  Net 'Net-(Q5B-B2)' (3 unrouted connections):
+  Net 'CV_POS' (1 unrouted connection):
+  Net 'Net-(Q4A-E1)' (1 unrouted connection):
+  Net 'Net-(Q4B-E2)' (1 unrouted connection):
   Net 'Net-(Q6A-E1)' (1 unrouted connection):
   Net 'Net-(Q6B-E2)' (2 unrouted connections):
-2026-09-19 06:12:45.487 INFO   [5DCEAF\EFD01B] Auto-routing stage completed: started with 143 unrouted nets, completed in 127.28 seconds, final score: 578.94 (56 unrouted and 0 violations), using 121.68 total CPU seconds, 788.85 GB total allocated, and 379.8 MB peak heap usage.
+2026-09-20 19:31:08.751 INFO   [6F1879\568CC2] Auto-routing stage completed: started with 144 unrouted nets, completed in 231.67 seconds, final score: 613.79 (56 unrouted and 0 violations), using 224.48 total CPU seconds, 1238.83 GB total allocated, and 411.7 MB peak heap usage.

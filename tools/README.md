@@ -35,6 +35,7 @@ pcb-*.xcf ──► pcb_overlay.py ──► pcb_nets.py ──► sch_apply.py 
 | `pcb_overlay.py` | Registers the component photo, bottom photo and label layers onto the top-copper photo by drill-hole ICP (affine / homography); fuses hole detections from 4 photos + stroke end points; red strokes = top copper, blue = bottom copper | `overlay/overlay_*.png`, `holes.csv`, `registration.json` |
 | `pcb_nets.py` | Stroke connectivity (crossing detection, gap bridging, pad capture radius), hole → pin map (`pinmap.csv`), continuity probes (`probe.csv`) override the drawing, orientation solver for R/C, compares with the schematic netlist | `overlay/compare.txt`, `pcb_nets.txt`, `pcb_netlist.json`, `netmap.png`, `holemap.png`, `review.html`, `probe.html` |
 | `review_html.py` | Interactive review page (pan/zoom, layers, click a hole → its PCB net and schematic nets, issue list) | `overlay/review.html` |
+| `pin_ohms.py` | Expected DC resistance between the J1 edge pins from the schematic's resistor network (caps/transistors/op-amps open), for checking an assembled module with a DMM and no power. Flags pairs where a junction can shunt the reading |
 | `probe_plan.py` | Continuity probe steps for the bare board from conflicts/gaps + `probe_extra.txt`; skips pairs already implied by measurements | `overlay/probe.html`, `probe_plan.txt` |
 
 Data files:

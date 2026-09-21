@@ -5,13 +5,15 @@ Choices (stock/basic status checked against JLC's catalogue, Sept 2026):
   resistors   thin film 0.1 % 10-25 ppm/K, 0805 (hand-solderable) - low excess
               noise and voltage coefficient, tight tempco for the core
   C1, C2      10 nF C0G 0805 (originals were film caps)
-  C3          220 pF C0G 0805
+  C3          220 pF C0G 0805 (compensation; unchanged if U2 is swapped for an
+              OPA1642 - see state.md issue 4)
+  C4-C9       100 nF X7R 0805 decoupling, one per op-amp supply pin (JLC basic)
   core        Q4/Q8, Q6/Q10 -> BCM847BS matched NPN pairs; Q5/Q9, Q7/Q11 ->
               BCM857BS matched PNP pairs (SOT-363): mirror-image devices of the
               translinear core share a die, replacing the hand-matched potted set
   Q1,Q3,Q12,Q13  BC817-40, Q2 BC807-40 (SOT-23; BC337/BC327 equivalents)
   U1, U3      NJM4580E: JRC's successor to the 4559 (no 4559 at JLC)
-  U2          TL072CDT (original part; an OPA1642 locked up in simulation)
+  U2          TL072CDT (original part; kept until BIAS OUT/THD are understood - state.md issue 4)
   U4          LM78L62ACZ TO-92 - no 6.2 V 78L in SMD/at JLC; hand-solder
   J1          project footprint: 22-position 2.54 mm edge row, pins 1-6 and
               17-22 fitted (the Studer module pin-out)
@@ -69,12 +71,15 @@ PARTS = {  # ref -> (value, footprint, LCSC, MPN, note)
     'R9': ('22M', 'Resistor_SMD:R_0805_2012Metric', 'C3013338', 'FRG0805F2205TS',
            'orig. 21.5M 1% (measured 21.493M); 21.5M not stocked, 22M 1% +2.4%'),
     'C3': ('220pF C0G', 'Capacitor_SMD:C_0805_2012Metric', 'C61747', 'CL21C221JBANNNC', ''),
+    **{c: ('100nF X7R', 'Capacitor_SMD:C_0805_2012Metric', 'C49678', 'CL21B104KBCNNNC',
+           'decoupling, on the back under its op-amp')
+       for c in ('C4', 'C5', 'C6', 'C7', 'C8', 'C9')},
     'U1': ('NJM4580E', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C3000516', 'NJM4580E-TE1',
            'orig. RC4559; 4580 is its JRC successor'),
     'U3': ('NJM4580E', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C3000516', 'NJM4580E-TE1',
            'orig. RC4559; 4580 is its JRC successor'),
     'U2': ('TL072', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C6961', 'TL072CDT',
-           'original part (JLC basic); OPA1642 locked up in simulation'),
+           'original part (JLC basic); kept over the OPA1642 for now, see state.md issue 4'),
     'U4': ('LM78L62ACZ', 'Package_TO_SOT_THT:TO-92_Inline', '', 'LM78L62ACZ',
            'no 6.2 V 78L at JLC: hand-solder TO-92 (L78L06 SOT-89 would give 6.0 V)'),
     'J1': ('Studer edge 1-6/17-22', 'studer-vca:Studer_Edge_12of22_P2.54mm', '', '',

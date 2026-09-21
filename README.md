@@ -38,7 +38,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   visual connection.
 - **Transistor pinouts:** from the component photo (`studer-vca.jpeg`), flat face + bent middle leg,
   BC337/BC327 C-B-E. This corrected Q2 (C/E) and Q7 (B/C). Types confirmed by marking: Q2 BC327,
-  Q4 BC337, Q13 BC337. Potted core rows (owner's recollection) BC337 / BC327 / BC337 / BC327:
+  Q4 BC337, and Q1 / Q3 / Q12 / Q13 all BC337 (read off the working board). Potted core rows (owner's recollection) BC337 / BC327 / BC337 / BC327:
   Q4/Q8 NPN, Q5/Q9 PNP, Q6/Q10 NPN, Q7/Q11 PNP — a complementary class-AB log core; the earlier
   guess (Q6/Q10 PNP, Q7/Q11 NPN) simulated as a half-wave rectifier (44 % THD).
 - **Resistor values measured on the original parts:** R9 21.49 MΩ (fitted 22 M), R46 1.8 kΩ

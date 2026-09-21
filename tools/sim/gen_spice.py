@@ -4,7 +4,13 @@
   orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
   smd   - SMD build as assigned: BC817-40/BC807-40, BCM847BS/BCM857BS
           (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
-          TL072, R9 = 22M (OPA164x model kept for experiments)
+          TL072, R9 = 22M
+  opa   - smd build with U2 = OPA1642, everything else as drawn. Matches the
+          TL072 build at every CV; see state.md issue 4. Its op point must be
+          read from a settled transient: ngspice cannot solve the DC operating
+          point with TI's OPA164x macro-model in U2B (gmin/source stepping all
+          fail, and the transient-op fallback stops long before R9*C2 = 0.22 s
+          and the servo's 10u/1u have settled, which looks like a dead CV law).
 
 around the README bench rig: +-15 V, pin 3 -> 3k -> GND, pin 4 -> 3k -> source,
 pin 1 = CV source with 10k pulldown, pin 2 -> 10k -> GND, pin 17 -> inverting
@@ -42,6 +48,7 @@ BUILDS = {
                                      'BCM847BS': 'BC847B', 'BCM857BS': 'BC857B'}[val],
                 opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='22M'),
 }
+BUILDS['opa'] = dict(BUILDS['smd'], opamp={'U1': 'RC4559', 'U2': 'OPA164x', 'U3': 'RC4559'})
 
 
 def fetch_models():
@@ -109,7 +116,7 @@ def module_deck(build):
         if ref.startswith('#') or ref == 'J1': continue
         c = comps[ref]; val = c['value']; P = pins[ref]
         if ref[0] in 'RC':
-            v = B['r9'] if ref == 'R9' else val
+            v = B['r9'] if ref == 'R9' else (B.get('c3') if ref == 'C3' and B.get('c3') else val)
             L.append(f'{ref} {P["1"][0]} {P["2"][0]} {spice_val(v)}')
         elif ref.startswith('Q'):
             # group pins by unit via function names (C/B/E or C1/B1/E1, C2/B2/E2)

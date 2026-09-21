@@ -24,6 +24,10 @@ SCH = os.path.join(HERE, 'studer-vca.kicad_sch')
 FREEROUTING = os.environ.get('FREEROUTING', '/home/mui/src/ha/.tools/freerouting-2.4.1-linux-x64/bin/freerouting')
 # cap the router's JVM heap: default is 1/4 of RAM per run and runs were OOM-killed
 FR_ENV = dict(os.environ, JAVA_TOOL_OPTIONS=os.environ.get('JAVA_TOOL_OPTIONS', '-Xmx1536m'))
+# freerouting has no time limit of its own: bound it here. A pass that overruns fails only that
+# attempt (the loop tries again with different settings) instead of killing the whole run.
+FR_TIMEOUT = int(os.environ.get('FR_TIMEOUT', 5400))
+FR_PASSES = os.environ.get('FR_PASSES', '100')
 FPLIB = '/usr/share/kicad/footprints'
 
 W, H = 60.96, 25.0              # board, mm
@@ -41,7 +45,9 @@ CLUSTER = {'Q4': (-1, -1), 'Q5': (1, -1), 'Q7': (-1, 1), 'Q6': (1, 1)}
 CLUSTER_PITCH = 4.0          # mm between package centres
 CLUSTER_KEEPOUT = None       # no-tracks area under the block (mm margin); None = off, it
                              # congested the bottom layer and the thermal gain is marginal
-LOCK_PRIORITY = False       # let the main pass reroute them if it must
+# Locking stage 1 was tried and is much worse: freerouting cannot move the locked tracks and
+# returns 88-126 DRC errors (2026-09-20). Leave it off.
+LOCK_PRIORITY = os.environ.get('LOCK_PRIORITY', '0') == '1'
 # hand adjustments to the original-position placement (mm)
 NUDGE = {}
 PLACE = {}
@@ -49,6 +55,14 @@ AUTO = set()
 # TO-92 U4 stays at its original top-right spot (next to Q12/Q13, R40/R41/R47): it is
 # clamped inside the board and the SMD parts under it move to the nearest free spot
 ANCHOR = {'U4'}
+# 100 nF decoupling: on the BACK, directly under its op-amp, one pad by the supply pin (short
+# via up) and the other in the B.Cu GND pour. ref -> (op-amp, supply pin, offset from the IC
+# centre in mm, rotation)
+# Under the package, on the back. Moving them beside the ICs instead was tried and routed much
+# worse (26 unconnected vs 3), and under the pin is the better decoupling anyway (2026-09-20).
+DECOUPLE = {'C4': ('U1', '8', (0.7, -1.4), 0), 'C5': ('U1', '4', (-0.7, 1.4), 0),
+            'C6': ('U2', '8', (0.7, -1.4), 0), 'C7': ('U2', '4', (-0.7, 1.4), 0),
+            'C8': ('U3', '8', (0.7, -1.4), 0), 'C9': ('U3', '4', (-0.7, 1.4), 0)}
 # like the original, U4's body overhangs the top edge: pad row this far below it (mm)
 PAD_ROW_Y = {'U4': 1.3}
 
@@ -93,7 +107,7 @@ def photo_to_board():
 def courtyards(fp):
     """Bounding box of each courtyard outline (J1 has two blocks)."""
     fp.BuildCourtyardCaches()
-    ps = fp.GetCourtyard(pcbnew.F_CrtYd)
+    ps = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd)
     out = [ps.Outline(i).BBox() for i in range(ps.OutlineCount())]
     return out or [fp.GetBoundingBox(False)]
 
@@ -119,17 +133,44 @@ def cluster_core(board):
     print('core cluster at', round(pcbnew.ToMM(cx) - OX, 2), round(pcbnew.ToMM(cy) - OY, 2), 'mm')
 
 
+def place_decoupling(board, margin=0.5):
+    """Flip each decoupling cap to the back and park it beside its op-amp's supply pin. Falls back
+    to the mirrored side / above / below when the first choice would hang off the board or land on
+    another back-side part."""
+    fps = {f.GetReference(): f for f in board.GetFootprints()}
+    lo, hi = mm(margin, margin), mm(W - margin, H - margin)
+    for ref, (ic, pin, (dx, dy), rot) in DECOUPLE.items():
+        cap, amp = fps.get(ref), fps.get(ic)
+        if cap is None or amp is None: continue
+        if not cap.IsFlipped(): cap.Flip(cap.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        cap.SetOrientationDegrees(rot)
+        c = amp.GetPosition()
+        others = [b for o in board.GetFootprints()
+                  if o.GetReference() != ref and o.IsFlipped() for b in courtyards(o)]
+        for ox, oy in ((dx, dy), (-dx, dy), (dx, -dy), (-dx, -dy), (0, dy * 2.4), (0, -dy * 2.4)):
+            cap.SetPosition(pcbnew.VECTOR2I(c.x + pcbnew.FromMM(ox), c.y + pcbnew.FromMM(oy)))
+            bb = courtyards(cap)[0]
+            if bb.GetLeft() < lo.x or bb.GetTop() < lo.y or bb.GetRight() > hi.x or bb.GetBottom() > hi.y:
+                continue
+            if any(bb.Intersects(o) for o in others): continue
+            break
+        else:
+            print(f'{ref}: no clear spot beside {ic}, left at the last candidate')
+
+
 def legalize(board, fixed, rounds=6):
     """Move any footprint whose courtyard overlaps another to its nearest free spot."""
     for _ in range(rounds):
         fps = list(board.GetFootprints())
         boxes = {f.GetReference(): courtyards(f) for f in fps}
+        side = {f.GetReference(): f.IsFlipped() for f in fps}
         moved = 0
         for f in fps:
             r = f.GetReference()
             if r in fixed: continue
             mine = boxes[r]
-            if any(a.Intersects(b) for o, bs in boxes.items() if o != r for a in mine for b in bs):
+            if any(a.Intersects(b) for o, bs in boxes.items() if o != r and side[o] == side[r]
+                   for a in mine for b in bs):
                 place_free(board, f); boxes[r] = courtyards(f); moved += 1
         if not moved: return
 
@@ -146,7 +187,9 @@ def clamp_inside(fp, margin=0.3):
 def place_free(board, fp, step=0.25, margin=0.15):
     """Move fp to the free position nearest its current one (courtyards, board inset)."""
     me = fp.GetReference()
-    others = [b for o in board.GetFootprints() if o.GetReference() != me for b in courtyards(o)]
+    flip = fp.IsFlipped()
+    others = [b for o in board.GetFootprints()
+              if o.GetReference() != me and o.IsFlipped() == flip for b in courtyards(o)]
     p0 = fp.GetPosition(); best = None
     for rot in (0, 90, 180, 270):
         fp.SetOrientationDegrees(rot)
@@ -223,7 +266,9 @@ def main():
             o = alias.get((ref, p), (ref, p))
             h = J.get(f'{o[0]}.{o[1]}')
             if h is not None: holes.append((p, to_mm(hx[h])))
-        if ref == 'J1':
+        if ref in DECOUPLE:
+            pass                       # placed under its op-amp once every footprint exists
+        elif ref == 'J1':
             fp.SetPosition(mm(*PIN1))
         elif ref in PLACE:
             x, y, r = PLACE[ref]; fp.SetPosition(mm(x, y)); fp.SetOrientationDegrees(r)
@@ -241,6 +286,7 @@ def main():
         board.Add(fp)
         if ref in AUTO: auto.append(fp)
     for fp in auto: place_free(board, fp)
+    place_decoupling(board)
     cluster_core(board)
     for ref in ANCHOR:
         a = next(f for f in board.GetFootprints() if f.GetReference() == ref)
@@ -255,36 +301,47 @@ def main():
         for f in list(board.GetFootprints()):
             if f.GetReference() in ANCHOR: continue
             if any(box.Intersects(b) for b in courtyards(f)): place_free(board, f)
-    legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER))
+    legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER) | set(DECOUPLE))
+    place_decoupling(board)            # follow the op-amps if legalize moved them
 
     board.Save(PCB)
     print('placed', len([f for f in board.GetFootprints()]), 'footprints on', PCB)
 
     if args.no_route: return
     placed = open(PCB).read()         # placed, unrouted board
-    best = None
+    best = None; r = None
     for attempt, threads in enumerate((1, 2, 1, 2, 1, 2)):
         open(PCB, 'w').write(placed)
-        prerouted = route_priority(core=True)          # stage 1: core + audio nodes
+        try:
+            prerouted = route_priority(core=True)      # stage 1: core + audio nodes
+        except subprocess.TimeoutExpired:
+            print(f'attempt {attempt + 1}: priority pass timed out, skipping'); continue
         board = pcbnew.LoadBoard(PCB)
         for z in list(board.Zones()): board.Remove(z)
+        timed_out = False
         with tempfile.TemporaryDirectory() as td:     # stage 2: everything else (+ continuation pass)
             dsn, ses = os.path.join(td, 'b.dsn'), os.path.join(td, 'b.ses')
             for _ in range(2):
                 pcbnew.ExportSpecctraDSN(board, dsn)
-                r = subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', '100', '-mt', str(threads),
-                                    '--gui.enabled=false'], check=True, capture_output=True, text=True,
-                                   timeout=3600, env=FR_ENV)
+                try:
+                    r = subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', FR_PASSES,
+                                        '-mt', str(threads), '--gui.enabled=false'], check=True,
+                                       capture_output=True, text=True, timeout=FR_TIMEOUT, env=FR_ENV)
+                except subprocess.TimeoutExpired:
+                    print(f'attempt {attempt + 1}: routing pass hit FR_TIMEOUT={FR_TIMEOUT}s')
+                    timed_out = True; break
                 pcbnew.ImportSpecctraSES(board, ses)
+        if timed_out and not board.Tracks().size(): continue
         add_pours(board)
         board.Save(PCB)
         n = drc_score()
         if n[0] and not n[1]: n = finish_last_mile()   # close stragglers with simple tracks
-        log = [l for l in (r.stdout + r.stderr).splitlines()
+        log = [l for l in ((r.stdout + r.stderr) if r else '').splitlines()
                if 'could not be routed' in l or l.startswith('  Net ') or 'Auto-routing stage completed' in l]
         print(f'attempt {attempt + 1} (-mt {threads}, core {prerouted} seg): {n[0]} unconnected, {n[1]} DRC errors')
-        if best is None or n < best[0]: best = (n, open(PCB).read(), log)
+        if best is None or (n[1], n[0]) < (best[0][1], best[0][0]): best = (n, open(PCB).read(), log)
         if n == (0, 0): break
+    if best is None: raise SystemExit('every routing attempt timed out; raise FR_TIMEOUT or lower FR_PASSES')
     open(PCB, 'w').write(best[1])
     open(os.path.join(HERE, 'overlay', 'pcb_route.log'), 'w').write('\n'.join(best[2]) + '\n')
     txt = best[1]
@@ -411,6 +468,9 @@ def drc_items():
         return json.load(open(out))
 
 
+VIA_SETBACK = 1.0     # mm: how far off a track end the last-mile vias go
+
+
 def finish_last_mile():
     """Close remaining unconnected pairs with simple straight / L tracks (top, or bottom via
     vias); keep a candidate only if it adds no DRC error. Returns the new (unconnected, errors)."""
@@ -420,7 +480,24 @@ def finish_last_mile():
         pa = (a['pos']['x'], a['pos']['y']); pb = (b['pos']['x'], b['pos']['y'])
         base = open(PCB).read()
         ok = False
-        for layer in ('F.Cu', 'B.Cu'):
+        # ends that all but touch on opposite layers only need one via to join them
+        if ((pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2) ** .5 < 0.6:
+            for at in (pa, pb, ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)):
+                open(PCB, 'w').write(base)
+                board = pcbnew.LoadBoard(PCB)
+                net = next(p.GetNet() for f in board.GetFootprints() for p in f.Pads()
+                           if p.GetNetname() and p.GetNetname() in a['description'] + b['description'])
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(at[0]), pcbnew.FromMM(at[1])))
+                v.SetNet(net); v.SetWidth(pcbnew.FromMM(VIA)); v.SetDrill(pcbnew.FromMM(DRILL))
+                board.Add(v); board.Save(PCB)
+                dd = drc_items()
+                if sum(v2['severity'] == 'error' for v2 in dd['violations']) == 0 and \
+                        len(dd.get('unconnected_items', [])) < len(d.get('unconnected_items', [])):
+                    print(f"last mile: via joins {a['description'][:40]} <-> {b['description'][:40]}")
+                    ok = True; break
+            if not ok: open(PCB, 'w').write(base)
+        for layer in ('F.Cu', 'B.Cu') if not ok else ():
             for corner in ((pb[0], pa[1]), (pa[0], pb[1]), None):
                 open(PCB, 'w').write(base)
                 board = pcbnew.LoadBoard(PCB)
@@ -432,9 +509,10 @@ def finish_last_mile():
                     t.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(p1[0]), pcbnew.FromMM(p1[1])))
                     t.SetWidth(pcbnew.FromMM(TRACK)); board.Add(t)
                 ea, eb = pa, pb
-                if layer == 'B.Cu':    # vias ~1 mm off the end points (never in an SMD pad), top stubs
+                if layer == 'B.Cu':    # vias off the end points (never in an SMD pad), top stubs
                     dx, dy = pb[0] - pa[0], pb[1] - pa[1]; L = max((dx * dx + dy * dy) ** .5, 1e-6)
-                    ea = (pa[0] + dx / L, pa[1] + dy / L); eb = (pb[0] - dx / L, pb[1] - dy / L)
+                    k = VIA_SETBACK
+                    ea = (pa[0] + dx / L * k, pa[1] + dy / L * k); eb = (pb[0] - dx / L * k, pb[1] - dy / L * k)
                     for end, v_at in ((pa, ea), (pb, eb)):
                         seg(end, v_at, 'F.Cu')
                         v = pcbnew.PCB_VIA(board); v.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(v_at[0]), pcbnew.FromMM(v_at[1])))
