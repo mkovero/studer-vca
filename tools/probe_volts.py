@@ -76,9 +76,17 @@ def main():
         comps, nets = netlist(net, alias=False)
 
     alias = load_alias()                       # SMD ref.pin -> original board ref.pin
-    holes = {}
+    holes, flip = {}, set()
     for r in csv.DictReader(open(os.path.join(TOOLS, 'pinmap.csv'))):
         holes[(r['ref'], r['pin'])] = (float(r['x']), float(r['y']))
+        if 'auto-flip' in (r['note'] or '') or 'guessed' in (r['note'] or ''):
+            flip.add(r['ref'])                 # solver picked which lead is pin 1; may be backwards
+    # the traced board's own net grouping: holes that are one net in copper. Anchored on pins whose
+    # numbering is unambiguous (connector, ICs, transistors), it survives a flipped two-terminal part
+    board = json.load(open(os.path.join(OVL, 'pcb_netlist.json')))
+    board_net = {}
+    for members in board['nets']:
+        for m in members: board_net[m] = members
 
     from PIL import Image
     import io
@@ -99,13 +107,22 @@ def main():
         nodes = nets.get(netname)
         if nodes is None:
             print(f'  ! net {netname!r} not in the schematic, skipped'); continue
-        pads = []
-        for ref, pin, _ in nodes:
-            if ref.startswith('#'): continue
+        members = None
+        for ref, pin, _ in nodes:                       # anchor on an unambiguous pin
+            if ref.startswith('#') or ref[0] not in 'JUQ': continue
             o = alias.get((ref, pin), (ref, pin))
-            p = holes.get(o)
-            if p: pads.append(dict(name=f'{o[0]}.{o[1]}',
-                                   x=round((p[0] - ox) * sc, 1), y=round((p[1] - oy) * sc, 1)))
+            members = board_net.get(f'{o[0]}.{o[1]}')
+            if members: break
+        if members is None:                             # no anchor: fall back to the schematic pins
+            members = [f"{alias.get((r, p), (r, p))[0]}.{alias.get((r, p), (r, p))[1]}"
+                       for r, p, _ in nodes if not r.startswith('#')]
+        pads = []
+        for name in members:
+            ref, _, pin = name.partition('.')
+            q = holes.get((ref, pin))
+            if not q: continue
+            pads.append(dict(name=(ref + ' lead' if ref in flip else name),
+                             x=round((q[0] - ox) * sc, 1), y=round((q[1] - oy) * sc, 1)))
         pads.sort(key=lambda d: d['name'])
         out.append(dict(label=label, net=netname, expect=expect, why=why, pads=pads))
         print(f'  {label:14} {netname:16} {len(pads)} pads')
@@ -156,7 +173,9 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
     <button id="reset">Fit</button>
   </div>
   <div class="muted" id="hint"></div>
-  <div class="muted" style="margin-top:6px">J1 pad 1 and pad 12 are ringed in green. If they are not
+  <div class="muted" style="margin-top:6px">Pads come from the traced board's copper net, so a
+  two-terminal part shows as "R50 lead" — the position is right, but which lead the solver called
+  pin 1 is not to be trusted. J1 pad 1 and pad 12 are ringed in green. If they are not
   where you see them on the board in front of you, press the side button.</div>
   <div id="list"></div>
   <div class="muted" style="margin-top:14px">
