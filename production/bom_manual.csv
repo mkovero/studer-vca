@@ -1,3 +1,5 @@
 Designator,Value,MPN,Footprint,Note
 J1,Studer edge 1-6/17-22,,Studer_Edge_12of22_P2.54mm,"module pins 1-6, 17-22 on 2.54 mm"
-U4,LM78L62ACZ,LM78L62ACZ,TO-92_Inline,no 6.2 V 78L at JLC: hand-solder TO-92 (L78L06 SOT-89 would give 6.0 V)
+R37,6.81k,,R_0603_1608Metric,"thin film 0.1%; E96, measured 2026-09-21 (was 9k)"
+R38,9.31k,,R_0603_1608Metric,"thin film 0.1%; E96, measured 2026-09-21 (was 4.7k)"
+R51,14.7k,,R_0603_1608Metric,

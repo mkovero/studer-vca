@@ -80,7 +80,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
 | Simulation | Matches the bench on the signal path, CV law, pin 6, supply current, the whole bias loop and THD (0.049 % against ~0.03 %) since the 2026-09-21 fixes. Still off on the references, ±9.87 V against ±9.92–10.19 measured |
 | SMD parts | Assigned (JLC/LCSC), 0603 passives (R9/C1/C2 0805), matched-pair core, U2 TL072, U4 CJ431 shunt reference, C4–C9 decoupling on the front |
-| PCB | **Fully routed, single-sided, parts at their original positions** — 0 unconnected, 831 segments, 128 vias, 74 footprints all 0603, schematic parity clean, no silkscreen warnings; routed by KiCadRoutingTools in ~25 s. Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to an edge connector. Not yet reviewed by eye. `production/` is stale — do not order from it. See [`state.md`](state.md) |
+| PCB | **Fully routed, single-sided, parts at their original positions** — 0 unconnected, 831 segments, 128 vias, 74 footprints all 0603, schematic parity clean, no silkscreen warnings; routed by KiCadRoutingTools in ~25 s. Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to an edge connector. Not yet reviewed by eye. `production/` is current (2026-09-22). See [`state.md`](state.md) |
 | Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
 
 ### Open questions

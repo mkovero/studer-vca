@@ -5,6 +5,7 @@
   production/studer-vca-gerbers.zip
   production/cpl_jlc.csv        pick-and-place (Designator, Mid X, Mid Y, Layer, Rotation)
   production/bom_jlc.csv        (from tools/jlc_bom.py)
+  production/render.png         top-side 3D render of what was just exported
 
 J1 (the edge pin row) is left out of the CPL: hand-solder. It is the only one left - U4 was a
 TO-92 78L62 until the TL431 swap, so every part on the board except the connector is now placed
@@ -44,6 +45,10 @@ def main():
             if r['Ref'] in HAND: continue
             w.writerow([r['Ref'], f"{float(r['PosX']):.3f}mm", f"{float(r['PosY']):.3f}mm",
                         'Top' if r['Side'] == 'top' else 'Bottom', f"{float(r['Rot']):.0f}"])
+    # render.png alongside the outputs: it was committed once and then sat three layouts out of
+    # date, which is worse than not having one
+    run('pcb', 'render', '--side', 'top', '--width', '1600', '--height', '900', '--quality', 'high',
+        '-o', os.path.join(OUT, 'render.png'), PCB)
     subprocess.run(['python3', os.path.join(HERE, 'tools', 'jlc_bom.py')], check=True, capture_output=True)
     print('gerbers:', len(os.listdir(g)), 'files ->', z)
     print('cpl:', sum(1 for r in rows if r['Ref'] not in HAND), 'placements; hand-solder:', ', '.join(sorted(HAND)))
