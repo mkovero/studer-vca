@@ -104,6 +104,16 @@ Things that cost time once and should not cost it twice.
 - `sch_redraw.py`'s `BUILD` table holds symbols the sheets do not carry: U4 (the TL431 shunt
   reference) and R51 (its upper divider leg). They are rebuilt from that table on every run, with
   fixed UUIDs, and the library symbol is pulled straight out of KiCad's `Reference_Voltage`.
+- `sch_redraw.py` also owns the **package**: `REPACKAGE` retargets 0805 → 0603, `PARTS_0603` gives
+  each value its LCSC part, and `KEEP_0805` pins R9/C1/C2 at 0805 (no proper 22 M in 0603). It is
+  re-applied on every run, so `repackage()` must stay **idempotent** — an early version bailed out
+  once the footprint was already 0603 and so never applied the part numbers, because the size
+  change and the re-sourcing happened on different runs, leaving every repackaged part unsourced.
+- **Check git history before sourcing anything.** The first iteration of this board was 0603
+  throughout, so `git show beb19ff^:tools/assign_parts.py` (the commit before "PCB: all 0805")
+  still carries 24 checked thin-film 0603 values and C3's 220 p. Recovering them took the manual
+  BOM from 55 parts to four. It also records which parts were *deliberately* 0805 even then —
+  R9 22 M, C1/C2 10 n C0G — which is a sourcing conclusion worth not re-deriving.
 - `sch_redraw.py` rewrites all four sub-sheets from its layout tables, so hand edits to the sheets
   are lost on the next run. After changing a symbol by hand, either stop using it or port the change
   into its tables. It refuses a pin tip lying inside a wire unless the pin is listed in `tee_pins`.
@@ -156,6 +166,23 @@ Things that cost time once and should not cost it twice.
   F.Cu and a B.Cu track on the same net that could not be joined because a 0.6 mm via had nowhere
   to land — and 8 of the 9 were core nets. Packing for wirelength closes exactly the channels the
   router needs. `GAP` defaults to 0.5; `CLUSTER_PITCH` is the same knob inside the core block.
+- **Decoupling goes on the front.** It used to sit on the back directly under each supply pin —
+  the shortest loop — but that made six 100 nF caps the only back-side parts, which buys a second
+  assembly setup and reflow pass at the fab. On the front, 1.8–2.3 mm from the pin, it decouples
+  just as well at op-amp bandwidths. Moving them cost enough front-side area that the board stopped
+  autorouting, which is what forced the 0805 → 0603 change.
+- **Clearance is not overlap.** `relax_placement()`'s `overlap()` inflates each box by `GAP` before
+  intersecting, which is what pushes parts apart into routing channels — but it is *not* a legality
+  test. Using it as one made `main()` run `legalize()` on placements that were already legal and
+  merely tight, scattering them and costing links. Legality is `overlap(..., gap=0)`; the log now
+  prints overlap, within-`GAP`, on-silkscreen and over-edge as four separate numbers, because one
+  combined figure hid exactly this.
+- **Overlap must be forbidden, not merely expensive.** The annealer's `PEN` multiplies the clash
+  term; at 400 a fraction of a mm² cost less than the wirelength it saved, so the search bought it.
+- **Silkscreen is a placement constraint.** J1's "1-6" / "17-22" legends are the only silk text on
+  the board (every reference is on F.Fab) and they say which way the module seats, so they stay.
+  `silk_boxes()` feeds them to the annealer, `place_decoupling()` and `place_free()` as obstacles;
+  without that, parts land on them and the mask clips the legend.
 - **Score DRC against the unrouted board, not against zero.** J1's pads sit 0.2 mm from the board
   edge because it is an edge connector, so every board carries 12 `copper_edge_clearance` errors
   no router can fix. Two things quietly depended on that count being zero: the `n == (0, 0)` early

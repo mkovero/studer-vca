@@ -75,6 +75,89 @@ BUILD = {   # ref -> (lib id, value, [(field, value)], symbol uuid, [pin uuids i
 }
 
 
+# The whole board moved from 0805 to 0603 (2026-09-22). With the decoupling caps brought round to
+# the front for single-sided assembly, the board was too tight for freerouting to finish - it kept
+# 6-12 links short - and shrinking every passive buys back far more room than those six caps cost.
+# Applied on every run, so it survives a redraw.
+#
+# The LCSC numbers cannot come along: assign_parts.py's table is 0805 parts, and ordering an 0805
+# against a 0603 land is an assembly failure, not a tolerance. Anything repackaged therefore loses
+# its LCSC/MPN and falls through to production/bom_manual.csv, except where a 0603 part has
+# actually been checked - see VERIFIED_0603.
+REPACKAGE = {
+    'Resistor_SMD:R_0805_2012Metric': 'Resistor_SMD:R_0603_1608Metric',
+    'Capacitor_SMD:C_0805_2012Metric': 'Capacitor_SMD:C_0603_1608Metric',
+}
+# 0603 parts. Almost all of these are recovered from the project's own first iteration, which was
+# 0603 throughout - `git show beb19ff^:tools/assign_parts.py`, the commit before "PCB: all 0805".
+# They were chosen and checked then, so they are reused rather than sourced again. Thin film 0.1 %
+# unless noted.
+PARTS_0603 = {
+    '1R': ('C861215', 'RT0603BRD071RL'), '10R': ('C861082', 'RT0603BRD0710RL'),
+    '18R': ('C861178', 'RT0603BRD0718RL'), '20R': ('C136969', 'RT0603BRD0720RL'),
+    '68R': ('C351632', 'PTFR0603B68R0P9'), '82R': ('C543682', 'ERA-3VEB82R0V'),
+    '560R': ('C860442', 'RT0603BRB07560RL'), '620R': ('C861501', 'RT0603BRD07620RL'),
+    '750R': ('C351629', 'PTFR0603B750RP9'), '910R': ('C861598', 'RT0603BRD07910RL'),
+    '1.2k': ('C2984430', 'ARG03BTC1201'), '1.5k': ('C705741', 'RT0603BRD071K5L'),
+    '1.8k': ('C705745', 'RT0603BRD071K8L'), '2.2k': ('C861295', 'RT0603BRD072K2L'),
+    '3.3k': ('C309653', 'RT0603BRD073K3L'), '3.6k': ('C351647', 'PTFR0603B3K60P9'),
+    '4.7k': ('C513565', 'RT0603BRD074K7L'), '6.2k': ('C319500', 'AR03BTCX6201'),
+    '10k': ('C95204', 'RT0603BRD0710KL'), '20k': ('C723637', 'RT0603BRD0720KL'),
+    '22k': ('C469656', 'RT0603BRD0722KL'), '47k': ('C326725', 'RT0603BRD0747KL'),
+    '56k': ('C705785', 'RT0603BRD0756KL'), '1M': ('C335092', 'ARG03BTC1004'),
+    # capacitors: C3 was already 0603 in that iteration; the decoupling caps postdate it and were
+    # checked on JLC (YAGEO, 50 V X7R, basic - the only basic 0402 is 16 V, which these rails would
+    # sit right on top of).
+    '220pF C0G': ('C106210', 'CC0603JRNPO9BN221'),
+    '100nF X7R': ('C14663', 'CC0603KRX7R9BB104'),
+}
+# Values with no 0603 part on record, left for production/bom_manual.csv:
+#   6.81k, 9.31k  - the 2026-09-21 bias corrections, never sourced in any package
+#   14.7k         - R51, new with the TL431
+#   22M (R9)      - was 0805 even in the 0603 iteration (FRG0805F2205TS); a 22M 0603 may not exist
+#   10nF C0G      - C1/C2, also 0805 in that iteration (GRM2195C1H103JA01D)
+VERIFIED_0603 = {(v, 'Resistor_SMD:R_0603_1608Metric'): p for v, p in PARTS_0603.items()}
+VERIFIED_0603.update({(v, 'Capacitor_SMD:C_0603_1608Metric'): p for v, p in PARTS_0603.items()})
+
+# Three parts stay 0805, confirmed by the owner and by the first iteration having done the same:
+# there is no proper 22M in 0603 for R9, and C1/C2 are fine at 0805. Their parts come from that
+# iteration too, so they keep an LCSC number instead of falling through to the manual BOM.
+KEEP_0805 = {   # ref -> (footprint, LCSC, MPN)
+    'R9': ('Resistor_SMD:R_0805_2012Metric', 'C3013338', 'FRG0805F2205TS'),
+    'C1': ('Capacitor_SMD:C_0805_2012Metric', 'C97905', 'GRM2195C1H103JA01D'),
+    'C2': ('Capacitor_SMD:C_0805_2012Metric', 'C97905', 'GRM2195C1H103JA01D'),
+}
+
+
+def set_prop(block, name, value):
+    return re.sub(rf'(\(property "{name}" )"[^"]*"', lambda m: m.group(1) + f'"{value}"', block, count=1)
+
+
+def repackage(block, ref):
+    """Retarget a symbol block's footprint and set the LCSC/MPN that goes with the new size.
+
+    Idempotent: it re-asserts the part number on every run, not only on the run that changes the
+    footprint. Bailing out once the footprint was already 0603 left every repackaged part with a
+    blank LCSC, because the size change and the re-sourcing happened on different runs.
+    """
+    if ref in KEEP_0805:                      # never repackaged; pinned size and part
+        fp, lcsc, mpn = KEEP_0805[ref]
+        block = set_prop(block, 'Footprint', fp)
+        return set_prop(set_prop(block, 'LCSC', lcsc), 'MPN', mpn)
+    m = re.search(r'\(property "Footprint" "([^"]*)"', block)
+    if not m: return block
+    fp = m.group(1)
+    if fp in REPACKAGE:
+        fp = REPACKAGE[fp]
+        block = block[:m.start(1)] + fp + block[m.end(1):]
+    if fp not in set(REPACKAGE.values()): return block     # not a size we manage here
+    v = re.search(r'\(property "Value" "([^"]*)"', block)
+    lcsc, mpn = VERIFIED_0603.get((v.group(1) if v else None, fp), ('', ''))
+    for name, val_ in (('LCSC', lcsc), ('MPN', mpn)):
+        block = set_prop(block, name, val_)
+    return block
+
+
 def symbol_block(lib_id, value, ref, fields, su, pin_uuids, pins=('1', '2')):
     """A schematic symbol block, built from scratch (UUIDs fixed so re-runs keep identity)."""
     def prop(name, v, hide=True):
@@ -442,6 +525,7 @@ def main():
                 blocks[(ref, unit)] = (dict(lib_id=lib_id),
                                        symbol_block(lib_id, value, ref, fields, su, pu, nums))
             s, txt = blocks[(ref, unit)]
+            txt = repackage(txt, ref)
             used.add((ref, unit))
             pl = pin_list(s['lib_id'], unit, x, y, rot, mir)
             for n, p, _ in pl: pins[f'{ref}.{n}'] = p

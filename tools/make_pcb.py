@@ -76,14 +76,15 @@ AUTO = set()
 # its original top-right spot with the body overhanging the edge. It is a SOT-23 TL431 now, so it
 # places like any other part and the relaxation below is free to put it where the routing wants it.
 ANCHOR = set()
-# 100 nF decoupling: on the BACK, directly under its op-amp, one pad by the supply pin (short
-# via up) and the other in the B.Cu GND pour. ref -> (op-amp, supply pin, offset from the IC
-# centre in mm, rotation)
-# Under the package, on the back. Moving them beside the ICs instead was tried and routed much
-# worse (26 unconnected vs 3), and under the pin is the better decoupling anyway (2026-09-20).
-DECOUPLE = {'C4': ('U1', '8', (0.7, -1.4), 0), 'C5': ('U1', '4', (-0.7, 1.4), 0),
-            'C6': ('U2', '8', (0.7, -1.4), 0), 'C7': ('U2', '4', (-0.7, 1.4), 0),
-            'C8': ('U3', '8', (0.7, -1.4), 0), 'C9': ('U3', '4', (-0.7, 1.4), 0)}
+# 100 nF decoupling, one per op-amp supply pin: ref -> (op-amp, supply pin). place_decoupling()
+# parks each one against that pin on the FRONT, so the board needs only one assembly side.
+# It was on the back under the package until 2026-09-22 - a shorter loop, but it made these six
+# caps the only back-side parts and so bought a whole second setup and reflow pass at the fab.
+# (An earlier try at front-side placement routed much worse, 26 unconnected vs 3, but that was on
+# the old packed placement; with the relaxed placement there is room.)
+DECOUPLE = {'C4': ('U1', '8'), 'C5': ('U1', '4'),
+            'C6': ('U2', '8'), 'C7': ('U2', '4'),
+            'C8': ('U3', '8'), 'C9': ('U3', '4')}
 # a part whose body may overhang the top edge: pad row this far below it (mm). Empty since U4
 # stopped being a TO-92; kept because the ANCHOR path still supports it.
 PAD_ROW_Y = {}
@@ -134,6 +135,27 @@ def courtyards(fp):
     return out or [fp.GetBoundingBox(False)]
 
 
+def silk_boxes(fp):
+    """Bounding boxes of a footprint's visible silkscreen text.
+
+    J1's "1-6" / "17-22" legends are the only silkscreen text on the board - every reference is on
+    F.Fab - and they sit just above the pad row, telling you which way round the module goes. They
+    are worth keeping, so the placement has to treat them as obstacles instead: parts that land on
+    top of them produce silk-over-copper warnings and an unreadable legend.
+    """
+    out = []
+    for item, layer in ([(fp.Reference(), fp.Reference().GetLayer()),
+                         (fp.Value(), fp.Value().GetLayer())]):
+        if item.IsVisible() and 'Silkscreen' in fp.GetBoard().GetLayerName(layer):
+            out.append(item.GetBoundingBox())
+    g = fp.GraphicalItems()
+    for i in range(g.size()):
+        it = g[i]
+        if 'TEXT' in it.GetClass().upper() and 'Silkscreen' in fp.GetBoard().GetLayerName(it.GetLayer()):
+            out.append(it.GetBoundingBox())
+    return out
+
+
 def cluster_core(board):
     """Place the matched pairs as a tight 2x2 common-centroid block + B.Cu no-tracks area."""
     fps = {f.GetReference(): f for f in board.GetFootprints() if f.GetReference() in CLUSTER}
@@ -155,29 +177,68 @@ def cluster_core(board):
     print('core cluster at', round(pcbnew.ToMM(cx) - OX, 2), round(pcbnew.ToMM(cy) - OY, 2), 'mm')
 
 
-def place_decoupling(board, margin=0.5):
-    """Flip each decoupling cap to the back and park it beside its op-amp's supply pin. Falls back
-    to the mirrored side / above / below when the first choice would hang off the board or land on
-    another back-side part."""
+def place_decoupling(board, margin=0.5, clear=0.2):
+    """Park each decoupling cap hard against its op-amp's supply pin, on the FRONT of the board.
+
+    These used to sit on the back, directly under the pin. That is the shortest possible loop, but
+    it made six 100 nF capacitors the only back-side parts on the whole board - which buys a second
+    assembly setup and a second reflow pass at the fab for six passives that cost cents. At op-amp
+    bandwidths (a few MHz GBW) a cap a millimetre from the pin on the same side decouples just as
+    well, so the board is single-sided and the caps come round to the front.
+
+    The candidate spots are generated from the real geometry rather than hard-coded offsets: just
+    clear of the op-amp's courtyard, lined up with the supply pad, tried nearest-first.
+    """
     fps = {f.GetReference(): f for f in board.GetFootprints()}
     lo, hi = mm(margin, margin), mm(W - margin, H - margin)
-    for ref, (ic, pin, (dx, dy), rot) in DECOUPLE.items():
+    for ref, (ic, pin, *_rest) in DECOUPLE.items():
         cap, amp = fps.get(ref), fps.get(ic)
         if cap is None or amp is None: continue
-        if not cap.IsFlipped(): cap.Flip(cap.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
-        cap.SetOrientationDegrees(rot)
-        c = amp.GetPosition()
+        if cap.IsFlipped(): cap.Flip(cap.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        pad = next((q for q in amp.Pads() if q.GetNumber() == pin), None)
+        if pad is None:
+            print(f'{ref}: {ic} has no pin {pin}'); continue
+        pp, ab = pad.GetPosition(), courtyards(amp)[0]
+        # Deliberately *not* checking the rest of the board. This runs on the seed placement,
+        # which is still packed, so a neighbour would push the cap onto a distant fallback - and
+        # that offset is then frozen, because relax_placement() carries each cap as a rigid child
+        # of its op-amp. Picking the geometrically best spot and letting the relaxation move the
+        # pair as a unit is what keeps every cap ~2 mm from its pin instead of 6 or 7.
         others = [b for o in board.GetFootprints()
-                  if o.GetReference() != ref and o.IsFlipped() for b in courtyards(o)]
-        for ox, oy in ((dx, dy), (-dx, dy), (dx, -dy), (-dx, -dy), (0, dy * 2.4), (0, -dy * 2.4)):
-            cap.SetPosition(pcbnew.VECTOR2I(c.x + pcbnew.FromMM(ox), c.y + pcbnew.FromMM(oy)))
+                  if o.GetReference() in (ic,) or (o.GetReference() in DECOUPLE
+                                                   and DECOUPLE[o.GetReference()][0] == ic
+                                                   and o.GetReference() != ref)
+                  for b in courtyards(o)]
+
+        def fits(x, y, rot):
+            """Place the cap there; -> distance from its nearest pad to the supply pad, or None."""
+            cap.SetOrientationDegrees(rot)
+            cap.SetPosition(pcbnew.VECTOR2I(int(x), int(y)))
             bb = courtyards(cap)[0]
             if bb.GetLeft() < lo.x or bb.GetTop() < lo.y or bb.GetRight() > hi.x or bb.GetBottom() > hi.y:
-                continue
-            if any(bb.Intersects(o) for o in others): continue
-            break
+                return None
+            if any(bb.Intersects(o) for o in others): return None
+            return min(math.hypot(q.GetPosition().x - pp.x, q.GetPosition().y - pp.y) for q in cap.Pads())
+
+        # half-extents of the cap's courtyard. They swap with orientation, so a rot-90 candidate
+        # must clear the package by the *width* - getting this wrong pushed three of the six caps
+        # onto a fallback spot 6.7 mm away instead of the 2 mm one beside the pin.
+        cap.SetOrientationDegrees(0); cb = courtyards(cap)[0]
+        hw, hh = cb.GetWidth() // 2, cb.GetHeight() // 2
+        g = pcbnew.FromMM(clear)
+        cands = [(pp.x, ab.GetTop() - hw - g, 90), (pp.x, ab.GetBottom() + hw + g, 90),
+                 (pp.x, ab.GetTop() - hh - g, 0), (pp.x, ab.GetBottom() + hh + g, 0),
+                 (ab.GetLeft() - hw - g, pp.y, 0), (ab.GetRight() + hw + g, pp.y, 0),
+                 (ab.GetLeft() - hh - g, pp.y, 90), (ab.GetRight() + hh + g, pp.y, 90)]
+        best = None
+        for x, y, rot in cands:
+            d = fits(x, y, rot)
+            if d is not None and (best is None or d < best[0]): best = (d, x, y, rot)
+        if best is None:
+            print(f'{ref}: no clear spot beside {ic} pin {pin}, left at the last candidate')
         else:
-            print(f'{ref}: no clear spot beside {ic}, left at the last candidate')
+            fits(best[1], best[2], best[3])
+            print(f'{ref}: {pcbnew.ToMM(best[0]):.2f} mm from {ic}.{pin}')
 
 
 def legalize(board, fixed, rounds=6):
@@ -212,6 +273,7 @@ def place_free(board, fp, step=0.25, margin=0.15):
     flip = fp.IsFlipped()
     others = [b for o in board.GetFootprints()
               if o.GetReference() != me and o.IsFlipped() == flip for b in courtyards(o)]
+    others += [b for o in board.GetFootprints() if o.GetReference() != me for b in silk_boxes(o)]
     p0 = fp.GetPosition(); best = None
     for rot in (0, 90, 180, 270):
         fp.SetOrientationDegrees(rot)
@@ -322,13 +384,17 @@ def relax_placement(board, seconds=None, seed=None):
 
     # anything held is an obstacle and a set of fixed pads, not a variable
     fps = {f.GetReference(): f for f in board.GetFootprints()}
-    fixed_boxes, fixed_net = [], defaultdict(list)
+    hard_fixed, silk_fixed, fixed_net = [], [], defaultdict(list)
     for a in held & set(members):
         for r in members[a]:
             f = fps[r]
+            # courtyards, plus the silkscreen legends, which parts must also stay off
             for b in courtyards(f):
-                fixed_boxes.append((f.IsFlipped(), pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
-                                    pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+                hard_fixed.append((f.IsFlipped(), pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                                   pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+            for b in silk_boxes(f):
+                silk_fixed.append((f.IsFlipped(), pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                                   pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
             for pad in f.Pads():
                 if pad.GetNetname():
                     q = pad.GetPosition()
@@ -358,15 +424,24 @@ def relax_placement(board, seconds=None, seed=None):
             for dx, dy in pads_by_net[a][k][n]: xs.append(x + dx); ys.append(y + dy)
         return (max(xs) - min(xs)) + (max(ys) - min(ys)) if xs else 0.0
 
-    def overlap(b1, b2):
+    def overlap(b1, b2, gap=None):
+        """Clearance shortfall between two boxes: the area they would share if each grew by
+        gap/2 on every side. With gap=0 this is plain courtyard intersection.
+
+        The cost function wants the inflated version - that is what pushes parts apart into
+        routing channels - but *legality* is the gap=0 one. Confusing the two made main() run
+        legalize() on placements that were already legal and merely tight, scattering them."""
         if b1[0] != b2[0]: return 0.0      # different sides never collide
-        w = min(b1[3], b2[3]) - max(b1[1], b2[1]) + GAP
-        h = min(b1[4], b2[4]) - max(b1[2], b2[2]) + GAP
+        g = GAP if gap is None else gap
+        w = min(b1[3], b2[3]) - max(b1[1], b2[1]) + g
+        h = min(b1[4], b2[4]) - max(b1[2], b2[2]) + g
         return w * h if w > 0 and h > 0 else 0.0
 
     def off_board(b):
         return (max(0.0, EDGE - b[1]) + max(0.0, EDGE - b[2])
                 + max(0.0, b[3] - (W - EDGE)) + max(0.0, b[4] - (H - EDGE)))
+
+    fixed_boxes = hard_fixed + silk_fixed
 
     def clash_of(S):
         """Every clash term that involves a group in S, counted once."""
@@ -381,7 +456,11 @@ def relax_placement(board, seconds=None, seed=None):
                 tot += sum(overlap(b1, b2) for b1 in boxes_of(a) for b2 in boxes_of(c))
         return tot
 
-    PEN = 400.0
+    # Overlap has to be effectively forbidden, not merely expensive. At 400 a 0.333 mm^2 overlap
+    # costs 133, which the search will happily buy if it saves more than that in wirelength - and
+    # it did, returning an illegal placement that legalize() then had to scatter. Large enough that
+    # no wirelength gain can pay for it.
+    PEN = 20000.0
     wl = {n: hpwl(n) for n in weight}
     wire = sum(weight[n] * v for n, v in wl.items())
     clash = clash_of(names)
@@ -432,9 +511,25 @@ def relax_placement(board, seconds=None, seed=None):
 
     state = best_state
     wl = {n: hpwl(n) for n in weight}
+    # report the three clash terms apart: they mean different things. Courtyard overlap between
+    # parts is a hard failure, sitting on J1's silkscreen legend is a cosmetic one, and hanging
+    # over the board edge is its own problem. Lumping them into one "overlap" number hid a run
+    # whose parts were all legal and merely stood on the connector's legend.
+    parts, tight, silk, edge = 0.0, 0.0, 0.0, 0.0
+    movable = {a: boxes_of(a) for a in names}
+    for i, a in enumerate(names):
+        for b1 in movable[a]:
+            edge += off_board(b1)
+            silk += sum(overlap(b1, b2, 0) for b2 in silk_fixed)
+            parts += sum(overlap(b1, b2, 0) for b2 in hard_fixed)
+            tight += sum(overlap(b1, b2) for b2 in hard_fixed)
+            for c in names[i + 1:]:
+                parts += sum(overlap(b1, b2, 0) for b2 in movable[c])
+                tight += sum(overlap(b1, b2) for b2 in movable[c])
     print(f'relax: {n_moves} moves in {seconds:.0f}s, wirelength {start_wire:.0f} -> '
-          f'{sum(weight[n] * v for n, v in wl.items()):.0f} (weighted mm), '
-          f'overlap {clash_of(names):.3f} mm^2')
+          f'{sum(weight[n] * v for n, v in wl.items()):.0f} (weighted mm); '
+          f'overlap {parts:.3f} mm^2, within {GAP} mm {tight:.3f} mm^2, '
+          f'on silkscreen {silk:.3f} mm^2, over edge {edge:.3f} mm')
 
     # write the result back: anchor to its new spot, members to their stored offsets
     for a in names:
@@ -444,7 +539,9 @@ def relax_placement(board, seconds=None, seed=None):
             if f.IsFlipped() != flip: f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
             f.SetOrientationDegrees(ro)
             f.SetPosition(mm(x + dx, y + dy))
-    return clash_of(names)
+    # only a real courtyard overlap should make main() fall back to legalize(): standing on a
+    # silkscreen legend is cosmetic, and scattering parts to fix it would cost more than it buys.
+    return parts
 
 
 def main():
@@ -742,9 +839,16 @@ def finish_last_mile(floor=0):
         pa = (a['pos']['x'], a['pos']['y']); pb = (b['pos']['x'], b['pos']['y'])
         base = open(PCB).read()
         ok = False
-        # ends that all but touch on opposite layers only need one via to join them
-        if ((pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2) ** .5 < 0.6:
-            for at in (pa, pb, ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)):
+        # Ends that all but touch on opposite layers only need one via to join them. Three
+        # candidate points (the two ends and the midpoint) is not many when the reason the router
+        # gave up is that a 0.6 mm via does not fit, so try a small ring around each end too -
+        # a quarter-millimetre sideways is often all the clearance it needs.
+        if ((pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2) ** .5 < 1.2:
+            mid = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
+            ring = [(q[0] + dx, q[1] + dy) for q in (pa, pb, mid)
+                    for dx, dy in ((0.25, 0), (-0.25, 0), (0, 0.25), (0, -0.25),
+                                   (0.5, 0), (-0.5, 0), (0, 0.5), (0, -0.5))]
+            for at in [pa, pb, mid] + ring:
                 open(PCB, 'w').write(base)
                 board = pcbnew.LoadBoard(PCB)
                 net = next(p.GetNet() for f in board.GetFootprints() for p in f.Pads()

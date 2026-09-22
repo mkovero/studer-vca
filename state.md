@@ -12,7 +12,7 @@ Written 2026-09-22, after the TL431 reference swap and the placement relaxation.
 | Artifact | State |
 |---|---|
 | Schematic (`studer-vca.kicad_sch` + 4 sheets) | **Current and correct.** ERC clean apart from kicad-cli library-table warnings. Carries the 2026-09-21 corrections (R38/R39 junction → REF−, R36 1.8 k, R37 6.81 k, R38 9.31 k, C4–C9 decoupling) and the 2026-09-22 reference swap: **U4 is a CJ431 shunt reference in SOT-23**, with new **R51 14.7 k** and R47 10 k as its divider |
-| PCB (`studer-vca.kicad_pcb`) | **Fully routed for the first time** — 0 unconnected, 603 segments, 77 vias, 74 footprints, schematic parity clean. All six attempts reached 0. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
+| PCB (`studer-vca.kicad_pcb`) | **Fully routed, single-sided** — 0 unconnected, 0 DRC errors above the fixed-geometry floor, 590 segments, 71 vias, 74 footprints, schematic parity clean, no silkscreen warnings. Every part is on the front. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
 | `production/` | **Stale** (2026-09-19, old outline, old netlist, no R51). Do not order from it. Regenerate with `tools/fab.py` only after the board is routed |
 | Simulation (`tools/sim/`) | Matches the bench on the bias loop, CV law, supply current and THD, and now models the TL431. Use `.options temp=45` to compare against a warm module |
 | Hardware | Working module on the bench with the sessions 1–6 rig connected (servo on pads 5/6, 10 k on pads 1/2, pad 3 grounded, 3 k into pad 4). Still has the **original 78L62**, so it is the 6.0 V reference the model is tuned to. R36 may still have a lifted leg — check before believing any bias-chain reading |
@@ -36,12 +36,12 @@ becomes a shunt*. The short version:
 
 **Placement relaxed — and the board routed completely for the first time.** `relax_placement()` in
 `make_pcb.py` anneals position and orientation instead of reproducing the original through-hole
-spots. The core's 2 × 2 common-centroid block and the decoupling caps under their op-amps stay
-rigid; J1 is fixed; positions snap to 0.25 mm and orientations to 90°. `RELAX=0` restores the old
-behaviour.
+spots. The core's 2 × 2 common-centroid block and each decoupling cap beside its op-amp's supply
+pin stay rigid; J1 is fixed; positions snap to 0.25 mm and orientations to 90°. `RELAX=0` restores
+the old behaviour.
 
-The lesson is that wirelength is the wrong objective on its own. Same annealer, same seed, only
-`GAP` (the margin held between courtyards) changed:
+The lesson is that wirelength is the wrong objective on its own — spacing is what routes. Same
+annealer, same seed, only `GAP` (the margin held between courtyards) changed:
 
 | placement | weighted wirelength | unconnected |
 |---|---|---|
@@ -52,6 +52,16 @@ The lesson is that wirelength is the wrong objective on its own. Same annealer, 
 The *tightest* placement is the *worst* to route: all 9 failures at `GAP` 0.15 were via drops — an
 F.Cu and a B.Cu track on one net that could not be joined because a 0.6 mm via had nowhere to go —
 and 8 of 9 were core nets. `GAP` now defaults to 0.5.
+
+**Then the decoupling came round to the front** (six caps on the back were buying a second assembly
+setup at the fab), which cost enough front-side area that the board stopped routing — 6–12 links
+short. **Moving the passives to 0603** bought it back and more:
+
+| board | weighted wirelength | unconnected |
+|---|---|---|
+| 0805, decoupling on the back | 685 mm | 0 — but two assembly sides |
+| 0805, decoupling on the front | 732 mm | 6–12 |
+| **0603, decoupling on the front** | **668 mm** | **0, single-sided** |
 
 **Two bugs this exposed**, both hidden by J1's 12 permanent `copper_edge_clearance` errors (its
 pads sit 0.2 mm from the edge because it is an edge connector, by design):
@@ -71,9 +81,8 @@ relaxed to do it.
    refill the zones before running DRC. Expect exactly **12 `copper_edge_clearance` errors** — J1's
    pads against the board edge, by design, and the floor every score is measured against.
    Re-running `make_pcb.py` regenerates placement *and* routing from scratch, so it must run
-   *before* any hand-routing, never after. Also outstanding: **5 silkscreen warnings** — J1's "1-6"
-   and "17-22" legends now sit over parts the relaxation moved under them. Cosmetic (the mask
-   clips the silk), but worth nudging the text in the GUI before ordering.
+   *before* any hand-routing, never after. Silkscreen is clean: `silk_boxes()` makes J1's "1-6"
+   and "17-22" legends obstacles to placement, so nothing lands on them.
 2. **Commit the routed board** before touching it by hand, because `make_pcb.py` overwrites that
    work on its next run.
 3. **Regenerate production files**: `python3 tools/fab.py`.
@@ -85,10 +94,10 @@ relaxed to do it.
   **TL432** SOT-23 order — 1 REF, 2 K, 3 A — which is why the symbol is `TL432DBZ`. A part with the
   TL431 order in the same footprint would put the +15 V feed on REF. Check the pin table, not the
   name.
-- **Source the four parts in `production/bom_manual.csv`.** Nothing in the JLC BOM is wrong — the
-  values that are not in `assign_parts.py`'s thin-film table correctly carry no LCSC number and
-  fall through to the manual list: **R37 6.81 k, R38 9.31 k, R51 14.7 k** (all E96 0805 thin film)
-  and J1. Either buy them separately or find LCSC parts and add them to the table.
+- **Source the four parts in `production/bom_manual.csv`**: **R37 6.81 k, R38 9.31 k, R51 14.7 k**
+  (E96 0603 thin film) and J1. Everything else — 70 of 74 — carries an LCSC number. The 0603 parts
+  were recovered from the project's own first iteration (`git show beb19ff^:tools/assign_parts.py`),
+  which was 0603 throughout, so they are values that were already checked once.
 - Check the JLC CPL rotations (SOT-23 / SOT-363 / SOIC are the likely ones to be off).
 - Review the autorouted signal paths (IN−, OUT, CV) and decide the edge-pin hardware for J1.
 - Board thickness measured 1.4 mm; confirm against the fab's stock list (1.2 and 1.6 are usual).
@@ -107,9 +116,11 @@ family as the R38/R39 one. Full detail in README, *Open questions*.
 
 ## Decisions still pending
 
-- **0603 passives — rejected.** Considered for routing congestion, but the original board fits every
-  part as *through-hole* on the same outline, so space was never the constraint. The real lever was
-  placement, and that is now pulled.
+- **0603 passives — adopted 2026-09-22**, reversing the earlier rejection. That rejection argued
+  space was never the constraint because the original board fits every part as through-hole. True
+  of the original, but not of this one: with the decoupling moved to the front for single-sided
+  assembly, the board would not autoroute, and shrinking the passives is what bought the room.
+  R9 (22 M), C1 and C2 (10 n C0G) stay 0805 — no proper 22 M exists in 0603.
 - **REF± target — decided 2026-09-22: build to nominal.** R51 = 14.7 k, V(U4) = 6.192 V. The bench
   module's own 78L62 sits at 6.0 V, so its REF± runs ~0.67 V lower than a new board will. Change
   R51 to 14.0 k only if the goal changes from "build the design" to "reproduce this unit".
