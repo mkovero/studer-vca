@@ -124,9 +124,9 @@ Notes if the board is touched again:
 - Expect exactly **12 `copper_edge_clearance` errors** in DRC — J1's pads against the board edge,
   by design, and the floor every score is measured against. Press **B** to refill the zones first.
 - Silkscreen is clean: `silk_boxes()` makes J1's "1-6" and "17-22" legends obstacles to placement.
-- **3D models are not installed on the build machine** (`kicad-library-3d`), so `production/render.png`
-  shows a bare board with no component bodies. The design is unaffected and a laptop with the
-  package installed shows the parts normally; install it here if the render should show them.
+- `kicad-library-3d` is installed on the build machine (2026-09-22), so `production/render.png`
+  shows the real packages — SOIC op-amps, SOT-23s, the four SOT-363 core pairs — and is worth a
+  glance after any `fab.py` run.
 
 ## Before ordering
 
