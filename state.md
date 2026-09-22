@@ -12,7 +12,7 @@ Written 2026-09-22, after the TL431 reference swap and the placement relaxation.
 | Artifact | State |
 |---|---|
 | Schematic (`studer-vca.kicad_sch` + 4 sheets) | **Current and correct.** ERC clean apart from kicad-cli library-table warnings. Carries the 2026-09-21 corrections (R38/R39 junction → REF−, R36 1.8 k, R37 6.81 k, R38 9.31 k, C4–C9 decoupling) and the 2026-09-22 reference swap: **U4 is a CJ431 shunt reference in SOT-23**, with new **R51 14.7 k** and R47 10 k as its divider |
-| PCB (`studer-vca.kicad_pcb`) | **Fully routed, single-sided, structured layout** — 0 unconnected, 0 DRC errors above the fixed-geometry floor, 945 segments, 153 vias (all 0.6/0.3 mm), 74 footprints, schematic parity clean, no silkscreen or dangling-copper warnings. Routed by KiCadRoutingTools in ~35 s. **Reproducible**: two full runs give identical copper. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
+| PCB (`studer-vca.kicad_pcb`) | **Fully routed, single-sided, parts at their original Studer positions** — 0 unconnected, 0 DRC errors above the fixed-geometry floor, 831 segments, 128 vias (all 0.6/0.3 mm), 74 footprints all 0603, schematic parity clean, no silkscreen or dangling-copper warnings. Routed by KiCadRoutingTools in ~25 s. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
 | `production/` | **Stale** (2026-09-19, old outline, old netlist, no R51). Do not order from it. Regenerate with `tools/fab.py` only after the board is routed |
 | Simulation (`tools/sim/`) | Matches the bench on the bias loop, CV law, supply current and THD, and now models the TL431. Use `.options temp=45` to compare against a warm module |
 | Hardware | Working module on the bench with the sessions 1–6 rig connected (servo on pads 5/6, 10 k on pads 1/2, pad 3 grounded, 3 k into pad 4). Still has the **original 78L62**, so it is the 6.0 V reference the model is tuned to. R36 may still have a lifted leg — check before believing any bias-chain reading |
@@ -63,7 +63,20 @@ short. **Moving the passives to 0603** bought it back and more:
 | 0805, decoupling on the front | 732 mm | 6–12 |
 | **0603, decoupling on the front** | **668 mm** | **0, single-sided** |
 
-**Then the layout was given structure** (2026-09-22), because wirelength alone produces organic
+**Then the original placement came back, and it is what ships.** The relaxation existed to get
+*freerouting* through the board; with KiCadRoutingTools the original through-hole positions route
+clean in ~25 s, 0 unconnected. They are the hand-laid Studer layout — U1 and U2 stacked on the
+left, Q1–Q3 in a column, the core pairs symmetric in the middle, resistors in tidy columns — and
+they are prettier than anything the annealer produced. `RELAX=0` is now the default. The only
+thing they needed was keeping the decoupling caps off J1: those are parts the original board never
+had, and with no annealing pass nothing else moves them (C7/C9 sat on the connector).
+
+Also 2026-09-22: **R9, C1 and C2 went 0603 too**, so the board is one size throughout — three
+odd-sized parts among sixty read as an accident. R9 22 M is `C2906496` (0603, ±1 %, thick film,
+extended: no thin-film 22 M exists in 0603), C1/C2 10 n C0G are `C389113` (YAGEO
+CC0603JRNPO9BN103, 50 V, same family as C3).
+
+**The structured layout is still there** under `RELAX=1 STRUCTURE=1`, because wirelength alone produces organic
 scatter and this is a board that should look hand-laid. `STRUCTURE=1` (default) in `make_pcb.py`:
 every part centre on one of eight rows 2.5 mm apart; U1, U2 and U3 on one axis row, one per
 schematic block, all lying the same way; the core 2 × 2 block square and centred on the board;
@@ -72,7 +85,8 @@ C core, D references), which also matches the connector - CV/IN on pins 1-6 at t
 supplies on 17-22 at the right; passives all horizontal. The annealer starts from a seed that
 already fills each block row by row: it can only move parts a few mm at a time, so a part seeded
 in the wrong block could never escape (Q12 sat 24 mm outside its band for 160k moves). Wirelength
-rises 668 → 842 mm; that is the price of order.
+rises 668 → 842 mm; that is the price of order. It routes clean too (945 segments, 153 vias), but
+the original placement is both faithful and better looking, so it is not the default.
 
 **And the router changed.** Freerouting on the structured layout: 8 attempts, 24 min, best 2
 unconnected. **KiCadRoutingTools** (installed at `/home/mui/src/KicadRoutingTools`, used when
@@ -94,7 +108,7 @@ relaxed to do it.
 ## Next actions, in order
 
 1. **Review the routed board in pcbnew** — `studer-vca.kicad_pcb` is **fully routed, 0 unconnected**
-   (2026-09-22: structured placement, routed by KiCadRoutingTools). No human has looked at it yet. Check the signal paths by eye: IN−, OUT, CV, and the core nets. Press **B** to
+   (2026-09-22: original Studer placement, routed by KiCadRoutingTools). No human has looked at it yet. Check the signal paths by eye: IN−, OUT, CV, and the core nets. Press **B** to
    refill the zones before running DRC. Expect exactly **12 `copper_edge_clearance` errors** — J1's
    pads against the board edge, by design, and the floor every score is measured against.
    Re-running `make_pcb.py` regenerates placement *and* routing from scratch, so it must run
@@ -180,5 +194,5 @@ Full list in `tools/README.md` under *Gotchas*. The ones that cost the most time
 | `tools/pin_ohms.py` | Expected edge-pin resistances from the netlist, for checking an assembled module with no power |
 | `tools/sch_redraw.py` | Regenerates all four sub-sheets from layout tables, and builds U4/R51 from its `BUILD` table |
 | `tools/sim/run_sim.py` | DC fingerprint, servo DC, CV sweep vs bench → `overlay/sim/report.txt`. Excludes the `opa` build deliberately, since its `op` path misreports that build |
-| `tools/make_pcb.py` | Board generation, ~3 min end to end and byte-reproducible. `--no-route` for placement only; `--congestion [board]` for the one-second via-room check; `ROUTER=krt\|freerouting` (default krt when `KRT=/home/mui/src/KicadRoutingTools` exists), `KRT_GRID=0.05`; `PARALLEL` / `ATTEMPTS` for the freerouting path; `STRUCTURE=0` for the unstructured annealer, `RELAX=0` to pin parts to their original spots, `RELAX_MOVES` / `RELAX_SEED` to tune the annealer |
+| `tools/make_pcb.py` | Board generation, ~3 min end to end and byte-reproducible. `--no-route` for placement only; `--congestion [board]` for the one-second via-room check; `ROUTER=krt\|freerouting` (default krt when `KRT=/home/mui/src/KicadRoutingTools` exists), `KRT_GRID=0.05`; `PARALLEL` / `ATTEMPTS` for the freerouting path; `RELAX=1` to anneal off the original spots (`STRUCTURE=0` for the unstructured annealer), `RELAX_MOVES` / `RELAX_SEED` to tune the annealer |
 | `tools/fab.py` | Gerbers, drill, CPL, BOM into `production/` |

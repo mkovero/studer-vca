@@ -80,7 +80,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
 | Simulation | Matches the bench on the signal path, CV law, pin 6, supply current, the whole bias loop and THD (0.049 % against ~0.03 %) since the 2026-09-21 fixes. Still off on the references, ±9.87 V against ±9.92–10.19 measured |
 | SMD parts | Assigned (JLC/LCSC), 0603 passives (R9/C1/C2 0805), matched-pair core, U2 TL072, U4 CJ431 shunt reference, C4–C9 decoupling on the front |
-| PCB | **Fully routed, single-sided, structured layout** — 0 unconnected, 945 segments, 153 vias, 74 footprints, schematic parity clean, no silkscreen warnings; routed by KiCadRoutingTools, reproducible run to run. Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to an edge connector. Not yet reviewed by eye. `production/` is stale — do not order from it. See [`state.md`](state.md) |
+| PCB | **Fully routed, single-sided, parts at their original positions** — 0 unconnected, 831 segments, 128 vias, 74 footprints all 0603, schematic parity clean, no silkscreen warnings; routed by KiCadRoutingTools in ~25 s. Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to an edge connector. Not yet reviewed by eye. `production/` is stale — do not order from it. See [`state.md`](state.md) |
 | Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
 
 ### Open questions
@@ -227,7 +227,14 @@ explanation.
   0603 at 50 V (C14663) keeps the margin and is basic.
 - **J1 is the only hand-soldered part.** U4 was the other one until the TL431 swap, so the board is
   now fully machine-assembled, on one side, apart from the edge pin row.
-- **PCB layout — placement is relaxed, not reproduced.** Parts are *seeded* at their original
+- **PCB layout — the original positions, after all.** Parts sit where their through-hole originals
+  sat: the hand-laid Studer layout, with U1/U2 stacked at the left, Q1–Q3 in a column and the core
+  pairs symmetric in the middle. That placement was abandoned in favour of an annealed one because
+  *freerouting* left 3–26 links short on it; **KiCadRoutingTools routes it clean in ~25 s**, so it
+  came back and is the default (`RELAX=1` re-enables the annealer). The caps C4–C9 are the one
+  addition the original board has no room reserved for, so `place_decoupling()` keeps them clear of
+  J1. Everything below describes the annealer, kept for the record:
+- **The relaxed placement (`RELAX=1`), for the record.** Parts are *seeded* at their original
   positions and then annealed (`relax_placement()` in `tools/make_pcb.py`; `RELAX=0` restores the
   old behaviour). The original spots are a faithful reproduction of a through-hole layout, but a
   poor SMD placement — they were chosen when component leads did much of the routing — and

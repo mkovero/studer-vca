@@ -3,14 +3,11 @@
 module, nets from the schematic, autorouted with Freerouting, GND pours on
 both layers.
 
-Parts are *seeded* at their through-hole originals' positions and then relaxed
-off them - see relax_placement(). Those positions reproduce a layout drawn when
-component leads did much of the routing, which is not a routable SMD placement;
-freerouting finished 3-26 links short from them every time. RELAX=0 keeps them.
-
-The relaxation optimises wirelength, but wirelength alone makes routing *worse*:
-it packs parts until a 0.6 mm via has nowhere to land. GAP is what buys the
-channels back, and 0.5 mm is what first routed this board completely.
+Parts sit where their through-hole originals sat - the hand-laid Studer layout,
+which routes clean with KiCadRoutingTools. RELAX=1 anneals them off those spots
+instead (STRUCTURE=1 then imposes rows and a per-sheet floorplan); that exists
+because *freerouting* could not route the original placement, finishing 3-26
+links short every time, and it costs the board its looks.
 
 Outline and connector are calipered from the working module (see W/H below):
 60.25 x 24.30 mm, pins 1-6 / 17-22 on a 22-position 2.54 mm row, pin 1 at
@@ -220,6 +217,11 @@ def place_decoupling(board, margin=0.5, clear=0.2):
                                                    and DECOUPLE[o.GetReference()][0] == ic
                                                    and o.GetReference() != ref)
                   for b in courtyards(o)]
+        # J1 and anything anchored never move, so a cap parked on them stays there: with RELAX=0
+        # there is no annealing pass to sort it out afterwards, and C7/C9 sat on the connector.
+        for o in board.GetFootprints():
+            if o.GetReference() in {'J1'} | set(ANCHOR):
+                others += courtyards(o) + silk_boxes(o)
 
         def fits(x, y, rot):
             """Place the cap there; -> distance from its nearest pad to the supply pad, or None."""
@@ -315,7 +317,11 @@ def place_free(board, fp, step=0.25, margin=0.15):
 # that are there for electrical reasons: the 2x2 common-centroid core block, and each decoupling
 # cap under its op-amp's supply pin. Geometry is read out of pcbnew once per group per orientation
 # and the search then runs in plain Python, which is what makes a few hundred thousand moves cheap.
-RELAX = os.environ.get('RELAX', '1') == '1'
+# Off by default again (2026-09-22): the original through-hole positions are a hand-laid Studer
+# layout - op-amps stacked on the left, Q1-Q3 in a column, the core pairs symmetric in the middle -
+# and they route clean in ~25 s now that KiCadRoutingTools does the routing. The relaxation existed
+# to get *freerouting* through the board, and it cost the layout its looks. RELAX=1 brings it back.
+RELAX = os.environ.get('RELAX', '0') == '1'
 # A fixed number of moves, not a time budget. The time budget made the result depend on machine
 # load - two runs with the same seed, one sharing the CPU with another router, gave 835 mm and
 # 907 mm of wirelength and routed 3 and 13 links short. Same seed, same inputs -> same board now.

@@ -149,6 +149,13 @@ Things that cost time once and should not cost it twice.
   OOM-killed on a 22 GB machine, hence `-Xmx1536m` and at most 2 threads.
 - Locking the stage-1 core routing before stage 2 was tried and is much worse (88–126 DRC errors):
   freerouting cannot move locked tracks and routes into them.
+- **The original through-hole positions route fine - with the right router.** They were abandoned
+  because freerouting left 3-26 links short on them; KiCadRoutingTools routes them clean in ~25 s,
+  so `RELAX=0` is the default again and the board keeps the hand-laid Studer layout. Everything
+  below about relaxing placement applies to `RELAX=1`, which is now opt-in. The lesson is that a
+  layout was thrown away to work around a tool, and the tool was the thing to change.
+- **`place_decoupling()` must avoid J1 itself.** With `RELAX=0` there is no annealing pass to fix a
+  collision afterwards, and C7/C9 parked on the connector's courtyard.
 - **Placement is the lever, not track width.** Parts at their original through-hole positions left
   freerouting 3–26 links short every run: those positions were chosen when component leads did the
   routing, and they are a poor SMD placement. `relax_placement()` anneals position and orientation,

@@ -110,6 +110,12 @@ PARTS_0603 = {
     # sit right on top of).
     '220pF C0G': ('C106210', 'CC0603JRNPO9BN221'),
     '100nF X7R': ('C14663', 'CC0603KRX7R9BB104'),
+    # the last three 0805s, sourced 2026-09-22 so the board is one size throughout. Both are
+    # extended stock rather than basic. The 22 M is thick film where the rest of the board is thin
+    # film 0.1 %: it is the servo's DC feedback resistor, almost no voltage across it, and no thin
+    # film 22 M exists in 0603 - which is why the first iteration left R9 at 0805.
+    '22M': ('C2906496', 'VO 0603 22M 1%'),
+    '10nF C0G': ('C389113', 'CC0603JRNPO9BN103'),
 }
 # Values with no 0603 part on record, left for production/bom_manual.csv:
 #   6.81k, 9.31k  - the 2026-09-21 bias corrections, never sourced in any package
@@ -119,14 +125,11 @@ PARTS_0603 = {
 VERIFIED_0603 = {(v, 'Resistor_SMD:R_0603_1608Metric'): p for v, p in PARTS_0603.items()}
 VERIFIED_0603.update({(v, 'Capacitor_SMD:C_0603_1608Metric'): p for v, p in PARTS_0603.items()})
 
-# Three parts stay 0805, confirmed by the owner and by the first iteration having done the same:
-# there is no proper 22M in 0603 for R9, and C1/C2 are fine at 0805. Their parts come from that
-# iteration too, so they keep an LCSC number instead of falling through to the manual BOM.
-KEEP_0805 = {   # ref -> (footprint, LCSC, MPN)
-    'R9': ('Resistor_SMD:R_0805_2012Metric', 'C3013338', 'FRG0805F2205TS'),
-    'C1': ('Capacitor_SMD:C_0805_2012Metric', 'C97905', 'GRM2195C1H103JA01D'),
-    'C2': ('Capacitor_SMD:C_0805_2012Metric', 'C97905', 'GRM2195C1H103JA01D'),
-}
+# Nothing stays 0805 any more: R9 (22 M) and C1/C2 (10 n C0G) were the last three, kept at 0805
+# because the first iteration had no 0603 part for them. Both values were sourced on 2026-09-22
+# (see PARTS_0603), so the board is 0603 throughout - three odd-sized parts among sixty looked
+# like an accident rather than a decision.
+KEEP_0805 = {}   # ref -> (footprint, LCSC, MPN)
 
 
 def set_prop(block, name, value):
