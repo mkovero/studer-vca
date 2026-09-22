@@ -12,7 +12,7 @@ Written 2026-09-22, after the TL431 reference swap and the placement relaxation.
 | Artifact | State |
 |---|---|
 | Schematic (`studer-vca.kicad_sch` + 4 sheets) | **Current and correct.** ERC clean apart from kicad-cli library-table warnings. Carries the 2026-09-21 corrections (R38/R39 junction → REF−, R36 1.8 k, R37 6.81 k, R38 9.31 k, C4–C9 decoupling) and the 2026-09-22 reference swap: **U4 is a CJ431 shunt reference in SOT-23**, with new **R51 14.7 k** and R47 10 k as its divider |
-| PCB (`studer-vca.kicad_pcb`) | **Fully routed, single-sided, parts at their original Studer positions** — 0 unconnected, 0 DRC errors above the fixed-geometry floor, 831 segments, 128 vias (all 0.6/0.3 mm), 74 footprints all 0603, schematic parity clean, no silkscreen or dangling-copper warnings. Routed by KiCadRoutingTools in ~25 s. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
+| PCB (`studer-vca.kicad_pcb`) | **Fully routed, single-sided, parts at their original Studer positions** — 0 unconnected, 0 DRC errors above the fixed-geometry floor, 807 segments, 136 vias (all 0.6/0.3 mm), 74 footprints all 0603, schematic parity clean, no silkscreen or dangling-copper warnings. Routed by KiCadRoutingTools in ~25 s. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
 | `production/` | **Stale** (2026-09-19, old outline, old netlist, no R51). Do not order from it. Regenerate with `tools/fab.py` only after the board is routed |
 | Simulation (`tools/sim/`) | Matches the bench on the bias loop, CV law, supply current and THD, and now models the TL431. Use `.options temp=45` to compare against a warm module |
 | Hardware | Working module on the bench with the sessions 1–6 rig connected (servo on pads 5/6, 10 k on pads 1/2, pad 3 grounded, 3 k into pad 4). Still has the **original 78L62**, so it is the 6.0 V reference the model is tuned to. R36 may still have a lifted leg — check before believing any bias-chain reading |
@@ -67,7 +67,10 @@ short. **Moving the passives to 0603** bought it back and more:
 *freerouting* through the board; with KiCadRoutingTools the original through-hole positions route
 clean in ~25 s, 0 unconnected. They are the hand-laid Studer layout — U1 and U2 stacked on the
 left, Q1–Q3 in a column, the core pairs symmetric in the middle, resistors in tidy columns — and
-they are prettier than anything the annealer produced. `RELAX=0` is now the default. The only
+they are prettier than anything the annealer produced. `snap_axes()` then pulls parts that nearly
+share a line onto it: the positions come from measuring a photograph, so parts Studer drew on one
+axis sat up to 0.27 mm apart. 118 nudges, none over 0.3 mm, and the columns read as columns.
+`SNAP=0` keeps the measured positions. `RELAX=0` is now the default. The only
 thing they needed was keeping the decoupling caps off J1: those are parts the original board never
 had, and with no annealing pass nothing else moves them (C7/C9 sat on the connector).
 

@@ -409,6 +409,36 @@ def group_geometry(board, anchor, members):
     return out, (pcbnew.ToMM(a0.x) - OX, pcbnew.ToMM(a0.y) - OY)
 
 
+# The original positions come from measuring a photograph, so parts Studer drew on one line sit
+# up to 0.27 mm apart. Snapping each near-aligned group back onto a single line is faithful to the
+# drawing and is what makes a column read as a column. SNAP=0 keeps the measured positions.
+SNAP = os.environ.get('SNAP', '1') == '1'
+SNAP_TOL = 0.3          # mm: parts within this of each other were meant to share a line
+
+
+def snap_axes(board, tol=SNAP_TOL):
+    """Pull parts that nearly share an x (or y) onto the average of the group."""
+    moved = 0
+    for axis in (0, 1):
+        fps = [f for f in board.GetFootprints() if f.GetReference() != 'J1']
+        key = lambda f: pcbnew.ToMM(f.GetPosition().x if axis == 0 else f.GetPosition().y)
+        groups, cur = [], []
+        for f in sorted(fps, key=key):
+            if cur and key(f) - key(cur[-1]) <= tol: cur.append(f)
+            else: groups.append(cur); cur = [f]
+        groups.append(cur)
+        for g in groups:
+            if len(g) < 2: continue
+            target = round(sum(key(f) for f in g) / len(g), 3)
+            for f in g:
+                d = pcbnew.FromMM(target - key(f))
+                if abs(d) < 100: continue                     # already there, in nm
+                f.Move(pcbnew.VECTOR2I(d, 0) if axis == 0 else pcbnew.VECTOR2I(0, d))
+                moved += 1
+    if moved: print(f'snap: {moved} nudge(s) onto shared axes')
+    return moved
+
+
 def relax_placement(board, sheet_of=None, moves=None, seed=None):
     """Anneal the placement for wirelength, keeping every courtyard legal and inside the board."""
     import random, time
@@ -873,6 +903,10 @@ def main():
             if any(box.Intersects(b) for b in courtyards(f)): place_free(board, f)
     legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER) | set(DECOUPLE))
     place_decoupling(board)            # follow the op-amps if legalize moved them
+    if SNAP and not RELAX:
+        for _ in range(6):                    # snapping x re-forms the y groups, and vice versa
+            if not snap_axes(board): break
+        legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER) | set(DECOUPLE))
     if RELAX:
         # relax off the original positions: they are a reproduction of a through-hole layout, not
         # a routable SMD one. Groups stay rigid, so the core block and the decoupling survive.

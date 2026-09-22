@@ -154,6 +154,11 @@ Things that cost time once and should not cost it twice.
   so `RELAX=0` is the default again and the board keeps the hand-laid Studer layout. Everything
   below about relaxing placement applies to `RELAX=1`, which is now opt-in. The lesson is that a
   layout was thrown away to work around a tool, and the tool was the thing to change.
+- **The measured positions carry photo jitter.** Parts the original drew on one line land up to
+  0.27 mm apart, which is enough to make a column look accidental. `snap_axes()` pulls each
+  near-aligned group onto its average, iterating because snapping x re-forms the y groups; single
+  link clustering could in principle drag a part a long way, so check the largest displacement
+  (0.27 mm here, all within the 0.3 mm tolerance).
 - **`place_decoupling()` must avoid J1 itself.** With `RELAX=0` there is no annealing pass to fix a
   collision afterwards, and C7/C9 parked on the connector's courtyard.
 - **Placement is the lever, not track width.** Parts at their original through-hole positions left
