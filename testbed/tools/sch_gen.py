@@ -53,7 +53,9 @@ POT = ('Device:R_Potentiometer_Trim', 'Potentiometer_THT:Potentiometer_Bourns_32
 TP = ('Connector:TestPoint', 'TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm')
 HDR2 = ('Connector_Generic:Conn_01x02', 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical')
 HDR3 = ('Connector_Generic:Conn_01x03', 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical')
-SOCK6 = ('Connector_Generic:Conn_01x06', 'Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical')
+# The module carries the pins (plain 2.54 mm header, soldered through its pads pointing down),
+# so the fixture carries the sockets: a PinSocket footprint, not a PinHeader one.
+SOCK6 = ('Connector_Generic:Conn_01x06', 'Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical')
 TB2 = ('Connector_Generic:Conn_01x02',
        'TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal')
 TB3 = ('Connector_Generic:Conn_01x03',

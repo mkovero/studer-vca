@@ -36,7 +36,8 @@ matched by eye.
 
 ## The socket
 
-Two 6-way turned-pin female strips, 2.54 mm, at x = 0…12.70 mm and x = 40.64…53.34 mm — the
+Two 6-way female strips, 2.54 mm (`Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical`,
+turned-pin part preferred), at x = 0…12.70 mm and x = 40.64…53.34 mm — the
 fitted-pad positions from `../studer-vca.pretty/Studer_Edge_12of22_P2.54mm.kicad_mod`, a 53.34 mm
 span with positions 7–16 absent. The module's J1 is plain 2.54 mm header pins pointing down, so the
 fixture takes the sockets.
