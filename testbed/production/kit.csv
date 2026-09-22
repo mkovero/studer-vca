@@ -1,0 +1,59 @@
+LCSC,Value,MPN,Footprint,Per board,For 2,Order,Designators
+SOURCE ME,47u 25V,,CP_Radial_D6.3mm_P2.50mm,2,4,10,TC1 TC2
+SOURCE ME,100u BP,,CP_Radial_D8.0mm_P3.50mm,1,2,10,TC12
+SOURCE ME,100n,,C_Disc_D5.0mm_W2.5mm_P5.00mm,4,8,20,TC3 TC4 TC5 TC6
+SOURCE ME,150n,,C_Disc_D5.0mm_W2.5mm_P5.00mm,1,2,10,TC10
+SOURCE ME,150p,,C_Disc_D5.0mm_W2.5mm_P5.00mm,1,2,10,TC9
+SOURCE ME,10u film,,C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4,1,2,10,TC7
+SOURCE ME,1u film,,C_Rect_L7.2mm_W3.5mm_P5.00mm,2,4,10,TC8 TC11
+SOURCE ME,JP_RF,,PinHeader_1x02_P2.54mm_Vertical,1,2,10,TJP1
+SOURCE ME,JP_CV,,PinHeader_1x03_P2.54mm_Vertical,1,2,10,TJP2
+SOURCE ME,JP_CVF,,PinHeader_1x03_P2.54mm_Vertical,1,2,10,TJP4
+SOURCE ME,JP_CVR,,PinHeader_1x03_P2.54mm_Vertical,1,2,10,TJP3
+SOURCE ME,JP_P3,,PinHeader_1x03_P2.54mm_Vertical,1,2,10,TJP5
+SOURCE ME,VCA 1-6,,PinSocket_1x06_P2.54mm_Vertical,1,2,10,TJ2
+SOURCE ME,VCA 17-22,,PinSocket_1x06_P2.54mm_Vertical,1,2,10,TJ3
+SOURCE ME,1N4148,,D_DO-35_SOD27_P7.62mm_Horizontal,1,2,10,TD5
+SOURCE ME,1N5819,,D_DO-41_SOD81_P7.62mm_Horizontal,2,4,10,TD1 TD2
+SOURCE ME,100mA,,Fuse_Bourns_MF-RG300,2,4,10,TF1 TF2
+SOURCE ME,green,,LED_D3.0mm,1,2,10,TD3
+SOURCE ME,red,,LED_D3.0mm,1,2,10,TD4
+SOURCE ME,NE5532,,DIP-8_W7.62mm,1,2,10,TU2
+SOURCE ME,TL072,,DIP-8_W7.62mm,1,2,10,TU1
+SOURCE ME,100k,,Potentiometer_Bourns_3296W_Vertical,1,2,10,TRV2
+SOURCE ME,10k,,Potentiometer_Bourns_3296W_Vertical,2,4,10,TRV1 TRV3
+SOURCE ME,100k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR20
+SOURCE ME,10k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,5,10,20,TR5 TR6 TR13 TR15 TR17
+SOURCE ME,1R 1%,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,2,4,10,TR1 TR2
+SOURCE ME,1k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR14
+SOURCE ME,22k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR18
+SOURCE ME,2k2,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,2,4,10,TR3 TR4
+SOURCE ME,330k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR16
+SOURCE ME,33k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,2,4,10,TR7 TR11
+SOURCE ME,3k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,2,4,10,TR21 TR22
+SOURCE ME,3k3,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR10
+SOURCE ME,47R,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR12
+SOURCE ME,4k7,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR8
+SOURCE ME,680R,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR19
+SOURCE ME,680k,,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,1,2,10,TR9
+SOURCE ME,CV EXT,,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",1,2,10,TJ5
+SOURCE ME,IN,,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",1,2,10,TJ6
+SOURCE ME,IN+,,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",1,2,10,TJ7
+SOURCE ME,OUT,,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",1,2,10,TJ4
+SOURCE ME,PWR,,"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",1,2,10,TJ1
+SOURCE ME,+15V,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP13
+SOURCE ME,-15V,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP15
+SOURCE ME,AUDIO_OUT,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP11
+SOURCE ME,BIAS_IN,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP6
+SOURCE ME,BIAS_OUT,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP5
+SOURCE ME,CV,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP1
+SOURCE ME,CV_ADJ,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP2
+SOURCE ME,GND,,TestPoint_Loop_D2.50mm_Drill1.0mm,2,4,10,TTP16 TTP17
+SOURCE ME,IN+,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP3
+SOURCE ME,IN-,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP4
+SOURCE ME,I_OUT,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP7
+SOURCE ME,N15_B,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP14
+SOURCE ME,P15_B,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP12
+SOURCE ME,REF+,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP8
+SOURCE ME,REF-,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP9
+SOURCE ME,SRV_OUT,,TestPoint_Loop_D2.50mm_Drill1.0mm,1,2,10,TTP10

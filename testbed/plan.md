@@ -209,11 +209,16 @@ Five screw terminals: PWR (3-way), IN, +IN, OUT, CV EXT.
    and jumpers on one reachable row, the test loops in a row along the bottom — and the rest are
    packed into their block's rectangle. Three placement checks are fatal: courtyard overlap, the
    1 mm edge margin, and the band the standing module covers.
-4. **Fab outputs.** `../tools/fab.py` hardcodes `studer-vca.kicad_pcb` at line 19; give it a
-   project argument and point it at `testbed/production/`. Nothing else stands between here and
-   ordering.
-5. **Order** bare boards only — no stencil, green mask, 1.6 mm. Bundle with the module order if
-   that one has not gone out yet.
+4. ~~Fab outputs.~~ **Done 2026-09-22** — `python3 tools/fab.py --project testbed` writes
+   `testbed/production/`: gerbers + drill (835 PTH, 6 NPTH), the zip, `render.png`,
+   `bom_manual.csv` and `kit.csv` sized for 2 boards. Outline verified at 120.00 × 100.00 mm with
+   the origin at bottom-left. No CPL and no JLC BOM: the board is through-hole and built by hand,
+   and an empty assembly BOM beside a full manual one exists only to be uploaded by mistake.
+5. **Order** bare boards only — no stencil, green mask, 1.6 mm — from
+   `testbed/production/studer-vca-testbed-gerbers.zip`. Bundle with the module order if that one
+   has not gone out yet. Everything needed to order is generated; the parts list is
+   `testbed/production/kit.csv`, every line of it marked SOURCE ME because a hand build carries no
+   LCSC numbers.
 
 ## Parts
 
