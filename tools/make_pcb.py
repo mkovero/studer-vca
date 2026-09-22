@@ -30,8 +30,14 @@ FR_TIMEOUT = int(os.environ.get('FR_TIMEOUT', 5400))
 FR_PASSES = os.environ.get('FR_PASSES', '100')
 FPLIB = '/usr/share/kicad/footprints'
 
-W, H = 60.96, 25.0              # board, mm
-PIN1 = (5.08, 25.0 - 2.1)       # J1 pad 1
+# Calipered on the working module 2026-09-21/22: 60.25 x 24.30 mm, pad row centre 1.0 mm above the
+# bottom edge, pin 1 centre 4.0 mm from the left edge, last pad 2.80 mm from the right edge, pitch
+# 2.54 confirmed. Those close to within 0.11 mm: 4.0 + 21 x 2.54 + 2.80 = 60.14 against 60.25
+# measured. Replaces the photo-derived 60.96 x 25.0 with pin 1 at 5.08, which put the connector a
+# millimetre out. (A first caliper pass read pin 1 at 2.54 mm, which would have hung R1/R2/R4 over
+# the left edge - the leftmost component hole is 1.24 mm from the edge, i.e. 2.76 mm left of pin 1.)
+W, H = 60.25, 24.30             # board, mm
+PIN1 = (4.0, 24.30 - 1.0)       # J1 pad 1
 OX, OY = 100.0, 80.0            # board origin on the KiCad sheet
 TRACK, CLEAR, VIA, DRILL = 0.2, 0.127, 0.6, 0.3   # JLC standard process: 0.1 mm min
 POWER = {'GND', '+15V', '-15V'}
@@ -228,7 +234,10 @@ def main():
     nc.SetTrackWidth(pcbnew.FromMM(TRACK)); nc.SetClearance(pcbnew.FromMM(CLEAR))
     nc.SetViaDiameter(pcbnew.FromMM(VIA)); nc.SetViaDrill(pcbnew.FromMM(DRILL))
     pw = pcbnew.NETCLASS('Power')
-    pw.SetTrackWidth(pcbnew.FromMM(0.3))   # ~20 mA per rail; pw.SetClearance(pcbnew.FromMM(CLEAR))
+    pw.SetTrackWidth(pcbnew.FromMM(0.3))   # ~20 mA per rail
+    # must be set explicitly: without it the class keeps KiCad's 0.2 mm default, DRC checks the
+    # power nets against that while freerouting works to CLEAR, and every near-miss becomes an error
+    pw.SetClearance(pcbnew.FromMM(CLEAR))
     pw.SetViaDiameter(pcbnew.FromMM(0.8)); pw.SetViaDrill(pcbnew.FromMM(0.4))
     ns = ds.m_NetSettings
     ns.SetNetclass('Power', pw)

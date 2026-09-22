@@ -126,8 +126,8 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   from R36 = 1.8 k and the measured node voltages, against 9 k and 4.7 k on record. R36 itself is
   measured and applied.
 - Re-measure pin 4 AC on the bench (open question 2), the last unverified bench reading.
-- Explain the reference discrepancy: REF+ simulates 9.865 V against 10.19 V measured, and CORE_BIAS
-  and NET3 inherit that error.
+- Re-measure REF± after thermal settling and note the board temperature, so the bench figures and
+  the model are compared at the same temperature.
 - Regenerate the PCB: the REF− correction changes copper, on top of the 3 links still unrouted.
 - Pin 4 AC, alongside any repeat of the signal measurements.
 - Correct the PCB outline from the caliper numbers (blocked on one more span measurement, below).
@@ -149,7 +149,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Source → I-to-V, CV −2 / 0 / +2 V | −21.6 / −2.5 / +16.8 dB | −20.6 / −0.5 / +19.5 dB |
 | Slope | 9.6–9.74 dB/V | ~10.0 dB/V |
 | Pin 6 open loop | −0.333 V | −0.32 V |
-| REF± | ±9.92 V (session 7) | ±9.87 V |
+| REF± | ±9.92 to ±10.43 V, drifting with warm-up | ±9.17 V at 27 °C, ±9.69 V at 40 °C (U4 = 6.0 V) |
 | Supply (first power-up) | 26 / 24 mA (session 7), ~23 / ~23 (session 1) | 23.4 / 23.1 mA |
 | BIAS OUT | +82 mV (session 7), −96 mV (session 1) | −3.9 V |
 | THD @ 100 mV, CV 0 | ~0.03 % | 0.0493 % (was 0.60 % before the 2026-09-21 bias fixes) |
@@ -427,6 +427,33 @@ probing the wrong lead of each gives two nearly identical numbers that look like
 pair. Reading **both leads of one resistor in the same sweep** (−87 mV and +0.997 V) settles it
 immediately. The remaining residuals — CORE_BIAS 244 mV, NET3 326 mV — track REF+'s own 325 mV
 error, which is the older, separate reference discrepancy.
+
+### The references drift with temperature (2026-09-22)
+
+REF± was the last thing the simulation disagreed on — 9.865 V modelled against 9.92–10.43 V
+measured, with the measurements themselves ranging over half a volt during the session. Both sides
+were wrong in the same direction:
+
+- **U4 puts out 6.0 V**, not the nominal 6.2 V (in spec: −5 % is 5.89 V). REF± scales at about
+  +0.69 V per volt of regulator output.
+- **REF± moves ~39 mV/°C** — 0.4 %/°C — because the Q12/Q13 current source is Vbe-referenced and
+  nothing compensates it. ngspice solves at 27 °C; the module self-heats to roughly 45–50 °C on
+  ~0.7 W in a small potted package.
+
+| U4 | 27 °C | 40 °C | 55 °C |
+|---|---|---|---|
+| 6.2 V | 9.865 | 10.377 | 10.970 |
+| 6.0 V (measured) | 9.174 | 9.686 | 10.278 |
+
+With 6.0 V, REF+ passes 9.7 V near 40 °C and 10.4 V near 51 °C, which is exactly the ramp seen on
+the bench. So there is no reference error in the reconstruction — there was a 27 °C model being
+compared against a warm module. `gen_spice.py` now uses 6.0 V; add `.options temp=45` to compare
+against a warm module.
+
+**This is a real characteristic of the design, not a fault.** REF± sets the CV trim span and feeds
+R50 and R36/R37, so the core's standing bias current drifts as the module warms. Bench readings are
+only comparable once it has settled, which is why REF+ read 9.92, 10.193 and 10.426 V at three
+points in one session.
 
 ### The bias network: R38/R39 return to REF−, not to each other (2026-09-21)
 

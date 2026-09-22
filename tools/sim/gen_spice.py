@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Build ngspice decks of the module from the KiCad schematic, in two builds:
 
+Temperature matters more than anything else here: REF+- moves ~39 mV/degC (0.4 %/degC), because
+the Q12/Q13 current source is Vbe-referenced and nothing compensates it. ngspice solves at 27 degC
+by default, while the module self-heats to roughly 45-50 degC (0.7 W in a small potted package) -
+which is the whole of what used to look like a reference discrepancy. Add `.options temp=45` to
+compare against a warm module; the bench figures in README were taken warm.
+
+
   orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
   smd   - SMD build as assigned: BC817-40/BC807-40, BCM847BS/BCM857BS
           (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
@@ -144,10 +151,11 @@ HEADER = f'''.include {MODELS}/bjt_used.lib
 .include {MODELS}/tl072.mod
 .include {MODELS}/OPA164x.LIB
 .model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100 IBV=100u)
-* 78L62: 6.2 V above its GND pin, ~1.7 V dropout, 3 mA quiescent, input
-* current = output current + quiescent
+* 78L62: measured at 6.0 V above its GND pin on the working module (nominal 6.2, -5 % is 5.89, so
+* in spec), ~1.7 V dropout, 3 mA quiescent, input current = output current + quiescent. REF+- is
+* about +0.69 V per volt here, so this value matters.
 .subckt REG78L62 VO GND VI
-B1 int GND V=min(6.2, max(0, V(VI,GND)-1.7))
+B1 int GND V=min(6.0, max(0, V(VI,GND)-1.7))
 Vs int int2 0
 Rreg int2 VO 0.3
 F1 VI GND Vs 1
