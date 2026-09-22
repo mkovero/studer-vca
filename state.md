@@ -128,6 +128,27 @@ Notes if the board is touched again:
   shows the real packages — SOIC op-amps, SOT-23s, the four SOT-363 core pairs — and is worth a
   glance after any `fab.py` run.
 
+## Assembly plan: 5 boards, built here (decided 2026-09-22)
+
+**Order bare boards + a stencil, not assembly.** The BOM is 35 unique parts for 70 placements —
+fourteen appear once, eleven twice — and only about five are JLC basic. The per-unique-extended-part
+setup fee is flat whichever quantity is built, so ~30 of them is the dominant cost at a run of 5,
+and extended parts are billed at full reel anyway. Above roughly 10–20 boards the arithmetic flips
+back to JLC assembly; at 5 it does not.
+
+- `production/kit.csv` is the shopping list: every part type with per-board, for-5 and a suggested order
+  quantity that includes spares (0603 parts leave for the floor and do not come back). Regenerated
+  by `fab.py`; `BOARDS=n python3 tools/jlc_bom.py` for another quantity.
+- **Everything is on the front**, which is what the decoupling move bought — one stencil, one
+  reflow, no second side.
+- **The hardest parts are the SOT-363 core pairs** (Q4–Q7, 0.65 mm pitch). They carry the
+  gain-setting Vbe matching on-die, so reflow them on a profile rather than parking hot air on
+  them.
+- **J1 is hand-soldered** either way, after reflow.
+- **Check U4's orientation as you place it** — the CJ431 uses the TL432 pin order (1 REF, 2 K,
+  3 A). Placing it yourself is the check; `production/render.png` shows how it should sit.
+- `production/cpl_jlc.csv` stays generated in case the decision changes.
+
 ## Before ordering
 
 - **Verify U4's pinout against the part actually ordered.** The JLC basic CJ431 (C3113) uses the
@@ -138,7 +159,8 @@ Notes if the board is touched again:
   (E96 0603 thin film) and J1. Everything else — 70 of 74 — carries an LCSC number. The 0603 parts
   were recovered from the project's own first iteration (`git show beb19ff^:tools/assign_parts.py`),
   which was 0603 throughout, so they are values that were already checked once.
-- Check the JLC CPL rotations against the part previews on the order page. Every part of a given
+- CPL rotations only matter if the boards go for machine assembly after all; building here makes
+  this moot. If they do: check them against the part previews on the order page. Every part of a given
   package carries the same angle — SOIC-8, SOT-23 and SOT-363 are all at 0°, the 0603s at
   0/90/180/−90 — so if one is wrong it is a single constant offset for that package, not a
   part-by-part fix. SOT-23 / SOT-363 / SOIC are the usual suspects.

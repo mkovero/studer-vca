@@ -20,4 +20,28 @@ with open(os.path.join(HERE, 'production', 'bom_jlc.csv'), 'w', newline='') as f
         fp = r['Footprint'].split(':')[-1]
         if r['LCSC']: a.writerow([f"{r['Value']} {r['MPN']}".strip(), r['Reference'], fp, r['LCSC']])
         else: b.writerow([r['Reference'], r['Value'], r['MPN'], fp, r['Note']])
+
+# kit.csv: the shopping list for building by hand. 35 unique parts for 70 placements, most of them
+# one- or two-offs, is the worst shape for JLC's per-unique-extended-part fee, which is flat no
+# matter how many boards - so a small run is assembled here with a stencil and the parts are bought
+# outright. Quantities include spares, because 0603 parts leave for the floor and never come back.
+BOARDS = int(os.environ.get('BOARDS', 5))
+SPARE_MIN, SPARE_FRAC = 5, 0.25        # whichever is larger, rounded up to a sane order quantity
+STEPS = (10, 20, 25, 50, 100)
+
+
+def order_qty(n):
+    want = n + max(SPARE_MIN, round(n * SPARE_FRAC))
+    return next((s for s in STEPS if s >= want), want)
+
+
+with open(os.path.join(HERE, 'production', 'kit.csv'), 'w', newline='') as f:
+    w = csv.writer(f)
+    w.writerow(['LCSC', 'Value', 'MPN', 'Footprint', 'Per board', f'For {BOARDS}', 'Order', 'Designators'])
+    for r in sorted(rows, key=lambda r: (r['Footprint'], r['Value'])):
+        refs = [x for x in r['Reference'].split(',') if x]
+        per = len(refs)
+        w.writerow([r['LCSC'] or 'SOURCE ME', r['Value'], r['MPN'], r['Footprint'].split(':')[-1],
+                    per, per * BOARDS, order_qty(per * BOARDS), ' '.join(refs)])
+print(f"kit.csv: {len(rows)} part types for {BOARDS} boards")
 print(open(os.path.join(HERE, 'production', 'bom_manual.csv')).read())

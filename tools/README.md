@@ -80,7 +80,7 @@ thermal coupling).
 | Script | What it does |
 |---|---|
 | `make_pcb.py` | Builds `studer-vca.kicad_pcb`: 60.25 × 24.30 mm outline, J1 edge row at the original position, parts seeded at their original positions (photo → board mm via the J1 holes), 2 × 2 core cluster, overlap legalisation, then **placement relaxation** (simulated annealing for wirelength, `RELAX=0` to keep the original spots); routing per attempt = core/IN−/OUT/BIAS IN first, then the rest (+ continuation pass), GND pours both layers with island stitching, last-mile fixer; retries until DRC-clean. `--no-route` for placement only |
-| `fab.py` | Gerbers + Excellon (origin = board bottom-left), zip, JLC CPL (SMD only), BOM |
+| `fab.py` | Gerbers + Excellon (origin = board bottom-left), zip, JLC CPL (SMD only), BOM, `kit.csv` (hand-assembly shopping list, `BOARDS=n`), `render.png` |
 
 Typical runs:
 
