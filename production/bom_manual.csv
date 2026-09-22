@@ -1,5 +1,5 @@
 Designator,Value,MPN,Footprint,Note
-J1,Studer edge 1-6/17-22,,Studer_Edge_12of22_P2.54mm,"module pins 1-6, 17-22 on 2.54 mm"
+J1,Studer edge 1-6/17-22,,Studer_Edge_12of22_P2.54mm,"module pins 1-6, 17-22 on 2.54 mm; plain 2.54 mm header pins soldered through the pads and pointing down, as the original - right-angle pins work too"
 R37,6.81k,,R_0603_1608Metric,"thin film 0.1%; E96, measured 2026-09-21 (was 9k)"
 R38,9.31k,,R_0603_1608Metric,"thin film 0.1%; E96, measured 2026-09-21 (was 4.7k)"
 R51,14.7k,,R_0603_1608Metric,

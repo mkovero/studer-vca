@@ -164,7 +164,9 @@ back to JLC assembly; at 5 it does not.
   package carries the same angle — SOIC-8, SOT-23 and SOT-363 are all at 0°, the 0603s at
   0/90/180/−90 — so if one is wrong it is a single constant offset for that package, not a
   part-by-part fix. SOT-23 / SOT-363 / SOIC are the usual suspects.
-- Review the autorouted signal paths (IN−, OUT, CV) and decide the edge-pin hardware for J1.
+- **J1 is decided**: plain 2.54 mm header pins soldered through the pads and pointing down, the
+  way the original module does it. Right-angle pins fit the same holes if they suit the housing
+  better. The pads are 1.0 mm drilled, so ordinary 0.64 mm square header pins drop in.
 - Board thickness measured 1.4 mm; confirm against the fab's stock list (1.2 and 1.6 are usual).
 - **Soldermask: matte black** — the owner's choice. An order-time option at JLC, not in the gerbers.
 

@@ -1262,7 +1262,7 @@
 				)
 			)
 		)
-		(property "Note" "module pins 1-6, 17-22 on 2.54 mm"
+		(property "Note" "module pins 1-6, 17-22 on 2.54 mm; plain 2.54 mm header pins soldered through the pads and pointing down, as the original - right-angle pins work too"
 			(at 120.65 88.9 0)
 			(hide yes)
 			(effects
