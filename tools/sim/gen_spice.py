@@ -8,6 +8,12 @@ which is the whole of what used to look like a reference discrepancy. Add `.opti
 compare against a warm module; the bench figures in README were taken warm.
 
 
+Both builds are the *current* schematic. They differ only in the models listed below - every deck
+is built from the one netlist, so U4 is the CJ431 shunt reference in all of them (see HEADER).
+`orig` is therefore "the original semiconductors on today's reference circuit", not the original
+module: it does not reproduce the TO-92 78L62 series regulator, and no deck here does. Reading a
+difference between `orig` and `smd` as original-vs-reproduction overstates it by that much.
+
   orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
   smd   - SMD build as assigned: BC817-40/BC807-40, BCM847BS/BCM857BS
           (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),

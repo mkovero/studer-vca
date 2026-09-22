@@ -14,7 +14,16 @@ BUILDS = {b: v for b, v in BUILDS.items() if b != 'opa'}
 # README bench data (original module)
 BENCH_DC = {'pin5 BIAS OUT': -0.096, 'pin6 BIAS IN': -0.333, 'pin18 REF+': 9.19, 'pin19 REF-': -9.19}
 BENCH_CV = {-2: -19.10, -1: -9.49, -0.5: -4.69, 0: 0.0, 0.484: 4.76, 0.986: 9.58, 1.99: 19.27}
-BENCH_IDLE_GAIN = 3.75   # dB, pin 4 -> I-to-V out, CV 0 V, bench rig (3k feedback)
+
+# Session 1, CV 0 V, untrimmed, 3k I-to-V feedback: 100 mV source -> 48.54 mV at pin 4 -> 74.72 mV
+# out. Source-to-output is the figure to compare against, because it is the whole measurement and
+# does not divide by pin 4. Pin 4 -> out is kept only because the README tables quote it; it is the
+# leg that carries the unresolved pin-4 impedance disagreement (open question 1), so a model/bench
+# difference there is that disagreement restated, not an independent result.
+BENCH_SRC, BENCH_PIN4, BENCH_OUT = 100.0, 48.54, 74.72
+BENCH_IDLE_GAIN = 20 * math.log10(BENCH_OUT / BENCH_SRC)   # -2.53 dB, source -> I-to-V out
+BENCH_PIN4_GAIN = 20 * math.log10(BENCH_OUT / BENCH_PIN4)  # +3.75 dB, pin 4 -> I-to-V out
+BENCH_PIN4_ZIN = 3e3 * BENCH_PIN4 / (BENCH_SRC - BENCH_PIN4)   # ~2.8 kohm
 
 
 def ngspice(deck, analysis, prints):
@@ -43,10 +52,24 @@ def dc_fingerprint(build):
 
 
 def gain_at(build, cv):
+    """1 kHz small-signal figures at the CV operating point.
+
+    Returns (source -> I-to-V out dB, pin 4 -> I-to-V out dB, Zin at pin 4 in ohms).
+
+    The first is the one to report. An earlier version returned only the second, which divides by
+    a node the model holds at a few ohms of virtual ground: that turns a near-zero denominator into
+    +51 to +71 dB and hides the real transfer function. The source is the AC source itself, so
+    source -> out is the same quantity the bench rig measures end to end.
+    """
     deck, j1 = bench(build, cv=str(cv))
-    v = ngspice(deck, 'op\nac lin 1 1k 1k', [f'vm({j1[3]})', 'vm(ivout)'])
-    pin4, out = v
-    return 20 * math.log10(out / pin4), v
+    nodes = [j1[3], 'ivout', 'sig']
+    v = ngspice(deck, 'op\nac lin 1 1k 1k', [f'v{p}({n})' for n in nodes for p in ('r', 'i')])
+    pin4, out, src = (complex(v[k], v[k + 1]) for k in (0, 2, 4))
+    db = lambda n, d: 20 * math.log10(abs(n) / abs(d)) if abs(n) and abs(d) else float('nan')
+    # Rinm is the 3k source resistor from sig to pin 4; the current through it is the pin-4 current.
+    i_in = (src - pin4) / 3e3
+    zin = abs(pin4 / i_in) if abs(i_in) else float('inf')
+    return db(out, src), db(out, pin4), zin
 
 
 def servo_dc(build):
@@ -73,12 +96,14 @@ def main():
         P(f'{k:28}' + ''.join(f'{sres[b][k]:>10.4f}' for b in BUILDS))
     P('bench pin 6 with servo closed: -0.0198 V')
     P()
-    P('# 1 kHz gain pin 4 -> I-to-V out vs CV (small-signal at operating point)')
+    P('# 1 kHz gain source -> I-to-V out vs CV (small-signal at operating point)')
     P(f'{"CV (V)":>8}{"bench rel":>11}' + ''.join(f'{b + " abs":>11}{b + " rel":>11}' for b in BUILDS))
-    g = {b: {} for b in BUILDS}
+    g, gp4, zin = {b: {} for b in BUILDS}, {}, {}
     cvs = sorted(set(BENCH_CV) | {-4, -3, 1.5, 3, 4})
     for cv in cvs:
-        for b in BUILDS: g[b][cv] = gain_at(b, cv)[0]
+        for b in BUILDS:
+            g[b][cv], p4, z = gain_at(b, cv)
+            if cv == 0: gp4[b], zin[b] = p4, z
     for cv in cvs:
         bc = BENCH_CV.get(cv)
         P(f'{cv:>8.3f}{(f"{bc:.2f}" if bc is not None else "-"):>11}'
@@ -87,6 +112,13 @@ def main():
         s = (g[b][1.99] - g[b][-2]) / 3.99
         P(f'{b}: idle gain {g[b][0]:+.2f} dB (bench {BENCH_IDLE_GAIN:+.2f}), slope {s:.2f} dB/V '
           f'(bench 9.6-9.74)')
+    P()
+    P('# pin 4 (-IN) at CV 0 - reported separately, not folded into the gain above')
+    P(f'{"":28}{"bench":>10}' + ''.join(f'{b:>10}' for b in BUILDS))
+    P(f'{"pin 4 -> out (dB)":28}{BENCH_PIN4_GAIN:>10.2f}' + ''.join(f'{gp4[b]:>10.2f}' for b in BUILDS))
+    P(f'{"Zin at pin 4 (ohm)":28}{BENCH_PIN4_ZIN:>10.0f}' + ''.join(f'{zin[b]:>10.1f}' for b in BUILDS))
+    P('The Zin row is README open question 1, unresolved: the bench module loads the 3k source,')
+    P('the model does not. The pin-4 gain row inherits that gap and is not an independent check.')
     open(os.path.join(SIMDIR, 'report.txt'), 'w').write('\n'.join(out) + '\n')
 
 
