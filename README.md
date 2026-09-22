@@ -96,8 +96,16 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
    reference discrepancy (REF+ 9.865 V simulated against 10.19 V measured), which CORE_BIAS and
    NET3 inherit.
 
-2. **Pin 4 AC reads 48.5 mV** with 100 mV through 3 kΩ, where a complementary core should hold it at
-   a virtual ground. Its DC is confirmed near zero (+7.6 mV). Re-measure the AC alongside issue 1.
+2. **Pin 4 AC reads 48.5 mV** with 100 mV through 3 kΩ — an input impedance of about 2.8 kΩ, where
+   the model makes it a hard virtual ground. Its DC is confirmed near zero (+7.6 mV), and the
+   2026-09-21 bias corrections did not change this: the model still gives v(pad 4)/source of
+   0.0001–0.0011 (Zin 0–3 Ω) at CV −2/0/+2, at both 27 °C and 45 °C, against the bench's 0.485.
+   Meter loading cannot explain it — that would lower the reading, not raise it. The implication is
+   that U2B is not holding its inverting input at audio frequencies on the real module, leaving the
+   node's impedance set by the core. **The last unexplained disagreement, and the only one of the
+   original four still open.** Next: with 1 kHz applied, measure AC at U2 pin 6 (same node as pad 4)
+   and U2 pin 7 (BIAS OUT) — if pin 6 shows ~48 mV while pin 7 barely responds, U2B's loop is not
+   closed at audio the way the schematic has it.
 3. **THD — resolved with issue 1 (2026-09-21).** It simulated at 0.60 % against ~0.03 % measured
    because the broken bias network starved the core (idling at ~33 µA). With the REF− correction
    and the R36/R37/R38 values applied it simulates at **0.0493 %**, within 1.6× of the bench. The
