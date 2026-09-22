@@ -1,24 +1,3 @@
 The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
-  Net '/C-section ''log core''/CORE_BIAS' (2 unrouted connections):
-  Net 'CV_NEG' (2 unrouted connections):
-  Net 'CV_POS' (2 unrouted connections):
-  Net 'Net-(U1A--)' (2 unrouted connections):
-  Net 'Net-(U3A--)' (1 unrouted connection):
-  Net 'Net-(Q1-E)' (1 unrouted connection):
-  Net 'Net-(Q7B-C2)' (3 unrouted connections):
-  Net 'Net-(Q6A-E1)' (1 unrouted connection):
-  Net 'Net-(Q6B-E2)' (1 unrouted connection):
-  Net 'GND' (6 unrouted connections):
-  Net 'OUT' (2 unrouted connections):
-  Net 'Net-(Q6B-B2)' (1 unrouted connection):
-  Net 'IN-' (2 unrouted connections):
-  Net 'Net-(Q13-B)' (1 unrouted connection):
-  Net 'Net-(Q13-E)' (2 unrouted connections):
-  Net 'Net-(Q12-E)' (2 unrouted connections):
-  Net 'Net-(U2A--)' (1 unrouted connection):
-  Net '+15V' (5 unrouted connections):
-  Net 'Net-(R1-Pad2)' (2 unrouted connections):
-  Net '-15V' (6 unrouted connections):
-  Net 'Net-(U4-VI)' (1 unrouted connection):
-  Net 'Net-(Q5B-B2)' (2 unrouted connections):
-2026-09-21 23:45:42.599 INFO   [F86FCE\979E39] Auto-routing stage completed: started with 145 unrouted nets, completed in 857.71 seconds, final score: 663.01 (48 unrouted and 6 violations), using 827.61 total CPU seconds, 4587.70 GB total allocated, and 443.7 MB peak heap usage.
+  Net 'Net-(Q12-E)' (1 unrouted connection):
+2026-09-22 12:55:08.727 INFO   [6C0928\C29ED2] Auto-routing stage completed: started with 145 unrouted nets, completed in 21.62 seconds, final score: 960.80 (1 unrouted and 24 violations), using 20.28 total CPU seconds, 91.57 GB total allocated, and 259.0 MB peak heap usage.

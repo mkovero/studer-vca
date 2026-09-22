@@ -13,8 +13,9 @@ Coordinates below are in units of 1.27 mm. Usage: python3 tools/sch_redraw.py
 (then check: kicad-cli sch export netlist, compare pin groups with the previous netlist).
 """
 import os, re, sys, uuid
+from collections import defaultdict
 sys.path.insert(0, os.path.dirname(__file__))
-from sch_model import Sheet, kid, kids
+from sch_model import Sheet, kid, kids, parse
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 U = 1.27
@@ -27,6 +28,8 @@ SHEETS = {  # file: (sheet name, title-block comment)
 TITLE = 'Studer 1.911.290.81 VCA'
 
 # ---------------------------------------------------------------- new parts
+KICAD_SYMS = '/usr/share/kicad/symbols'
+
 # Decoupling: 100 nF X7R 0805 per op-amp supply pin (JLC basic C49678). UUIDs are fixed so
 # re-runs keep the same symbol identity (symbol, pin 1, pin 2).
 DECOUPLE_VALUE = '100nF X7R'
@@ -40,22 +43,82 @@ NEW = {
 }
 
 
+# U4: the TO-92 LM78L62 series regulator becomes a TL431-class shunt reference in SOT-23, so the
+# board is fully machine-assembled. The symbol is TL432DBZ, *not* TL431DBZ: the JLC basic part
+# (CJ431, LCSC C3113) carries the TL432 SOT-23 pinout - 1 REF, 2 CATHODE, 3 ANODE - despite the
+# "431" in its name (JCET CJ431/CD431 datasheet, Oct 2017, p. 1; the same vendor's CD431 uses the
+# TL431 order). The two devices are electrically identical; only the 3- and 5-pin SOT pinouts
+# differ. Getting this backwards puts the R40 feed on REF and leaves the cathode floating.
+#
+# R51 is the new upper divider leg, so it has no symbol to carry over either; both are built from
+# this table, which is what keeps them through a re-run.
+BUILD = {   # ref -> (lib id, value, [(field, value)], symbol uuid, [pin uuids in pin order])
+    # 14.7 k sets V(K,A) = 2.495 (1 + 14.7/10) + 2 uA x 14.7 k = 6.19 V: Studer's nominal 6.2 V,
+    # built to the design rather than to the aged 78L62 in the unit on the bench, which measures
+    # 6.0. REF+- follows U4 at about 3.45 V/V, so the references sit ~0.67 V above that module's -
+    # expected, not an error. 14.0 k would reproduce the bench unit's 6.0 V instead.
+    # No LCSC number: this value is not in assign_parts.py's thin-film table. R37 and R38 are
+    # blank for the same reason, and jlc_bom.py routes all three to production/bom_manual.csv.
+    'R51': ('Device:R', '14.7k',
+            [('Footprint', 'Resistor_SMD:R_0805_2012Metric'), ('LCSC', ''),
+             ('MPN', ''), ('Datasheet', ''), ('Description', 'Resistor')],
+            'b6c4f2a1-38d7-4e05-9c6a-51f0b2d84e93',
+            ['4a19c7d2-0b63-4f81-92ae-7d3c5061fb28', '9c72e458-d1a0-4b36-85f7-2e604a9cd317']),
+    'U4': ('Reference_Voltage:TL432DBZ', 'CJ431',
+           [('Footprint', 'Package_TO_SOT_SMD:SOT-23'), ('LCSC', 'C3113'), ('MPN', 'CJ431'),
+            ('Note', 'TL432 SOT-23 pinout (1 REF, 2 K, 3 A) - check the pin table, not the name'),
+            ('Datasheet', 'https://datasheet.lcsc.com/datasheet/pdf/dca1b312f3e4467c9202db2f691d7926.pdf'),
+            ('Description', 'Shunt voltage reference, 2.495 V, SOT-23')],
+           '58ac3066-580a-4f9f-aa7a-e34b6c58420f',
+           ['a7d4c1e0-6b55-4f3a-9d21-0c8e5b47f102', 'c31b9f68-2a47-4d90-8e55-6f1a3c9d0b74',
+            'f0e2a856-91c3-44b7-a0d8-27b5e4c61a39']),
+}
+
+
+def symbol_block(lib_id, value, ref, fields, su, pin_uuids, pins=('1', '2')):
+    """A schematic symbol block, built from scratch (UUIDs fixed so re-runs keep identity)."""
+    def prop(name, v, hide=True):
+        h = '\n\t\t\t(hide yes)' if hide else ''
+        return (f'\t\t(property "{name}" "{v}"\n\t\t\t(at 0 0 0){h}\n\t\t\t(show_name no)\n'
+                f'\t\t\t(do_not_autoplace no)\n\t\t\t{font(None, hide)}\n\t\t)')
+    body = [prop('Reference', ref, False), prop('Value', value, False)]
+    body += [prop(n, v) for n, v in fields]
+    return ('\t(symbol\n' + f'\t\t(lib_id "{lib_id}")\n' + '\t\t(at 0 0 0)\n\t\t(unit 1)\n\t\t(body_style 1)\n'
+            '\t\t(exclude_from_sim no)\n\t\t(in_bom yes)\n\t\t(on_board yes)\n\t\t(in_pos_files yes)\n'
+            f'\t\t(dnp no)\n\t\t(uuid "{su}")\n' + '\n'.join(body) + '\n'
+            + ''.join(f'\t\t(pin "{n}"\n\t\t\t(uuid "{u}")\n\t\t)\n' for n, u in zip(pins, pin_uuids))
+            + '\t\t(instances)\n\t)')
+
+
 def new_cap(ref):
     """A Device:C symbol block for one of the NEW decoupling caps (placed later like any other)."""
     su, p1, p2 = NEW[ref]
-    def prop(name, value, hide=True):
-        h = '\n\t\t\t(hide yes)' if hide else ''
-        return (f'\t\t(property "{name}" "{value}"\n\t\t\t(at 0 0 0){h}\n\t\t\t(show_name no)\n'
-                f'\t\t\t(do_not_autoplace no)\n\t\t\t{font(None, hide)}\n\t\t)')
-    return ('\t(symbol\n\t\t(lib_id "Device:C")\n\t\t(at 0 0 0)\n\t\t(unit 1)\n\t\t(body_style 1)\n'
-            '\t\t(exclude_from_sim no)\n\t\t(in_bom yes)\n\t\t(on_board yes)\n\t\t(in_pos_files yes)\n'
-            f'\t\t(dnp no)\n\t\t(uuid "{su}")\n'
-            + prop('Reference', ref, False) + '\n' + prop('Value', DECOUPLE_VALUE, False) + '\n'
-            + prop('Footprint', 'Capacitor_SMD:C_0805_2012Metric') + '\n'
-            + prop('LCSC', 'C49678') + '\n' + prop('MPN', 'CL21B104KBCNNNC') + '\n'
-            + prop('Datasheet', '') + '\n' + prop('Description', 'Unpolarized capacitor') + '\n'
-            + f'\t\t(pin "1"\n\t\t\t(uuid "{p1}")\n\t\t)\n\t\t(pin "2"\n\t\t\t(uuid "{p2}")\n\t\t)\n'
-            '\t\t(instances)\n\t)')
+    return symbol_block('Device:C', DECOUPLE_VALUE, ref,
+                        [('Footprint', 'Capacitor_SMD:C_0805_2012Metric'), ('LCSC', 'C49678'),
+                         ('MPN', 'CL21B104KBCNNNC'), ('Datasheet', ''),
+                         ('Description', 'Unpolarized capacitor')], su, (p1, p2))
+
+
+def kicad_lib_symbol(lib_id):
+    """Pull a library symbol out of KiCad's own .kicad_sym, indented for a sheet's lib_symbols.
+    Returns (block text, pin table in Sheet.lib's shape)."""
+    lib, name = lib_id.split(':')
+    text = open(os.path.join(KICAD_SYMS, lib + '.kicad_sym')).read()
+    i = text.find(f'\t(symbol "{name}"\n')
+    if i < 0: raise SystemExit(f'{lib_id}: not found in {KICAD_SYMS}')
+    j = text.find('\n\t(symbol "', i + 4)
+    block = text[i:j if j > 0 else text.rindex('\n)')]
+    block = block.replace(f'\t(symbol "{name}"\n', f'\t(symbol "{lib_id}"\n', 1)
+    block = '\n'.join('\t' + l if l else l for l in block.rstrip().split('\n'))
+    pins = defaultdict(list)
+    sym = parse(block)
+    for sub in kids(sym, 'symbol'):
+        m = re.match(re.escape(name) + r'_(\d+)_(\d+)$', sub[1])
+        unit = int(m.group(1)) if m else 0
+        for p in kids(sub, 'pin'):
+            at = kid(p, 'at')
+            pins[unit].append((kid(p, 'number')[1], float(at[1]), float(at[2]), float(at[3])))
+    return block, pins
 
 
 # ---------------------------------------------------------------- layout
@@ -196,8 +259,11 @@ C = dict(
 D = dict(
     offset=(10, 8),
     parts=[
-        ('R40', 1, 40, 50, 180, None, 'L'), ('R47', 1, 40, 72, 180, None, 'L'),
-        ('U4', 1, 50, 60, 0, None, 'U'),
+        # U4 shunt reference: R40 feeds the cathode node from +15 V, R51/R47 divide it back to REF,
+        # the anode sits on -15 V. Mirrored in x, the symbol's pins land A left, K right, REF down.
+        ('R40', 1, 56, 50, 180, None, 'R'),
+        ('U4', 1, 50, 60, 0, 'x', 'U'),
+        ('R51', 1, 60, 66, 180, None, 'R'), ('R47', 1, 60, 80, 180, None, 'R'),
         ('R41', 1, 64, 60, 270, None, 'U'),
         ('Q12', 1, 80, 60, 0, None, 'R'), ('R49', 1, 72, 68, 180, None, 'L'),
         ('Q13', 1, 80, 76, 0, None, 'R'),
@@ -210,9 +276,13 @@ D = dict(
         ('C8', 1, 150, 74, 0, None, 'R'), ('C9', 1, 150, 91, 0, None, 'R'),
     ],
     wires=[
-        ['R40.1', (40, 60), 'U4.3'], [(40, 60), 'R47.2'], ['R47.1', (40, 100)], [(40, 100), (90, 100)],
-        ['U4.2', (50, 100)],
-        ['U4.1', 'R41.2'], ['R41.1', 'Q12.1'], [(72, 60), 'R49.2'], ['R49.1', (72, 76), 'Q13.1'],
+        [(44, 100), (90, 100)],
+        # cathode node: +15 V through R40, out through R41, and down R51/R47 to -15 V. That
+        # divider sets V(K,A) = 2.495 (1 + R51/R47); the anode returns to -15 V on the left.
+        ['U4.3', (44, 60), (44, 100)], ['R40.1', (56, 60)], ['U4.2', 'R41.2'],
+        [(60, 60), 'R51.2'], ['R51.1', (60, 72)], [(60, 72), 'R47.2'], ['R47.1', (60, 100)],
+        ['U4.1', (50, 72), (60, 72)],
+        ['R41.1', 'Q12.1'], [(72, 60), 'R49.2'], ['R49.1', (72, 76), 'Q13.1'],
         [(64, 76), (72, 76)], [(64, 76), 'R42.1'], [(72, 76), 'R43.1'], ['R42.2', (64, 100)], ['R43.2', (72, 100)],
         ['Q12.2', 'Q13.3'], ['Q13.2', 'R45.2'], [(82, 82), (90, 82), 'R46.2'],
         ['R45.1', (82, 100)], ['R46.1', (90, 100)],
@@ -222,7 +292,9 @@ D = dict(
         ['U3.3', (108, 60), (108, 62)],
     ],
     labels=[('REF+', (130, 58), 'R'), ('REF-', (126, 36), 'R')],
-    power=[('+15V', 'R40.2'), ('-15V', (40, 100)), ('GND', (108, 62)), ('PWR_FLAG', (42, 60)),
+    # the D sheet's old PWR_FLAG is gone with the 78L62: it was there to drive that symbol's VI
+    # power-input pin, and the TL431's three pins are all passive. The root sheet flags the rails.
+    power=[('+15V', 'R40.2'), ('-15V', (44, 100)), ('GND', (108, 62)),
            ('+15V', 'U3.8'), ('-15V', 'U3.4'),
            ('+15V', 'C8.1'), ('GND', 'C8.2'), ('GND', 'C9.1', 'U'), ('-15V', 'C9.2')],
 )
@@ -269,6 +341,9 @@ def field_spots(lib_id, x, y, rot, mirror, side, pins):
         return (X, Y + 6.6), (X, Y + 9.0), 0, None
     if lib_id.startswith('Regulator_Linear'):
         return (X, Y - 6.35), (X, Y - 3.81), 0, None
+    if lib_id.startswith('Reference_Voltage'):    # K/A left-right, REF out of the top or bottom
+        if side == 'U': return (X, Y - 6.35), (X, Y - 3.81), 0, None
+        return (X, Y + 3.81), (X, Y + 6.35), 0, None
     raise ValueError(lib_id)
 
 
@@ -359,6 +434,13 @@ def main():
             x += ox; y += oy
             if (ref, unit) not in blocks and ref in NEW:
                 blocks[(ref, unit)] = (dict(lib_id='Device:C'), new_cap(ref))
+            if ref in BUILD:        # built here, so the swap survives a re-run of this script
+                lib_id, value, fields, su, pu = BUILD[ref]
+                if lib_id not in libs:
+                    libs[lib_id], lib_pins[lib_id] = kicad_lib_symbol(lib_id)
+                nums = tuple(str(i + 1) for i in range(len(pu)))
+                blocks[(ref, unit)] = (dict(lib_id=lib_id),
+                                       symbol_block(lib_id, value, ref, fields, su, pu, nums))
             s, txt = blocks[(ref, unit)]
             used.add((ref, unit))
             pl = pin_list(s['lib_id'], unit, x, y, rot, mir)

@@ -5,65 +5,126 @@ Handoff notes for picking this up in a fresh session. The reference documentatio
 [`tools/README.md`](tools/README.md) (toolchain and gotchas). **This file is only what you need to
 know to continue** — the state of each artifact, what is in flight, and what to do next.
 
-Written 2026-09-22 at commit `4f39f9f`.
+Written 2026-09-22, after the TL431 reference swap and the placement relaxation.
 
 ## Artifact state
 
 | Artifact | State |
 |---|---|
-| Schematic (`studer-vca.kicad_sch` + 4 sheets) | **Current and correct.** ERC clean apart from kicad-cli library-table warnings. Carries the 2026-09-21 corrections: R38/R39 junction → REF−, R36 1.8 k, R37 6.81 k, R38 9.31 k, plus C4–C9 decoupling |
-| PCB (`studer-vca.kicad_pcb`) | **Placement only — 0 tracks, 0 zones.** Has the corrected outline (60.25 × 24.30 mm, pin 1 at 4.0 mm) and all 73 footprints placed. Needs a full route |
-| `production/` | **Stale** (2026-09-19, old outline, old netlist). Do not order from it. Regenerate with `tools/fab.py` only after the board is routed |
-| Simulation (`tools/sim/`) | Matches the bench on the bias loop, CV law, supply current and THD. Use `.options temp=45` to compare against a warm module |
-| Hardware | Working module on the bench with the sessions 1–6 rig connected (servo on pads 5/6, 10 k on pads 1/2, pad 3 grounded, 3 k into pad 4). R36 may still have a lifted leg — check before believing any bias-chain reading |
+| Schematic (`studer-vca.kicad_sch` + 4 sheets) | **Current and correct.** ERC clean apart from kicad-cli library-table warnings. Carries the 2026-09-21 corrections (R38/R39 junction → REF−, R36 1.8 k, R37 6.81 k, R38 9.31 k, C4–C9 decoupling) and the 2026-09-22 reference swap: **U4 is a CJ431 shunt reference in SOT-23**, with new **R51 14.7 k** and R47 10 k as its divider |
+| PCB (`studer-vca.kicad_pcb`) | **Fully routed for the first time** — 0 unconnected, 603 segments, 77 vias, 74 footprints, schematic parity clean. All six attempts reached 0. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
+| `production/` | **Stale** (2026-09-19, old outline, old netlist, no R51). Do not order from it. Regenerate with `tools/fab.py` only after the board is routed |
+| Simulation (`tools/sim/`) | Matches the bench on the bias loop, CV law, supply current and THD, and now models the TL431. Use `.options temp=45` to compare against a warm module |
+| Hardware | Working module on the bench with the sessions 1–6 rig connected (servo on pads 5/6, 10 k on pads 1/2, pad 3 grounded, 3 k into pad 4). Still has the **original 78L62**, so it is the 6.0 V reference the model is tuned to. R36 may still have a lifted leg — check before believing any bias-chain reading |
+
+## What changed on 2026-09-22
+
+**U4: 78L62 series regulator → TL431 shunt reference.** Full detail in README, *The reference
+becomes a shunt*. The short version:
+
+- R40 (3.6 k) now feeds the cathode straight from +15 V; the anode is on −15 V; **R51 14.7 k** (new
+  part) and R47 10 k divide the cathode back to REF. V(K,A) = **6.192 V** (6.195 in the model).
+- Built to **Studer's nominal 6.2 V**, not to the 6.0 V the aged 78L62 in the bench module puts
+  out. REF± follows U4 at **3.45 V/V**, so the references sit ~0.67 V above that module's —
+  expected, not an error, but remember it when comparing a new board against the bench tables.
+  R51 = 14.0 k reproduces the bench unit's 6.0 V if a build should ever match it.
+- The board is now **fully machine-assembled except J1** — U4 was the last hand-soldered part.
+- Model vs the old one: CV law, bias and gain slope unchanged to within 0.03 dB; REF+ goes
+  9.070 → 9.744 V at 27 °C and 9.771 → 10.445 V at 45 °C; +15 V draw rises ~1.4 mA; line
+  regulation improves from ~1–2 mV to 0.2 mV. Shunt current 4.35–6.01 mA over ±10 % rails
+  (part minimum 1 mA), ~32 mW in a SOT-23.
+
+**Placement relaxed — and the board routed completely for the first time.** `relax_placement()` in
+`make_pcb.py` anneals position and orientation instead of reproducing the original through-hole
+spots. The core's 2 × 2 common-centroid block and the decoupling caps under their op-amps stay
+rigid; J1 is fixed; positions snap to 0.25 mm and orientations to 90°. `RELAX=0` restores the old
+behaviour.
+
+The lesson is that wirelength is the wrong objective on its own. Same annealer, same seed, only
+`GAP` (the margin held between courtyards) changed:
+
+| placement | weighted wirelength | unconnected |
+|---|---|---|
+| original through-hole spots | 960 mm | 3 (best ever) |
+| relaxed, `GAP` 0.15 | **600 mm** | 9 |
+| relaxed, `GAP` 0.5 | 685 mm | **0** |
+
+The *tightest* placement is the *worst* to route: all 9 failures at `GAP` 0.15 were via drops — an
+F.Cu and a B.Cu track on one net that could not be joined because a 0.6 mm via had nowhere to go —
+and 8 of 9 were core nets. `GAP` now defaults to 0.5.
+
+**Two bugs this exposed**, both hidden by J1's 12 permanent `copper_edge_clearance` errors (its
+pads sit 0.2 mm from the edge because it is an edge connector, by design):
+
+- the `n == (0, 0)` early exit could never fire, so every run ground through all six attempts even
+  after a perfect route;
+- `finish_last_mile()` accepted a fix only when `errs == 0`, so it was **dead code on this board**.
+
+Both now score against the error floor measured on the unrouted board. No manufacturing rule was
+relaxed to do it.
 
 ## Next actions, in order
 
-1. **Route the board.** `FR_TIMEOUT=7200 python3 tools/make_pcb.py` (1–2 h; it retries six times and
-   keeps the best attempt). It regenerates placement from the schematic every time, so it must run
-   *before* any hand-routing, never after.
-2. **Hand-route whatever it leaves open**, in the pcbnew GUI. Every run so far has finished 3–26
-   links short, always in the congested core area where a 0.6 mm via (the fab minimum) will not
-   fit. Press **B** to refill the zones before running DRC.
-3. **Commit immediately after hand-routing** and note it here, because `make_pcb.py` will overwrite
-   that work on its next run.
-4. **Regenerate production files**: `python3 tools/fab.py`.
-5. Before ordering: check the JLC CPL rotations (SOT-23 / SOT-363 / SOIC are the likely ones to be
-   off), review the autorouted signal paths (IN−, OUT, CV), and decide the edge-pin hardware for J1.
-   Board thickness measured 1.4 mm; confirm against the fab's stock list (1.2 and 1.6 are usual).
+1. **Review the routed board in pcbnew** — `studer-vca.kicad_pcb` is **fully routed, 0 unconnected**
+   (2026-09-22, `GAP=0.5`). This is the first complete route of the project, so it has never had a
+   human look at it. Check the signal paths by eye: IN−, OUT, CV, and the core nets. Press **B** to
+   refill the zones before running DRC. Expect exactly **12 `copper_edge_clearance` errors** — J1's
+   pads against the board edge, by design, and the floor every score is measured against.
+   Re-running `make_pcb.py` regenerates placement *and* routing from scratch, so it must run
+   *before* any hand-routing, never after. Also outstanding: **5 silkscreen warnings** — J1's "1-6"
+   and "17-22" legends now sit over parts the relaxation moved under them. Cosmetic (the mask
+   clips the silk), but worth nudging the text in the GUI before ordering.
+2. **Commit the routed board** before touching it by hand, because `make_pcb.py` overwrites that
+   work on its next run.
+3. **Regenerate production files**: `python3 tools/fab.py`.
+4. Before ordering, see *Before ordering* below.
+
+## Before ordering
+
+- **Verify U4's pinout against the part actually ordered.** The JLC basic CJ431 (C3113) uses the
+  **TL432** SOT-23 order — 1 REF, 2 K, 3 A — which is why the symbol is `TL432DBZ`. A part with the
+  TL431 order in the same footprint would put the +15 V feed on REF. Check the pin table, not the
+  name.
+- **Source the four parts in `production/bom_manual.csv`.** Nothing in the JLC BOM is wrong — the
+  values that are not in `assign_parts.py`'s thin-film table correctly carry no LCSC number and
+  fall through to the manual list: **R37 6.81 k, R38 9.31 k, R51 14.7 k** (all E96 0805 thin film)
+  and J1. Either buy them separately or find LCSC parts and add them to the table.
+- Check the JLC CPL rotations (SOT-23 / SOT-363 / SOIC are the likely ones to be off).
+- Review the autorouted signal paths (IN−, OUT, CV) and decide the edge-pin hardware for J1.
+- Board thickness measured 1.4 mm; confirm against the fab's stock list (1.2 and 1.6 are usual).
 
 ## Open question — one left
 
 **Pad 4 (−IN) is not a virtual ground on the bench.** It reads 48.5 mV AC from a 100 mV source
 through 3 kΩ (Zin ≈ 2.8 kΩ); the model gives 0.0001–0.0011 of the source (Zin 0–3 Ω) at CV −2/0/+2
-and at both 27 °C and 45 °C. The 2026-09-21 bias corrections did not change it. Meter loading
-cannot explain it — that lowers a reading, it does not raise it.
+and at both 27 °C and 45 °C. The 2026-09-21 bias corrections did not change it, and neither does
+the TL431 swap. Meter loading cannot explain it — that lowers a reading, it does not raise it.
 
 **Next measurement:** with 1 kHz applied, AC volts at **U2 pin 6** (same node as pad 4) and **U2
 pin 7** (BIAS OUT). If pin 6 shows ~48 mV while pin 7 barely moves, U2B's loop is not closed at
 audio the way the schematic has it — which would be another connectivity difference, in the same
 family as the R38/R39 one. Full detail in README, *Open questions*.
 
-## Decisions pending
+## Decisions still pending
 
-- **U4 (the only through-hole part).** An LM78L62ACZ in TO-92, measured at 6.0 V, and the only thing
-  preventing a fully machine-assembled board. Proposal on the table: replace with a **TL431**
-  (SOT-23, JLC basic) as a shunt reference — cathode to the VO node, anode to −15 V, divider from VO
-  to its REF pin, `VO = 2.495 × (1 + Ru/Rl)`, e.g. Ru 14.7 k / Rl 10 k for 6.2 V. R40 is already the
-  feed resistor (~6.6 mA, well above the TL431's 1 mA minimum) and R47 becomes a bleeder. Changes
-  the topology from series regulator to shunt, so simulate before committing. Bonus: REF± becomes
-  adjustable, which is useful since it sets the CV trim span.
 - **0603 passives — rejected.** Considered for routing congestion, but the original board fits every
-  part as *through-hole* on the same outline, so space is not the constraint. The difficulty is that
-  the SMD parts are pinned to the original THT positions (chosen when component leads did the
-  routing) and freerouting is not as good as Studer's hand layout. If routing proves impossible, the
-  lever is relaxing placement for non-critical parts, not shrinking them.
+  part as *through-hole* on the same outline, so space was never the constraint. The real lever was
+  placement, and that is now pulled.
+- **REF± target — decided 2026-09-22: build to nominal.** R51 = 14.7 k, V(U4) = 6.192 V. The bench
+  module's own 78L62 sits at 6.0 V, so its REF± runs ~0.67 V lower than a new board will. Change
+  R51 to 14.0 k only if the goal changes from "build the design" to "reproduce this unit".
 
 ## Watch out for
 
-Full list in `tools/README.md` under *Gotchas*. The ones that cost the most time this week:
+Full list in `tools/README.md` under *Gotchas*. The ones that cost the most time:
 
 - **`make_pcb.py` regenerates everything** — placement, routing, pours. Hand edits do not survive.
+- **`sch_redraw.py` rebuilds all four sheets** from its layout tables, including U4 and R51 from
+  its `BUILD` table. Hand edits to the sheets do not survive either; port them into the tables.
+- **`pcb_nets.py`'s board comparison will now flag U4** and that is correct: the photo-derived board
+  netlist is the 78L62 wiring (VI / GND / VO) and the schematic is the shunt (K / A / REF). There is
+  no alias that can reconcile them, because the VI node no longer exists. It is the one place the
+  reconstruction deliberately departs from the original board.
 - **An in-circuit resistance reading is bounded neither above nor below.** The network pulls it
   down, probe contact pushes it up. R37 read 4.8 k, 46 k and 107 k on different attempts before
   lifting R36's leg gave a clean 6.8 k. Lift a lead when it matters.
@@ -76,8 +137,11 @@ Full list in `tools/README.md` under *Gotchas*. The ones that cost the most time
 - **ngspice's failed operating point is silent.** It substitutes an unsettled transient op and
   prints only a note. Check for `Transient op` in the output before trusting any `op` or `ac`
   result. This is what made the OPA1642 look broken for weeks.
+- **Run ngspice from `overlay/sim/`** — that is where `.spiceinit` sets `ngbehavior=psa`, and
+  without it the Philips BJT models fail to parse with "Undefined parameter [philips]".
 - **The module self-heats and REF± drifts ~39 mV/°C.** Bench readings are only comparable once it
-  has settled; the model solves at 27 °C by default.
+  has settled; the model solves at 27 °C by default. The TL431 does not change this — the drift is
+  Vbe-referenced in Q12/Q13, not in U4.
 
 ## Tools worth knowing
 
@@ -85,29 +149,7 @@ Full list in `tools/README.md` under *Gotchas*. The ones that cost the most time
 |---|---|
 | `tools/probe_volts.py` | Generates `overlay/probe_volts.html` — a powered-probe page showing each target net at every pad that carries it, solder-side view, J1 landmarks. This is how the bias network was traced |
 | `tools/pin_ohms.py` | Expected edge-pin resistances from the netlist, for checking an assembled module with no power |
-| `tools/sch_redraw.py` | Regenerates all four sub-sheets from layout tables. Hand edits to the sheets are lost on a re-run; port changes into its tables instead |
+| `tools/sch_redraw.py` | Regenerates all four sub-sheets from layout tables, and builds U4/R51 from its `BUILD` table |
 | `tools/sim/run_sim.py` | DC fingerprint, servo DC, CV sweep vs bench → `overlay/sim/report.txt`. Excludes the `opa` build deliberately, since its `op` path misreports that build |
-| `tools/make_pcb.py` | Board generation; `--no-route` for placement only |
+| `tools/make_pcb.py` | Board generation; `--no-route` for placement only, `RELAX=0` to pin parts to their original spots, `RELAX_SECONDS` / `RELAX_SEED` to tune the annealer |
 | `tools/fab.py` | Gerbers, drill, CPL, BOM into `production/` |
-
-## What changed this week (2026-09-19 → 22)
-
-Detail is in README; this is the index.
-
-- **Schematic redrawn by function** into four sheets (A CV input, B input and bias, C log core,
-  D references) with functional net names. Connectivity unchanged, verified against the old netlist.
-- **Decoupling added**: C4–C9, 100 nF per op-amp supply pin, on the back under each IC.
-- **Open question 1 (BIAS OUT) solved.** The R38/R39 junction returns to REF−, not to a floating
-  node, and three values in that chain were wrong (R36, R37, R38 — R37 and R38 swapped). The model
-  went from −3.904 V to −64 mV against −58 mV measured.
-- **Open question 3 (THD) solved** by the same fix: 0.60 % → 0.0493 % against ~0.03 % measured.
-- **Open question 4 (OPA1642)** was a macro-model convergence artefact, not a circuit fault. U2
-  stays TL072 by the owner's decision until the bench work is finished.
-- **The reference "discrepancy" was temperature**, not an error: REF± moves ~39 mV/°C and U4 sits at
-  6.0 V rather than the nominal 6.2.
-- **Board outline corrected** from calipers: 60.25 × 24.30 mm, pin 1 at 4.0 mm (was 60.96 × 25.0
-  with pin 1 at 5.08 — a full pitch out, which would have stopped the board seating).
-- **Part identifications**: Q1/Q3/Q12/Q13 all BC337; U2 is an LF353N on this unit (Studer lists the
-  TL072 as its accepted alternate, so both are factory-correct).
-- **The parent documentation** (`studer_component_1.915.700_info.pdf`) confirms the module part
-  number, every external circuit value and the pin usage. Page 3 is the full parent schematic.

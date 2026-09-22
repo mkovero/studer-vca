@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
 """Build studer-vca.kicad_pcb: same outline and edge pin-out as the original
-module, SMD parts placed where their through-hole originals sat, nets from the
-schematic, autorouted with Freerouting, GND pours on both layers.
+module, nets from the schematic, autorouted with Freerouting, GND pours on
+both layers.
 
-Outline and connector come from the registered photos (connector-aligned
-frame, 0.1" pitch from the J1 holes): 60.96 x 25.0 mm, pins 1-6 / 17-22 on a
-22-position 2.54 mm row, pin 1 at x = 5.08 mm, row 2.1 mm above the bottom
-edge. Run with KiCad's python (pcbnew); needs overlay/holes.csv,
-overlay/pcb_netlist.json and tools/ref_alias.csv.
+Parts are *seeded* at their through-hole originals' positions and then relaxed
+off them - see relax_placement(). Those positions reproduce a layout drawn when
+component leads did much of the routing, which is not a routable SMD placement;
+freerouting finished 3-26 links short from them every time. RELAX=0 keeps them.
+
+The relaxation optimises wirelength, but wirelength alone makes routing *worse*:
+it packs parts until a 0.6 mm via has nowhere to land. GAP is what buys the
+channels back, and 0.5 mm is what first routed this board completely.
+
+Outline and connector are calipered from the working module (see W/H below):
+60.25 x 24.30 mm, pins 1-6 / 17-22 on a 22-position 2.54 mm row, pin 1 at
+x = 4.0 mm, pad row 1.0 mm above the bottom edge. Run with KiCad's python
+(pcbnew); needs overlay/holes.csv, overlay/pcb_netlist.json and
+tools/ref_alias.csv.
 
   python3 tools/make_pcb.py [--no-route]
+  RELAX=0 / RELAX_SECONDS=60 / RELAX_SEED=... tune the placement relaxation
 """
 import argparse, csv, json, math, os, subprocess, sys, tempfile
 from collections import defaultdict
@@ -48,7 +58,11 @@ CORE = ['Q4', 'Q5', 'Q6', 'Q7']
 # thermal cluster: 2x2 common-centroid block at the core's original centre, NPN pairs
 # (Q4, Q6) on one diagonal, PNP pairs (Q5, Q7) on the other; top half above bottom half
 CLUSTER = {'Q4': (-1, -1), 'Q5': (1, -1), 'Q7': (-1, 1), 'Q6': (1, 1)}
-CLUSTER_PITCH = 4.0          # mm between package centres
+# mm between package centres. Also the via-room knob for the core: the four SOT-363 carry every
+# net that failed to route in the 2026-09-22 GAP=0.15 run, and at 4.0 mm their courtyards leave
+# about 1.4 mm between packages for a 0.6 mm via plus clearance. Widening trades a little thermal
+# coupling for room; the common-centroid arrangement is unaffected.
+CLUSTER_PITCH = float(os.environ.get('CLUSTER_PITCH', 4.0))
 CLUSTER_KEEPOUT = None       # no-tracks area under the block (mm margin); None = off, it
                              # congested the bottom layer and the thermal gain is marginal
 # Locking stage 1 was tried and is much worse: freerouting cannot move the locked tracks and
@@ -58,9 +72,10 @@ LOCK_PRIORITY = os.environ.get('LOCK_PRIORITY', '0') == '1'
 NUDGE = {}
 PLACE = {}
 AUTO = set()
-# TO-92 U4 stays at its original top-right spot (next to Q12/Q13, R40/R41/R47): it is
-# clamped inside the board and the SMD parts under it move to the nearest free spot
-ANCHOR = {'U4'}
+# Nothing is anchored any more. U4 used to be: it was the one TO-92, hand-soldered, and it kept
+# its original top-right spot with the body overhanging the edge. It is a SOT-23 TL431 now, so it
+# places like any other part and the relaxation below is free to put it where the routing wants it.
+ANCHOR = set()
 # 100 nF decoupling: on the BACK, directly under its op-amp, one pad by the supply pin (short
 # via up) and the other in the B.Cu GND pour. ref -> (op-amp, supply pin, offset from the IC
 # centre in mm, rotation)
@@ -69,8 +84,9 @@ ANCHOR = {'U4'}
 DECOUPLE = {'C4': ('U1', '8', (0.7, -1.4), 0), 'C5': ('U1', '4', (-0.7, 1.4), 0),
             'C6': ('U2', '8', (0.7, -1.4), 0), 'C7': ('U2', '4', (-0.7, 1.4), 0),
             'C8': ('U3', '8', (0.7, -1.4), 0), 'C9': ('U3', '4', (-0.7, 1.4), 0)}
-# like the original, U4's body overhangs the top edge: pad row this far below it (mm)
-PAD_ROW_Y = {'U4': 1.3}
+# a part whose body may overhang the top edge: pad row this far below it (mm). Empty since U4
+# stopped being a TO-92; kept because the ANCHOR path still supports it.
+PAD_ROW_Y = {}
 
 
 def mm(x, y): return pcbnew.VECTOR2I(pcbnew.FromMM(OX + x), pcbnew.FromMM(OY + y))
@@ -215,6 +231,222 @@ def place_free(board, fp, step=0.25, margin=0.15):
         fp.SetPosition(p0); print(fp.GetReference(), 'no free spot')
 
 
+# ---------------------------------------------------------------- placement relaxation
+# The original layout put every part where its through-hole ancestor sat, which is a faithful
+# reproduction but a poor SMD placement: those positions were chosen when component leads did much
+# of the routing, and freerouting is not Studer's hand layout. Every run finished 3-26 links short.
+# Relaxing the placement - optimising for wirelength instead of provenance - is the lever the
+# state notes called for, since nothing about the module requires the original spots.
+#
+# Simulated annealing over (position, orientation) of rigid groups. Groups keep the arrangements
+# that are there for electrical reasons: the 2x2 common-centroid core block, and each decoupling
+# cap under its op-amp's supply pin. Geometry is read out of pcbnew once per group per orientation
+# and the search then runs in plain Python, which is what makes a few hundred thousand moves cheap.
+RELAX = os.environ.get('RELAX', '1') == '1'
+RELAX_SECONDS = float(os.environ.get('RELAX_SECONDS', 45))
+RELAX_SEED = int(os.environ.get('RELAX_SEED', 20260922))
+GRID = 0.25            # mm: positions snap to this, which keeps the result tidy to the eye
+EDGE = 0.4             # mm: keep courtyards this far inside the outline
+# mm of extra breathing room between courtyards, and the routability knob. Wirelength alone packs
+# parts tight and squeezes out the room a 0.6 mm via needs, so a placement can score better on
+# wirelength and worse on links: measured 2026-09-22, same annealer, same seed,
+#
+#   GAP 0.15 -> 600 mm weighted, 9 unconnected   (every failure a via that would not fit)
+#   GAP 0.50 -> 685 mm weighted, 0 unconnected   (first fully routed board of the project)
+#
+# against 960 mm / 3 unconnected for the original through-hole positions. 0.5 it is: the longer
+# wirelength buys the channels the router actually needs.
+GAP = float(os.environ.get('GAP', 0.5))
+# net weights in the cost: GND and the rails are poured, so pulling them short buys little, while
+# the audio and core nets are the ones that have to be routed cleanly
+W_POWER, W_PRIORITY, W_NORMAL = 0.1, 2.5, 1.0
+
+
+def group_geometry(board, anchor, members):
+    """Courtyard boxes and pad offsets of a rigid group, at each of the four orientations.
+
+    Read from pcbnew rather than derived, so KiCad's rotate-then-mirror order and the flipped
+    footprints' B_CrtYd courtyards are handled by the same code that will place the result."""
+    fps = {f.GetReference(): f for f in board.GetFootprints()}
+    a = fps[anchor]
+    a0, rot0 = a.GetPosition(), a.GetOrientationDegrees()
+    home = {r: (fps[r].GetPosition(), fps[r].GetOrientationDegrees()) for r in members}
+    out = {}
+    for k in range(4):
+        for r in members:              # rigid-body rotate each member about the anchor
+            p, ro = home[r]
+            fps[r].SetPosition(pcbnew.VECTOR2I(p.x, p.y))
+            fps[r].SetOrientationDegrees(ro)
+            if k: fps[r].Rotate(a0, pcbnew.EDA_ANGLE(90 * k, pcbnew.DEGREES_T))
+        boxes, pads = [], []
+        for r in members:
+            f = fps[r]
+            for b in courtyards(f):
+                boxes.append((f.IsFlipped(), pcbnew.ToMM(b.GetLeft() - a0.x), pcbnew.ToMM(b.GetTop() - a0.y),
+                              pcbnew.ToMM(b.GetRight() - a0.x), pcbnew.ToMM(b.GetBottom() - a0.y)))
+            for pad in f.Pads():
+                n = pad.GetNetname()
+                if not n: continue
+                q = pad.GetPosition()
+                pads.append((n, pcbnew.ToMM(q.x - a0.x), pcbnew.ToMM(q.y - a0.y)))
+        offs = {r: (pcbnew.ToMM(fps[r].GetPosition().x - a0.x), pcbnew.ToMM(fps[r].GetPosition().y - a0.y),
+                    fps[r].GetOrientationDegrees(), fps[r].IsFlipped()) for r in members}
+        out[k] = (boxes, pads, offs)
+    for r in members:                  # put it back the way we found it
+        p, ro = home[r]
+        fps[r].SetPosition(p); fps[r].SetOrientationDegrees(ro)
+    return out, (pcbnew.ToMM(a0.x) - OX, pcbnew.ToMM(a0.y) - OY)
+
+
+def relax_placement(board, seconds=None, seed=None):
+    """Anneal the placement for wirelength, keeping every courtyard legal and inside the board."""
+    import random, time
+    seconds = RELAX_SECONDS if seconds is None else seconds
+    rng = random.Random(RELAX_SEED if seed is None else seed)
+
+    # groups: the core block moves as one, each decoupling cap rides with its op-amp
+    child = {c: ic for c, (ic, *_) in DECOUPLE.items()}
+    for r in CLUSTER:
+        if r != 'Q4': child[r] = 'Q4'
+    members = defaultdict(list)
+    for f in board.GetFootprints():
+        r = f.GetReference()
+        members[child.get(r, r)].append(r)
+
+    held = {'J1'} | set(ANCHOR)
+    geom, start = {}, {}
+    for a in members:
+        if a in held: continue
+        geom[a], start[a] = group_geometry(board, a, members[a])
+    names = sorted(geom)
+
+    # anything held is an obstacle and a set of fixed pads, not a variable
+    fps = {f.GetReference(): f for f in board.GetFootprints()}
+    fixed_boxes, fixed_net = [], defaultdict(list)
+    for a in held & set(members):
+        for r in members[a]:
+            f = fps[r]
+            for b in courtyards(f):
+                fixed_boxes.append((f.IsFlipped(), pcbnew.ToMM(b.GetLeft()) - OX, pcbnew.ToMM(b.GetTop()) - OY,
+                                    pcbnew.ToMM(b.GetRight()) - OX, pcbnew.ToMM(b.GetBottom()) - OY))
+            for pad in f.Pads():
+                if pad.GetNetname():
+                    q = pad.GetPosition()
+                    fixed_net[pad.GetNetname()].append((pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY))
+
+    # per group and orientation: net -> pad offsets, so a move only touches the nets it owns
+    pads_by_net = {a: [defaultdict(list) for _ in range(4)] for a in names}
+    for a in names:
+        for k in range(4):
+            for n, dx, dy in geom[a][k][1]: pads_by_net[a][k][n].append((dx, dy))
+    net_groups = defaultdict(set)
+    for a in names:
+        for n in pads_by_net[a][0]: net_groups[n].add(a)
+    weight = {n: (W_POWER if n in POWER else W_PRIORITY if n in PRIORITY else W_NORMAL)
+              for n in set(net_groups) | set(fixed_net)}
+
+    state = {a: (start[a][0], start[a][1], 0) for a in names}
+
+    def boxes_of(a):
+        x, y, k = state[a]
+        return [(s, x + x0, y + y0, x + x1, y + y1) for s, x0, y0, x1, y1 in geom[a][k][0]]
+
+    def hpwl(n):
+        xs = [p[0] for p in fixed_net.get(n, ())]; ys = [p[1] for p in fixed_net.get(n, ())]
+        for a in net_groups[n]:
+            x, y, k = state[a]
+            for dx, dy in pads_by_net[a][k][n]: xs.append(x + dx); ys.append(y + dy)
+        return (max(xs) - min(xs)) + (max(ys) - min(ys)) if xs else 0.0
+
+    def overlap(b1, b2):
+        if b1[0] != b2[0]: return 0.0      # different sides never collide
+        w = min(b1[3], b2[3]) - max(b1[1], b2[1]) + GAP
+        h = min(b1[4], b2[4]) - max(b1[2], b2[2]) + GAP
+        return w * h if w > 0 and h > 0 else 0.0
+
+    def off_board(b):
+        return (max(0.0, EDGE - b[1]) + max(0.0, EDGE - b[2])
+                + max(0.0, b[3] - (W - EDGE)) + max(0.0, b[4] - (H - EDGE)))
+
+    def clash_of(S):
+        """Every clash term that involves a group in S, counted once."""
+        tot = 0.0
+        for a in S:
+            for b1 in boxes_of(a):
+                tot += 50.0 * off_board(b1)
+                tot += sum(overlap(b1, b2) for b2 in fixed_boxes)
+            for c in names:
+                if c in S and c <= a: continue     # in-set pairs counted once, from the lower name
+                if c == a: continue
+                tot += sum(overlap(b1, b2) for b1 in boxes_of(a) for b2 in boxes_of(c))
+        return tot
+
+    PEN = 400.0
+    wl = {n: hpwl(n) for n in weight}
+    wire = sum(weight[n] * v for n, v in wl.items())
+    clash = clash_of(names)
+    cur = wire + PEN * clash
+    best, best_state = cur, dict(state)
+    start_wire = wire
+
+    t0, t1 = 6.0, 0.02
+    begin = time.time(); end = begin + seconds
+    n_moves = 0
+    while True:
+        left = end - time.time()
+        if left <= 0: break
+        T = t0 * (t1 / t0) ** (1.0 - left / seconds)
+        a = rng.choice(names)
+        m = rng.random()
+        if m < 0.78:
+            x, y, k = state[a]
+            span = 0.5 + 10.0 * (T / t0)
+            cand = {a: (round((x + rng.uniform(-span, span)) / GRID) * GRID,
+                        round((y + rng.uniform(-span, span)) / GRID) * GRID, k)}
+        elif m < 0.90:
+            x, y, k = state[a]
+            cand = {a: (x, y, rng.randrange(4))}
+        else:
+            b = rng.choice(names)
+            if b == a: continue
+            xa, ya, ka = state[a]; xb, yb, kb = state[b]
+            cand = {a: (xb, yb, ka), b: (xa, ya, kb)}
+
+        S = list(cand)
+        old = {r: state[r] for r in S}
+        touched = {n for r in S for n in pads_by_net[r][0]}
+        d_clash = -clash_of(S)
+        d_wire = -sum(weight[n] * wl[n] for n in touched)
+        state.update(cand)
+        d_clash += clash_of(S)
+        new_wl = {n: hpwl(n) for n in touched}
+        d_wire += sum(weight[n] * v for n, v in new_wl.items())
+        d = d_wire + PEN * d_clash
+        n_moves += 1
+        if d <= 0 or rng.random() < math.exp(-d / T):
+            cur += d; wire += d_wire; clash += d_clash
+            wl.update(new_wl)
+            if cur < best: best, best_state = cur, dict(state)
+        else:
+            state.update(old)
+
+    state = best_state
+    wl = {n: hpwl(n) for n in weight}
+    print(f'relax: {n_moves} moves in {seconds:.0f}s, wirelength {start_wire:.0f} -> '
+          f'{sum(weight[n] * v for n, v in wl.items()):.0f} (weighted mm), '
+          f'overlap {clash_of(names):.3f} mm^2')
+
+    # write the result back: anchor to its new spot, members to their stored offsets
+    for a in names:
+        x, y, k = state[a]
+        for r, (dx, dy, ro, flip) in geom[a][k][2].items():
+            f = fps[r]
+            if f.IsFlipped() != flip: f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+            f.SetOrientationDegrees(ro)
+            f.SetPosition(mm(x + dx, y + dy))
+    return clash_of(names)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-route', action='store_true')
@@ -241,7 +473,7 @@ def main():
     pw.SetViaDiameter(pcbnew.FromMM(0.8)); pw.SetViaDrill(pcbnew.FromMM(0.4))
     ns = ds.m_NetSettings
     ns.SetNetclass('Power', pw)
-    for n in POWER: ns.SetNetclassPatternAssignment(n, 'Power')
+    for n in sorted(POWER): ns.SetNetclassPatternAssignment(n, 'Power')  # sorted: keeps .kicad_pro diff-stable
 
     netobj = {}
     for name in nets:
@@ -281,6 +513,10 @@ def main():
             fp.SetPosition(mm(*PIN1))
         elif ref in PLACE:
             x, y, r = PLACE[ref]; fp.SetPosition(mm(x, y)); fp.SetOrientationDegrees(r)
+        elif not holes:
+            # a part the original board never had (R51, the TL431's upper divider leg): drop it in
+            # the middle, let place_free find it a legal spot and the relaxation carry it home
+            fp.SetPosition(mm(W / 2, H / 2)); auto.append(fp)
         else:
             cx = sum(q[0] for _, q in holes) / len(holes); cy = sum(q[1] for _, q in holes) / len(holes)
             dx, dy = NUDGE.get(ref, (0, 0))
@@ -312,12 +548,24 @@ def main():
             if any(box.Intersects(b) for b in courtyards(f)): place_free(board, f)
     legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER) | set(DECOUPLE))
     place_decoupling(board)            # follow the op-amps if legalize moved them
+    if RELAX:
+        # relax off the original positions: they are a reproduction of a through-hole layout, not
+        # a routable SMD one. Groups stay rigid, so the core block and the decoupling survive.
+        if relax_placement(board) > 1e-6:
+            legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER) | set(DECOUPLE))
+            place_decoupling(board)
 
     board.Save(PCB)
     print('placed', len([f for f in board.GetFootprints()]), 'footprints on', PCB)
 
     if args.no_route: return
     placed = open(PCB).read()         # placed, unrouted board
+    # Some DRC errors belong to the fixed geometry, not to the routing: J1's pads sit 0.2 mm from
+    # the board edge because it is an edge connector, and no router can fix that. Measuring the
+    # unrouted board gives the floor to score against - without it a perfect route still reads as
+    # 12 errors, `n == (0, 0)` never fires, and every run grinds through all six attempts.
+    floor = drc_score()[1]
+    print(f'unrouted board: {floor} DRC errors from the fixed geometry (the score to beat is 0)')
     best = None; r = None
     for attempt, threads in enumerate((1, 2, 1, 2, 1, 2)):
         open(PCB, 'w').write(placed)
@@ -344,7 +592,9 @@ def main():
         add_pours(board)
         board.Save(PCB)
         n = drc_score()
-        if n[0] and not n[1]: n = finish_last_mile()   # close stragglers with simple tracks
+        if n[0] and n[1] <= floor:                     # close stragglers with simple tracks
+            n = finish_last_mile(floor)
+        n = (n[0], max(0, n[1] - floor))               # score only the errors routing can fix
         log = [l for l in ((r.stdout + r.stderr) if r else '').splitlines()
                if 'could not be routed' in l or l.startswith('  Net ') or 'Auto-routing stage completed' in l]
         print(f'attempt {attempt + 1} (-mt {threads}, core {prerouted} seg): {n[0]} unconnected, {n[1]} DRC errors')
@@ -480,9 +730,12 @@ def drc_items():
 VIA_SETBACK = 1.0     # mm: how far off a track end the last-mile vias go
 
 
-def finish_last_mile():
+def finish_last_mile(floor=0):
     """Close remaining unconnected pairs with simple straight / L tracks (top, or bottom via
-    vias); keep a candidate only if it adds no DRC error. Returns the new (unconnected, errors)."""
+    vias); keep a candidate only if it adds no DRC error beyond `floor`, the error count the fixed
+    geometry carries on its own (J1's pads sit 0.2 mm from the board edge by design). Without that
+    allowance every candidate is rejected on this board and the fixer is dead code.
+    Returns the new (unconnected, errors), errors counted raw."""
     d = drc_items()
     for item in d.get('unconnected_items', []):
         a, b = item['items'][0], item['items'][1]
@@ -501,7 +754,7 @@ def finish_last_mile():
                 v.SetNet(net); v.SetWidth(pcbnew.FromMM(VIA)); v.SetDrill(pcbnew.FromMM(DRILL))
                 board.Add(v); board.Save(PCB)
                 dd = drc_items()
-                if sum(v2['severity'] == 'error' for v2 in dd['violations']) == 0 and \
+                if sum(v2['severity'] == 'error' for v2 in dd['violations']) <= floor and \
                         len(dd.get('unconnected_items', [])) < len(d.get('unconnected_items', [])):
                     print(f"last mile: via joins {a['description'][:40]} <-> {b['description'][:40]}")
                     ok = True; break
@@ -532,7 +785,7 @@ def finish_last_mile():
                 board.Save(PCB)
                 dd = drc_items()
                 errs = sum(v['severity'] == 'error' for v in dd['violations'])
-                if errs == 0 and len(dd.get('unconnected_items', [])) < len(d.get('unconnected_items', [])):
+                if errs <= floor and len(dd.get('unconnected_items', [])) < len(d.get('unconnected_items', [])):
                     print(f"last mile: {a['description'][:40]} <-> {b['description'][:40]} on {layer}")
                     ok = True; break
             if ok: break

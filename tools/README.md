@@ -78,7 +78,7 @@ thermal coupling).
 
 | Script | What it does |
 |---|---|
-| `make_pcb.py` | Builds `studer-vca.kicad_pcb`: 60.96 × 25 mm outline, J1 edge row at the original position, parts at their original positions (photo → board mm via the J1 holes), U4 anchored top-right overhanging the edge, 2 × 2 core cluster, overlap legalisation; routing per attempt = core/IN−/OUT/BIAS IN first, then the rest (+ continuation pass), GND pours both layers with island stitching, last-mile fixer; retries until DRC-clean. `--no-route` for placement only |
+| `make_pcb.py` | Builds `studer-vca.kicad_pcb`: 60.25 × 24.30 mm outline, J1 edge row at the original position, parts seeded at their original positions (photo → board mm via the J1 holes), 2 × 2 core cluster, overlap legalisation, then **placement relaxation** (simulated annealing for wirelength, `RELAX=0` to keep the original spots); routing per attempt = core/IN−/OUT/BIAS IN first, then the rest (+ continuation pass), GND pours both layers with island stitching, last-mile fixer; retries until DRC-clean. `--no-route` for placement only |
 | `fab.py` | Gerbers + Excellon (origin = board bottom-left), zip, JLC CPL (SMD only), BOM |
 
 Typical runs:
@@ -101,6 +101,9 @@ Things that cost time once and should not cost it twice.
 
 - KiCad applies **mirror after rotation** — `mirror y` at rot 90 swaps a BJT's C/E in place.
 - `PWR_FLAG` lives in the `power` library but must never be treated as a net name.
+- `sch_redraw.py`'s `BUILD` table holds symbols the sheets do not carry: U4 (the TL431 shunt
+  reference) and R51 (its upper divider leg). They are rebuilt from that table on every run, with
+  fixed UUIDs, and the library symbol is pulled straight out of KiCad's `Reference_Voltage`.
 - `sch_redraw.py` rewrites all four sub-sheets from its layout tables, so hand edits to the sheets
   are lost on the next run. After changing a symbol by hand, either stop using it or port the change
   into its tables. It refuses a pin tip lying inside a wire unless the pin is listed in `tee_pins`.
@@ -135,6 +138,30 @@ Things that cost time once and should not cost it twice.
   OOM-killed on a 22 GB machine, hence `-Xmx1536m` and at most 2 threads.
 - Locking the stage-1 core routing before stage 2 was tried and is much worse (88–126 DRC errors):
   freerouting cannot move locked tracks and routes into them.
+- **Placement is the lever, not track width.** Parts at their original through-hole positions left
+  freerouting 3–26 links short every run: those positions were chosen when component leads did the
+  routing, and they are a poor SMD placement. `relax_placement()` anneals position and orientation,
+  keeping rigid the two arrangements that exist for electrical reasons — the common-centroid core
+  block, and each decoupling cap under its op-amp's supply pin.
+- **But wirelength alone is the wrong objective — spacing is what routes.** Same annealer, same
+  seed, only `GAP` (the margin held between courtyards) changed:
+
+  | placement | weighted wirelength | unconnected |
+  |---|---|---|
+  | original through-hole spots | 960 mm | 3 |
+  | relaxed, `GAP` 0.15 | **600 mm** | 9 |
+  | relaxed, `GAP` 0.5 | 685 mm | **0** |
+
+  The tightest placement is the worst to route. Every failure in the 0.15 run was a *via drop* — an
+  F.Cu and a B.Cu track on the same net that could not be joined because a 0.6 mm via had nowhere
+  to land — and 8 of the 9 were core nets. Packing for wirelength closes exactly the channels the
+  router needs. `GAP` defaults to 0.5; `CLUSTER_PITCH` is the same knob inside the core block.
+- **Score DRC against the unrouted board, not against zero.** J1's pads sit 0.2 mm from the board
+  edge because it is an edge connector, so every board carries 12 `copper_edge_clearance` errors
+  no router can fix. Two things quietly depended on that count being zero: the `n == (0, 0)` early
+  exit never fired, so a run ground through all six attempts even after a perfect route, and
+  `finish_last_mile()` rejected every candidate it tried (`errs == 0`), making it dead code on this
+  board. Both now compare against the floor measured before routing.
 - `kicad-cli pcb drc --refill-zones --save-board` is the reliable way to get filled zones into the
   file.
 

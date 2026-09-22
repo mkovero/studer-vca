@@ -6,7 +6,9 @@
   production/cpl_jlc.csv        pick-and-place (Designator, Mid X, Mid Y, Layer, Rotation)
   production/bom_jlc.csv        (from tools/jlc_bom.py)
 
-THT parts (J1 edge pins, U4 TO-92) are left out of the CPL: hand-solder.
+J1 (the edge pin row) is left out of the CPL: hand-solder. It is the only one left - U4 was a
+TO-92 78L62 until the TL431 swap, so every part on the board except the connector is now placed
+by machine.
 JLC's rotation convention differs from KiCad's for some packages; check the
 part preview in JLC's order page (SOT-23 / SOT-363 / SOIC most often need it).
 """
@@ -15,7 +17,7 @@ import csv, os, shutil, subprocess, tempfile, zipfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PCB = os.path.join(HERE, 'studer-vca.kicad_pcb')
 OUT = os.path.join(HERE, 'production')
-HAND = {'J1', 'U4'}
+HAND = {'J1'}
 
 
 def run(*a): subprocess.run(['kicad-cli', *a], check=True, capture_output=True)

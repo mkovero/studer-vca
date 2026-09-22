@@ -14,7 +14,7 @@ Choices (stock/basic status checked against JLC's catalogue, Sept 2026):
   Q1,Q3,Q12,Q13  BC817-40, Q2 BC807-40 (SOT-23; BC337/BC327 equivalents)
   U1, U3      NJM4580E: JRC's successor to the 4559 (no 4559 at JLC)
   U2          TL072CDT (original part; kept until BIAS OUT/THD are understood - README.md, open question 4)
-  U4          LM78L62ACZ TO-92 - no 6.2 V 78L in SMD/at JLC; hand-solder
+  U4          CJ431 SOT-23 shunt reference (was LM78L62ACZ TO-92); R51/R47 set the voltage
   J1          project footprint: 22-position 2.54 mm edge row, pins 1-6 and
               17-22 fitted (the Studer module pin-out)
 
@@ -80,8 +80,11 @@ PARTS = {  # ref -> (value, footprint, LCSC, MPN, note)
            'orig. RC4559; 4580 is its JRC successor'),
     'U2': ('TL072', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'C6961', 'TL072CDT',
            'original part (JLC basic); kept over the OPA1642 for now, see README.md open question 4'),
-    'U4': ('LM78L62ACZ', 'Package_TO_SOT_THT:TO-92_Inline', '', 'LM78L62ACZ',
-           'no 6.2 V 78L at JLC: hand-solder TO-92 (L78L06 SOT-89 would give 6.0 V)'),
+    # superseded 2026-09-22: U4 is a TL431-class shunt reference in SOT-23 (CJ431, LCSC C3113,
+    # JLC basic), with R51/R47 setting the voltage. sch_redraw.py's BUILD table is what actually
+    # makes that symbol now; this entry is kept for the record, like the other later part changes.
+    'U4': ('CJ431', 'Package_TO_SOT_SMD:SOT-23', 'C3113', 'CJ431',
+           'shunt reference, TL432 SOT-23 pinout (1 REF, 2 K, 3 A) - see sch_redraw.py BUILD'),
     'J1': ('Studer edge 1-6/17-22', 'studer-vca:Studer_Edge_12of22_P2.54mm', '', '',
            'module pins 1-6, 17-22 on 2.54 mm'),
 }

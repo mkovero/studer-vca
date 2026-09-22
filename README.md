@@ -204,15 +204,29 @@ explanation.
   750 R only 1 % in 0805), C1/C2 10 n C0G 0805 (originally film), C3 220 p C0G; the core becomes
   BCM847BS (Q4 = Q4+Q8, Q6 = Q6+Q10) and BCM857BS (Q5 = Q5+Q9, Q7 = Q7+Q11), each dual holding one
   gain loop's mirror devices on a single die; Q1/Q3/Q12/Q13 BC817-40, Q2 BC807-40; U1/U3 NJM4580E
-  (no 4559 at JLC); U2 TL072; U4 LM78L62ACZ in TO-92, hand-soldered (no 6.2 V 78L in SMD, and an
-  L78L06 in SOT-89 would give 6.0 V); J1 uses the project footprint `Studer_Edge_12of22_P2.54mm`.
+  (no 4559 at JLC); U2 TL072; **U4 a CJ431 shunt reference in SOT-23** with R51/R47 setting the
+  voltage (was an LM78L62ACZ in TO-92 — see *The reference becomes a shunt* below); J1 uses the
+  project footprint `Studer_Edge_12of22_P2.54mm`.
 - **Decoupling** (added 2026-09-20): C4–C9, 100 nF X7R 0805, one per op-amp supply pin — C4/C5 on
   U1, C6/C7 on U2, C8/C9 on U3. Each sits on the back directly under its op-amp, one pad by the
   supply pin and the other in the B.Cu ground pour. The original board has none at all.
-- **Only the decoupling caps are JLC basic parts**; every other line is extended stock.
-- **PCB layout**: parts sit at their original positions; U4 keeps its top-right spot with the body
-  over the board edge as on the original; the matched pairs form a 2 × 2 common-centroid cluster
-  (NPN pairs on one diagonal, top half above bottom half, 4 mm pitch); core, IN−, OUT and BIAS IN
+- **JLC basic parts**: the decoupling caps and U4 (C3113). Every other line is extended stock.
+- **J1 is the only hand-soldered part.** U4 was the other one until the TL431 swap, so the board is
+  now fully machine-assembled apart from the edge pin row.
+- **PCB layout — placement is relaxed, not reproduced.** Parts are *seeded* at their original
+  positions and then annealed (`relax_placement()` in `tools/make_pcb.py`; `RELAX=0` restores the
+  old behaviour). The original spots are a faithful reproduction of a through-hole layout, but a
+  poor SMD placement — they were chosen when component leads did much of the routing — and
+  freerouting finished 3–26 links short from them on every run. **The relaxed placement routes
+  completely: 0 unconnected**, the first full route of the project. The cost function is weighted
+  wirelength *plus a spacing margin*, and the margin turned out to matter more — optimising
+  wirelength alone gave a shorter board (600 mm vs 685) that routed *worse* (9 unconnected vs 0),
+  because packing parts tight leaves a 0.6 mm via nowhere to land. See `tools/README.md`.
+  Two arrangements stay rigid because they exist for electrical reasons: the matched pairs form a
+  2 × 2 common-centroid cluster
+  (NPN pairs on one diagonal, top half above bottom half, 4 mm pitch), and each decoupling cap
+  rides under its op-amp's supply pin. J1 is fixed. Positions snap to 0.25 mm and orientations to
+  90°, so the result still reads as a tidy board. Core, IN−, OUT and BIAS IN
   are routed first on a clear board; GND is poured on both layers (SMD solid, THT thermal, floating
   islands removed) with stitching vias; rules are 0.2 mm signal / 0.127 mm clearance / 0.3 mm
   supplies, with board minimums at the fab's standard process (0.1 mm track, 0.2 mm hole clearance).
@@ -444,7 +458,11 @@ measured, with the measurements themselves ranging over half a volt during the s
 were wrong in the same direction:
 
 - **U4 puts out 6.0 V**, not the nominal 6.2 V (in spec: −5 % is 5.89 V). REF± scales at about
-  +0.69 V per volt of regulator output.
+  **+3.45 V per volt** of reference output — the 0.2 V shortfall is the 0.69 V between the two rows
+  of the table below. (An earlier draft of this paragraph read "+0.69 V per volt", which is the
+  same number with the wrong divisor; the tables and every figure elsewhere use 3.45 V/V.) The
+  sensitivity is why the TL431 divider below is quoted to three figures: it is what decides
+  whether the references match this module or the design.
 - **REF± moves ~39 mV/°C** — 0.4 %/°C — because the Q12/Q13 current source is Vbe-referenced and
   nothing compensates it. ngspice solves at 27 °C; the module self-heats to roughly 45–50 °C on
   ~0.7 W in a small potted package.
@@ -463,6 +481,68 @@ against a warm module.
 R50 and R36/R37, so the core's standing bias current drifts as the module warms. Bench readings are
 only comparable once it has settled, which is why REF+ read 9.92, 10.193 and 10.426 V at three
 points in one session.
+
+### The reference becomes a shunt: U4 is now a TL431 (2026-09-22)
+
+U4 was the last through-hole part — an LM78L62ACZ in TO-92, hand-soldered because there is no 6.2 V
+78L in SMD at JLC. Replacing it with a **TL431-class shunt reference in SOT-23** makes the board
+fully machine-assembled apart from the edge pin row, and makes the reference adjustable by resistor
+instead of by part number.
+
+**Topology.** The series regulator becomes a shunt. R40 (3.6 k, unchanged) now feeds the cathode
+node directly from +15 V; U4's anode sits on −15 V; R51 (new, 14.7 k) and R47 (10 k, which used to
+preload the regulator's input) divide the cathode back to the REF pin:
+
+> V(K,A) = 2.495 × (1 + R51/R47) + I_ref × R51 = 2.495 × 2.47 + 2 µA × 14.7 k = **6.192 V**
+
+The 2 µA reference input current is worth carrying: through R51 it adds 29 mV, which at this
+divider impedance is about half the term's tolerance. (The model reads 6.195 V — its error
+amplifier needs ~1 mV of overdrive to sink 5 mA, where the real part's gain is high enough that
+V_ref stays at its spec value. 3 mV on 6.2 V, against a ±0.5 % part.)
+
+**Built to the nominal 6.2 V, not to this unit's 6.0 V.** The board follows Studer's design value
+rather than the aged 78L62 in the module on the bench, which measures 6.0 V — well inside the
+part's ±5 % but 0.2 V low. Because REF± follows U4 at 3.45 V/V, the references land ~0.67 V above
+that module's: **expected, not an error**, and worth remembering when a new board is compared
+against the bench tables in this document. A TL431 at ±0.5 % and 50 ppm/°C holds the nominal far
+better than the original ever did. **R51 = 14.0 k reproduces the bench unit's 6.0 V** if a build
+should ever match it instead; nothing else changes.
+
+Worth noting: at 45 °C the nominal build models REF+ at 10.445 V, which sits right on the warm
+bench readings (9.92 / 10.193 / 10.426 V across one session) — closer than the 6.0 V build is.
+
+**The pinout is the one thing that can kill the board.** The JLC basic part is a **CJ431**
+(LCSC **C3113**, SOT-23, ±0.5 %, 50 ppm/°C), and its datasheet (JCET, Oct 2017, p. 1) gives SOT-23
+as **1 REF, 2 CATHODE, 3 ANODE** — the *TL432* pinout, despite the "431" in the name. The same
+vendor's CD431 in SOT-23 uses the TL431 order. TI's TL431 and TL432 are electrically identical and
+differ only in the DBV/DBZ/PK pinouts. So the schematic symbol is
+`Reference_Voltage:**TL432DBZ**`, not `TL431DBZ`. Fitting a TL431-pinout part to this footprint
+would put the R40 feed on REF and leave the cathode floating. **Check the pin table of whatever
+part is actually ordered, not its name.**
+
+**Numbers, from the model** (`tools/sim/gen_spice.py`, smd build):
+
+| | 78L62 (old) | TL431 (new) |
+|---|---|---|
+| V(U4) | 6.000 V | **6.192 V** (nominal 6.2; 6.195 in the model) |
+| REF+ @ 27 °C | 9.070 V | 9.744 V |
+| REF+ @ 45 °C | 9.771 V | 10.445 V |
+| cathode / quiescent current | ~3 mA quiescent | 5.18 mA sunk at ±15 V |
+| +15 V rail draw | — | **+1.4 mA** (R40 now sees the full rail-to-cathode drop) |
+| line regulation, ±15 V ±10 % | ~1–2 mV | **0.2 mV** |
+
+Shunt current stays between 4.35 mA (±13.5 V) and 6.01 mA (±16.5 V), comfortably inside the part's
+1–100 mA window, and dissipation is ~32 mW in a SOT-23 (≈7 °C rise). The CV law, bias points and
+gain slope are unchanged to within 0.03 dB; REF± rises 0.67 V, which is exactly the 3.45 V/V
+sensitivity applied to the 195 mV difference in U4, and is the intended move to nominal.
+
+**What this does *not* fix.** The ~39 mV/°C drift of REF± is set by the Vbe-referenced Q12/Q13
+current source, not by U4, so a 50 ppm/°C reference does not remove it. What it does remove is
+U4's own ±5 % initial tolerance and its ~1 mV/°C contribution.
+
+**Do not put 1–100 nF across the cathode.** A TL431 is unstable into capacitive loads in roughly
+that decade. There is no cap on this node and none should be added; if one is ever needed for
+noise, it has to be ≥ 10 µF, on the stable side of the curve.
 
 ### The bias network: R38/R39 return to REF−, not to each other (2026-09-21)
 

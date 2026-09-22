@@ -140,7 +140,7 @@ def module_deck(build):
             L.append(f'X{ref}B {n("5")} {n("6")} {n("8")} {n("4")} {n("7")} {m}')
         elif ref == 'U4':
             fn = {f.split('_')[0]: n for n, f in P.values()}
-            L.append(f'XU4 {fn["VO"]} {fn["GND"]} {fn["VI"]} REG78L62')
+            L.append(f'XU4 {fn["K"]} {fn["A"]} {fn["REF"]} TL431')
         else:
             raise ValueError(ref)
     return j1, L
@@ -151,15 +151,19 @@ HEADER = f'''.include {MODELS}/bjt_used.lib
 .include {MODELS}/tl072.mod
 .include {MODELS}/OPA164x.LIB
 .model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100 IBV=100u)
-* 78L62: measured at 6.0 V above its GND pin on the working module (nominal 6.2, -5 % is 5.89, so
-* in spec), ~1.7 V dropout, 3 mA quiescent, input current = output current + quiescent. REF+- is
-* about +0.69 V per volt here, so this value matters.
-.subckt REG78L62 VO GND VI
-B1 int GND V=min(6.0, max(0, V(VI,GND)-1.7))
-Vs int int2 0
-Rreg int2 VO 0.3
-F1 VI GND Vs 1
-Iq VI GND 3m
+* U4 is a TL431-class shunt reference (CJ431, SOT-23) replacing the original TO-92 78L62 series
+* regulator. The cathode sinks whatever current holds V(REF,A) at 2.495 V, so the reference is
+* set by R51/R47 instead of by the part number: V(K,A) = 2.495 (1 + R51/R47) + Iref*R51.
+* An exponential output stage - the real part is an error amp into an open-collector NPN - keeps
+* the model smooth and one-quadrant, so it cannot source current and never fights the DC solver.
+* The gain gives ~1 mV of reference movement per decade of cathode current, i.e. a dynamic
+* impedance well under the real 0.2 ohm; both are negligible against the 3.6 k feed resistor.
+* Iref is the 2 uA reference input current, which through R51 lifts V(K,A) by about 30 mV - the
+* one datasheet parasitic large enough to matter at this divider impedance.
+.subckt TL431 K A REF
+Bk K A I = 1e-9*exp(min(max(15460*(v(REF,A)-2.495), -50), 20))
+Iref REF A 2u
+Rka K A 100Meg
 .ends
 '''
 
