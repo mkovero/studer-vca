@@ -19,9 +19,9 @@ x = 4.0 mm, pad row 1.0 mm above the bottom edge. Run with KiCad's python
 tools/ref_alias.csv.
 
   python3 tools/make_pcb.py [--no-route]
-  RELAX=0 / RELAX_SECONDS=60 / RELAX_SEED=... tune the placement relaxation
+  RELAX=0 / RELAX_MOVES=230000 / RELAX_SEED=... tune the placement relaxation
 """
-import argparse, csv, json, math, os, subprocess, sys, tempfile
+import argparse, csv, json, math, os, re, shutil, subprocess, sys, tempfile
 from collections import defaultdict
 import pcbnew
 
@@ -39,6 +39,14 @@ FR_ENV = dict(os.environ, JAVA_TOOL_OPTIONS=os.environ.get('JAVA_TOOL_OPTIONS', 
 FR_TIMEOUT = int(os.environ.get('FR_TIMEOUT', 5400))
 FR_PASSES = os.environ.get('FR_PASSES', '100')
 FPLIB = '/usr/share/kicad/footprints'
+# KiCadRoutingTools (github.com/drandyhaas/KiCadRoutingTools, installed in its own venv with the
+# Rust core built from source). A grid A* router that reads and writes .kicad_pcb directly: no
+# DSN/SES round trip, deterministic, and it routes this board in ~20 s where freerouting takes
+# 5-15 min an attempt. ROUTER=freerouting keeps the old path.
+KRT = os.environ.get('KRT', '/home/mui/src/KicadRoutingTools')
+ROUTER = os.environ.get('ROUTER', 'krt' if os.path.exists(os.path.join(KRT, 'py_router', 'route.py'))
+                        else 'freerouting')
+KRT_GRID = os.environ.get('KRT_GRID', '0.05')   # 0.1 left pour islands and a starved thermal
 
 # Calipered on the working module 2026-09-21/22: 60.25 x 24.30 mm, pad row centre 1.0 mm above the
 # bottom edge, pin 1 centre 4.0 mm from the left edge, last pad 2.80 mm from the right edge, pitch
@@ -102,7 +110,10 @@ def schematic_netlist():
     comps = {}
     for c in find(find(t, 'components')[0], 'comp'):
         fields = {f[1][1]: (f[2] if len(f) > 2 else '') for f in find(find(c, 'fields')[0], 'field')} if find(c, 'fields') else {}
-        comps[val(c, 'ref')] = dict(value=val(c, 'value'), fp=val(c, 'footprint'), fields=fields)
+        sp = find(c, 'sheetpath')
+        sheet = (val(sp[0], 'names') if sp else '/').strip('/').split('-')[0] or '?'
+        comps[val(c, 'ref')] = dict(value=val(c, 'value'), fp=val(c, 'footprint'), fields=fields,
+                                    sheet=sheet)
     nets = {}
     for n in find(find(t, 'nets')[0], 'net'):
         nets[val(n, 'name')] = [(val(p, 'ref'), val(p, 'pin')) for p in find(n, 'node')]
@@ -305,7 +316,10 @@ def place_free(board, fp, step=0.25, margin=0.15):
 # cap under its op-amp's supply pin. Geometry is read out of pcbnew once per group per orientation
 # and the search then runs in plain Python, which is what makes a few hundred thousand moves cheap.
 RELAX = os.environ.get('RELAX', '1') == '1'
-RELAX_SECONDS = float(os.environ.get('RELAX_SECONDS', 45))
+# A fixed number of moves, not a time budget. The time budget made the result depend on machine
+# load - two runs with the same seed, one sharing the CPU with another router, gave 835 mm and
+# 907 mm of wirelength and routed 3 and 13 links short. Same seed, same inputs -> same board now.
+RELAX_MOVES = int(os.environ.get('RELAX_MOVES', 230000))
 RELAX_SEED = int(os.environ.get('RELAX_SEED', 20260922))
 GRID = 0.25            # mm: positions snap to this, which keeps the result tidy to the eye
 EDGE = 0.4             # mm: keep courtyards this far inside the outline
@@ -322,6 +336,35 @@ GAP = float(os.environ.get('GAP', 0.5))
 # net weights in the cost: GND and the rails are poured, so pulling them short buys little, while
 # the audio and core nets are the ones that have to be routed cleanly
 W_POWER, W_PRIORITY, W_NORMAL = 0.1, 2.5, 1.0
+
+# --- structure -------------------------------------------------------------------------------
+# Wirelength alone has no notion of order, and it shows: op-amps at three different heights, the
+# core block off-centre, passives at arbitrary y. The original is a hand-laid Studer board - parts
+# on rows, devices square to the board, each stage in its own area - so the structure is imposed
+# here and the annealer optimises inside it rather than being asked to discover it.
+#
+#   * every part centre lands on a horizontal lane, which gives rows instead of scatter
+#   * U1, U2, U3 and the matched-pair core all sit on one axis lane, so they line up
+#   * the core block is pinned to the centre of the board
+#   * each schematic sheet gets an x band, left to right in signal order: A CV in, B input/bias,
+#     C log core, D references. That also matches the connector - pins 1-6 (CV, IN, BIAS) are at
+#     the left end of the row and 17-22 (OUT, REF, supplies) at the right.
+STRUCTURE = os.environ.get('STRUCTURE', '1') == '1'
+LANE_PITCH, LANE_Y0, LANE_N = 2.5, 2.0, 8      # rows at 2.0, 4.5, ... 19.5 mm
+AXIS_LANE = 3                                  # the lane U1/U2/U3 and the core share
+BLOCK_SPAN = {'A': (0.00, 0.20), 'B': (0.20, 0.44), 'C': (0.44, 0.76), 'D': (0.76, 1.00)}
+W_BLOCK = 40.0           # cost per mm that a part strays outside its sheet's x band
+# Which block each op-amp belongs to. Their x is pinned to that band's centre rather than left to
+# the search: at W_BLOCK = 4 the annealer cheerfully swapped U1 and U2 between blocks, and three
+# op-amps evenly spread along one row is the look this board is after anyway.
+AXIS_BLOCK = {'U1': 'A', 'U2': 'B', 'U3': 'D'}
+AXIS_REFS = ('U1', 'U2', 'U3')
+# Orientations a group may take when STRUCTURE is on. Two-pin passives are held horizontal: 0 and
+# 180 are the same silhouette, so this costs nothing but makes every row read as a row. The core
+# block is pinned square - it is a rigid group, and at 90 degrees its centre no longer sits where
+# pinning the anchor puts it, which is how it ended up 4 mm off the board centre.
+ROTS_PASSIVE = (0, 180)
+PIN_ROT = {'Q4': 0}
 
 
 def group_geometry(board, anchor, members):
@@ -360,10 +403,10 @@ def group_geometry(board, anchor, members):
     return out, (pcbnew.ToMM(a0.x) - OX, pcbnew.ToMM(a0.y) - OY)
 
 
-def relax_placement(board, seconds=None, seed=None):
+def relax_placement(board, sheet_of=None, moves=None, seed=None):
     """Anneal the placement for wirelength, keeping every courtyard legal and inside the board."""
     import random, time
-    seconds = RELAX_SECONDS if seconds is None else seconds
+    moves = RELAX_MOVES if moves is None else moves
     rng = random.Random(RELAX_SEED if seed is None else seed)
 
     # groups: the core block moves as one, each decoupling cap rides with its op-amp
@@ -376,6 +419,16 @@ def relax_placement(board, seconds=None, seed=None):
         members[child.get(r, r)].append(r)
 
     held = {'J1'} | set(ANCHOR)
+    # group_geometry() records each member's orientation as it finds it, and the annealer's k is a
+    # rotation *on top of* that. The seed places two-terminal parts along their original lead axis,
+    # so "k = 0" meant "however this part happened to be seeded" - which is why holding passives to
+    # k in (0, 180) still left a third of them standing vertically. Normalise first, then capture.
+    if STRUCTURE:
+        for f in board.GetFootprints():
+            r = f.GetReference()
+            if r[0] in 'RC' and r not in DECOUPLE and len(members.get(r, ())) == 1:
+                f.SetOrientationDegrees(0)
+
     geom, start = {}, {}
     for a in members:
         if a in held: continue
@@ -385,7 +438,7 @@ def relax_placement(board, seconds=None, seed=None):
     # anything held is an obstacle and a set of fixed pads, not a variable
     fps = {f.GetReference(): f for f in board.GetFootprints()}
     hard_fixed, silk_fixed, fixed_net = [], [], defaultdict(list)
-    for a in held & set(members):
+    for a in sorted(held & set(members)):
         for r in members[a]:
             f = fps[r]
             # courtyards, plus the silkscreen legends, which parts must also stay off
@@ -409,9 +462,97 @@ def relax_placement(board, seconds=None, seed=None):
     for a in names:
         for n in pads_by_net[a][0]: net_groups[n].add(a)
     weight = {n: (W_POWER if n in POWER else W_PRIORITY if n in PRIORITY else W_NORMAL)
-              for n in set(net_groups) | set(fixed_net)}
+              for n in sorted(set(net_groups) | set(fixed_net))}   # sorted: sum order is fixed
 
-    state = {a: (start[a][0], start[a][1], 0) for a in names}
+    # ---- structure: lanes, the shared axis, pinned anchors, per-sheet x bands
+    lanes = [LANE_Y0 + i * LANE_PITCH for i in range(LANE_N)] if STRUCTURE else []
+    axis_y = lanes[AXIS_LANE] if STRUCTURE else None
+    sheet_of = sheet_of or {}
+    band = {}          # group -> (x_lo, x_hi) it should stay inside
+    pin = {}           # group -> (x or None, y or None), in anchor coordinates
+    if STRUCTURE:
+        for a in names:
+            s = sheet_of.get(a)
+            if s in BLOCK_SPAN:
+                lo, hi = BLOCK_SPAN[s]
+                band[a] = (lo * W, hi * W)
+        for a in AXIS_REFS:                             # op-amps share one row, one per block
+            if a not in names: continue
+            lo, hi = BLOCK_SPAN[AXIS_BLOCK[a]]
+            half = max(bx[3] - bx[1] for bx in geom[a][0][0]) / 2
+            x = min(max((lo + hi) / 2 * W, half + EDGE), W - half - EDGE)
+            pin[a] = (round(x / GRID) * GRID, axis_y)
+        if 'Q4' in names:
+            # the matched-pair block is the heart of the circuit: centre it on the board. Q4 sits
+            # one half-pitch left of and above the cluster centre, so the anchor is offset by that.
+            # Only true while the block stays square, which is why PIN_ROT holds it at 0.
+            h = CLUSTER_PITCH / 2
+            pin['Q4'] = (W / 2 - h, axis_y - h)
+
+    def rots(g):
+        """Orientations group g may take."""
+        if g in PIN_ROT: return (PIN_ROT[g],)
+        if STRUCTURE and len(members[g]) == 1 and g[0] in 'RC': return ROTS_PASSIVE
+        # the three op-amps lie the same way, or the row stops reading as a row (U3 came out at 90)
+        if STRUCTURE and g in AXIS_REFS: return (0, 180)
+        return (0, 90, 180, 270)
+
+    def snap_lane(y):
+        return min(lanes, key=lambda v: abs(v - y)) if lanes else y
+
+    state = {}
+    for a in names:
+        x, y = start[a]
+        px, py = pin.get(a, (None, None))
+        state[a] = (px if px is not None else round(x / GRID) * GRID,
+                    py if py is not None else snap_lane(y),
+                    [i for i in range(4) if i * 90 in rots(a)][0])
+
+    if STRUCTURE:
+        # Constructive seed: fill each sheet's band row by row before annealing. Annealing alone
+        # cannot move a part across the board once everything is packed - the proposal span is a
+        # few mm and every intermediate position overlaps something - so a part that starts in the
+        # wrong block stays there. Q12 sat 24 mm outside its band through 160k moves for exactly
+        # that reason. Starting inside the floorplan leaves the search only local work to do.
+        def extent(g, k=0):
+            bx = geom[g][k][0]
+            return (max(b[3] for b in bx) - min(b[1] for b in bx),
+                    max(b[4] for b in bx) - min(b[2] for b in bx))
+
+        taken = []                                  # (x_lo, x_hi, y_lo, y_hi) already committed
+        for g in pin:
+            w, h = extent(g, state[g][2])
+            x, y = state[g][0], state[g][1]
+            taken.append((x - w / 2, x + w / 2, y - h / 2, y + h / 2))
+
+        rows = sorted(lanes, key=lambda v: abs(v - axis_y))     # fill outward from the axis row
+        cursor = {}
+        for g in sorted((n for n in names if n not in pin),
+                        key=lambda n: -extent(n)[0]):           # widest first packs tighter
+            w, h = extent(g)
+            lo, hi = band.get(g, (0.0, W))
+            for ln in rows:
+                x = max(cursor.get(ln, lo + w / 2), lo + w / 2)
+                for _ in range(len(taken) + 1):                 # step past anything already there
+                    hit = next((r for r in taken
+                                if x - w / 2 - GAP < r[1] and x + w / 2 + GAP > r[0]
+                                and ln - h / 2 - GAP < r[3] and ln + h / 2 + GAP > r[2]), None)
+                    if hit is None: break
+                    x = hit[1] + w / 2 + GAP
+                if x + w / 2 <= min(hi + 2.0, W - EDGE):
+                    state[g] = (round(x / GRID) * GRID, ln, state[g][2])
+                    taken.append((x - w / 2, x + w / 2, ln - h / 2, ln + h / 2))
+                    cursor[ln] = x + w / 2 + GAP
+                    break
+            else:                                               # band full: clamp, let the anneal sort it
+                state[g] = (round(min(max(state[g][0], lo + w / 2), hi - w / 2) / GRID) * GRID,
+                            snap_lane(state[g][1]), state[g][2])
+
+    def block_cost(a, x):
+        """How far this group's anchor strays outside its sheet's x band."""
+        if a not in band: return 0.0
+        lo, hi = band[a]
+        return max(0.0, lo - x) + max(0.0, x - hi)
 
     def boxes_of(a):
         x, y, k = state[a]
@@ -464,43 +605,54 @@ def relax_placement(board, seconds=None, seed=None):
     wl = {n: hpwl(n) for n in weight}
     wire = sum(weight[n] * v for n, v in wl.items())
     clash = clash_of(names)
-    cur = wire + PEN * clash
+    cur = wire + PEN * clash + W_BLOCK * sum(block_cost(a, state[a][0]) for a in names)
     best, best_state = cur, dict(state)
     start_wire = wire
 
     t0, t1 = 6.0, 0.02
-    begin = time.time(); end = begin + seconds
+    begin = time.time()
     n_moves = 0
-    while True:
-        left = end - time.time()
-        if left <= 0: break
-        T = t0 * (t1 / t0) ** (1.0 - left / seconds)
+    while n_moves < moves:
+        T = t0 * (t1 / t0) ** (n_moves / moves)
         a = rng.choice(names)
         m = rng.random()
-        if m < 0.78:
+
+        def place(g, x, y, k):
+            """A candidate for group g, honouring its pinned coordinates and the lane grid."""
+            px, py = pin.get(g, (None, None))
+            return (px if px is not None else round(x / GRID) * GRID,
+                    py if py is not None else (snap_lane(y) if STRUCTURE else round(y / GRID) * GRID),
+                    k)
+
+        if m < 0.60:                              # slide along the row
             x, y, k = state[a]
             span = 0.5 + 10.0 * (T / t0)
-            cand = {a: (round((x + rng.uniform(-span, span)) / GRID) * GRID,
-                        round((y + rng.uniform(-span, span)) / GRID) * GRID, k)}
+            cand = {a: place(a, x + rng.uniform(-span, span), y, k)}
+        elif m < 0.78:                            # hop to another row
+            x, y, k = state[a]
+            y2 = rng.choice(lanes) if STRUCTURE else y + rng.uniform(-6, 6)
+            cand = {a: place(a, x + rng.uniform(-2, 2), y2, k)}
         elif m < 0.90:
             x, y, k = state[a]
-            cand = {a: (x, y, rng.randrange(4))}
+            cand = {a: place(a, x, y, rng.choice([i for i in range(4) if i * 90 in rots(a)]))}
         else:
             b = rng.choice(names)
             if b == a: continue
             xa, ya, ka = state[a]; xb, yb, kb = state[b]
-            cand = {a: (xb, yb, ka), b: (xa, ya, kb)}
+            cand = {a: place(a, xb, yb, ka), b: place(b, xa, ya, kb)}   # each keeps its own rot
 
         S = list(cand)
         old = {r: state[r] for r in S}
-        touched = {n for r in S for n in pads_by_net[r][0]}
+        touched = sorted({n for r in S for n in pads_by_net[r][0]})   # fixed order, fixed float sums
         d_clash = -clash_of(S)
         d_wire = -sum(weight[n] * wl[n] for n in touched)
+        d_block = -sum(block_cost(r, state[r][0]) for r in S)
         state.update(cand)
         d_clash += clash_of(S)
+        d_block += sum(block_cost(r, state[r][0]) for r in S)
         new_wl = {n: hpwl(n) for n in touched}
         d_wire += sum(weight[n] * v for n, v in new_wl.items())
-        d = d_wire + PEN * d_clash
+        d = d_wire + PEN * d_clash + W_BLOCK * d_block
         n_moves += 1
         if d <= 0 or rng.random() < math.exp(-d / T):
             cur += d; wire += d_wire; clash += d_clash
@@ -526,7 +678,7 @@ def relax_placement(board, seconds=None, seed=None):
             for c in names[i + 1:]:
                 parts += sum(overlap(b1, b2, 0) for b2 in movable[c])
                 tight += sum(overlap(b1, b2) for b2 in movable[c])
-    print(f'relax: {n_moves} moves in {seconds:.0f}s, wirelength {start_wire:.0f} -> '
+    print(f'relax: {n_moves} moves in {time.time() - begin:.0f}s, wirelength {start_wire:.0f} -> '
           f'{sum(weight[n] * v for n, v in wl.items()):.0f} (weighted mm); '
           f'overlap {parts:.3f} mm^2, within {GAP} mm {tight:.3f} mm^2, '
           f'on silkscreen {silk:.3f} mm^2, over edge {edge:.3f} mm')
@@ -544,10 +696,80 @@ def relax_placement(board, seconds=None, seed=None):
     return parts
 
 
+# ---------------------------------------------------------------- via room
+# A route costs minutes; a placement idea should not need one to be judged. This is a one-second
+# check of the thing that actually failed on this board: every unrouted link so far was a *via
+# drop* - an F.Cu and a B.Cu track on one net with nowhere to put a 0.6 mm via between them. So it
+# asks, for every signal pad, how far the nearest spot is where a via fits clear of all pads.
+#
+# Calibrated 2026-09-22 against four boards with known outcomes:
+#
+#   board                          pads with no via site within 1.5 mm   worst   routed
+#   0603, decoupling front                         0.0 %                 1.48    0 unconnected
+#   0805, decoupling back                          1.1 %                 1.52    0
+#   0805, GAP 0.15                                14.0 %                 3.00    9
+#   0805, decoupling front                         0.5 %                 1.58    7
+#
+# It flags the gross failure (GAP 0.15) and misses the marginal one, so it is a diagnostic, not a
+# gate: a high figure means do not bother routing, a low one does not promise a clean route. A
+# RUDY wire-demand estimate was tried first and separated nothing - the failing single-sided board
+# had the *lowest* demand - which is what pointed at via room instead.
+VIA_ROOM_CELL = 0.1          # mm
+VIA_ROOM_REACH = 1.5         # mm: a pad with no via site this close is starved
+
+
+def via_room(board):
+    """-> (share of signal pads with no via site within VIA_ROOM_REACH, worst distance, worst ref,
+    share of the board free for vias)"""
+    import numpy as np
+    r = VIA / 2 + CLEAR
+    nx, ny = int(W / VIA_ROOM_CELL) + 1, int(H / VIA_ROOM_CELL) + 1
+    blocked = np.zeros((ny, nx), bool)
+    pads = []
+    for f in board.GetFootprints():
+        for pad in f.Pads():
+            bb = pad.GetBoundingBox()
+            x0, x1 = pcbnew.ToMM(bb.GetLeft()) - OX - r, pcbnew.ToMM(bb.GetRight()) - OX + r
+            y0, y1 = pcbnew.ToMM(bb.GetTop()) - OY - r, pcbnew.ToMM(bb.GetBottom()) - OY + r
+            blocked[max(int(y0 / VIA_ROOM_CELL), 0):int(y1 / VIA_ROOM_CELL) + 1,
+                    max(int(x0 / VIA_ROOM_CELL), 0):int(x1 / VIA_ROOM_CELL) + 1] = True
+            if pad.GetNetname() and pad.GetNetname() != 'GND':      # GND reaches the pour instead
+                q = pad.GetPosition()
+                pads.append((pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY, f.GetReference()))
+    m = int(0.5 / VIA_ROOM_CELL)
+    blocked[:m, :] = blocked[-m:, :] = True; blocked[:, :m] = blocked[:, -m:] = True
+    fy, fx = np.nonzero(~blocked)
+    fx, fy = fx * VIA_ROOM_CELL, fy * VIA_ROOM_CELL
+    d = np.array([np.min(np.hypot(fx - x, fy - y)) for x, y, _ in pads])
+    k = int(np.argmax(d))
+    return float(np.mean(d > VIA_ROOM_REACH)), float(d[k]), pads[k][2], float((~blocked).mean())
+
+
+def print_congestion(board):
+    starved, worst, ref, free = via_room(board)
+    verdict = '  <- expect unrouted links' if starved > 0.05 else ''
+    print(f'via room: {starved:.1%} of signal pads have no via site within {VIA_ROOM_REACH} mm '
+          f'(worst {worst:.2f} mm, at {ref}); {free:.0%} of the board free for vias{verdict}')
+
+
 def main():
+    global PCB                             # --attempt re-points it at that attempt's copy
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-route', action='store_true')
+    ap.add_argument('--congestion', nargs='?', const=PCB, metavar='BOARD',
+                    help='only print the via-room check of a board (default: the project one)')
+    ap.add_argument('--attempt', metavar='BOARD', help=argparse.SUPPRESS)   # child of route_parallel
+    ap.add_argument('--threads', type=int, default=1, help=argparse.SUPPRESS)
+    ap.add_argument('--floor', type=int, default=0, help=argparse.SUPPRESS)
     args = ap.parse_args()
+    if args.congestion:
+        print_congestion(pcbnew.LoadBoard(args.congestion)); return
+    if args.attempt:
+        PCB = args.attempt                 # every routing helper works on the module-level PCB
+        res = route_attempt(args.threads, args.floor)
+        print('RESULT ' + json.dumps(None if res is None else
+                                     dict(score=res[0], log=res[1], core=res[2])))
+        return
     comps, nets = schematic_netlist()
     alias = load_alias()
     to_mm, J, hx = photo_to_board()
@@ -648,13 +870,16 @@ def main():
     if RELAX:
         # relax off the original positions: they are a reproduction of a through-hole layout, not
         # a routable SMD one. Groups stay rigid, so the core block and the decoupling survive.
-        if relax_placement(board) > 1e-6:
+        if relax_placement(board, {r: c['sheet'] for r, c in comps.items()}) > 1e-6:
             legalize(board, fixed={'J1'} | set(ANCHOR) | set(CLUSTER) | set(DECOUPLE))
             place_decoupling(board)
 
     board.Save(PCB)
+    stabilise_uuids(PCB)
+    board = pcbnew.LoadBoard(PCB)
     print('placed', len([f for f in board.GetFootprints()]), 'footprints on', PCB)
 
+    print_congestion(board)
     if args.no_route: return
     placed = open(PCB).read()         # placed, unrouted board
     # Some DRC errors belong to the fixed geometry, not to the routing: J1's pads sit 0.2 mm from
@@ -663,46 +888,156 @@ def main():
     # 12 errors, `n == (0, 0)` never fires, and every run grinds through all six attempts.
     floor = drc_score()[1]
     print(f'unrouted board: {floor} DRC errors from the fixed geometry (the score to beat is 0)')
-    best = None; r = None
-    for attempt, threads in enumerate((1, 2, 1, 2, 1, 2)):
-        open(PCB, 'w').write(placed)
-        try:
-            prerouted = route_priority(core=True)      # stage 1: core + audio nodes
-        except subprocess.TimeoutExpired:
-            print(f'attempt {attempt + 1}: priority pass timed out, skipping'); continue
-        board = pcbnew.LoadBoard(PCB)
-        for z in list(board.Zones()): board.Remove(z)
-        timed_out = False
-        with tempfile.TemporaryDirectory() as td:     # stage 2: everything else (+ continuation pass)
-            dsn, ses = os.path.join(td, 'b.dsn'), os.path.join(td, 'b.ses')
-            for _ in range(2):
-                pcbnew.ExportSpecctraDSN(board, dsn)
-                try:
-                    r = subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', FR_PASSES,
-                                        '-mt', str(threads), '--gui.enabled=false'], check=True,
-                                       capture_output=True, text=True, timeout=FR_TIMEOUT, env=FR_ENV)
-                except subprocess.TimeoutExpired:
-                    print(f'attempt {attempt + 1}: routing pass hit FR_TIMEOUT={FR_TIMEOUT}s')
-                    timed_out = True; break
-                pcbnew.ImportSpecctraSES(board, ses)
-        if timed_out and not board.Tracks().size(): continue
-        add_pours(board)
-        board.Save(PCB)
-        n = drc_score()
-        if n[0] and n[1] <= floor:                     # close stragglers with simple tracks
-            n = finish_last_mile(floor)
-        n = (n[0], max(0, n[1] - floor))               # score only the errors routing can fix
-        log = [l for l in ((r.stdout + r.stderr) if r else '').splitlines()
-               if 'could not be routed' in l or l.startswith('  Net ') or 'Auto-routing stage completed' in l]
-        print(f'attempt {attempt + 1} (-mt {threads}, core {prerouted} seg): {n[0]} unconnected, {n[1]} DRC errors')
-        if best is None or (n[1], n[0]) < (best[0][1], best[0][0]): best = (n, open(PCB).read(), log)
-        if n == (0, 0): break
+    if ROUTER == 'krt':
+        import time
+        t0 = time.time()
+        n, log = route_krt(floor)
+        print(f'KiCadRoutingTools ({time.time() - t0:.0f}s): {n[0]} unconnected, {n[1]} DRC errors')
+        best = (n, open(PCB).read(), log)
+    else:
+        best = route_parallel(placed, floor)
     if best is None: raise SystemExit('every routing attempt timed out; raise FR_TIMEOUT or lower FR_PASSES')
     open(PCB, 'w').write(best[1])
     open(os.path.join(HERE, 'overlay', 'pcb_route.log'), 'w').write('\n'.join(best[2]) + '\n')
     txt = best[1]
     print('routed:', txt.count('\n\t(segment'), 'segments,', txt.count('\n\t(via'), 'vias;',
           best[0][0], 'unconnected,', best[0][1], 'DRC errors')
+
+
+# ---------------------------------------------------------------- routing attempts
+# Attempts are independent - each starts from the same placed board and freerouting's result
+# varies run to run - so they run side by side as separate processes, each on its own copy of the
+# board, and the first clean one wins. Run one after another they took 6 x (up to) 40 min; the
+# machine has the memory for several at once (each JVM is capped at 1.5 GB). Every attempt uses a
+# single router thread: freerouting 2.x's -mt 2 routes measurably worse, not faster.
+PARALLEL = int(os.environ.get('PARALLEL', 3))
+ATTEMPTS = int(os.environ.get('ATTEMPTS', 6))
+
+
+def route_attempt(threads, floor):
+    """One routing attempt on the board at PCB, in place. -> ((unconnected, errors above floor),
+    router log lines, core segments), or None if the router timed out before laying anything."""
+    try:
+        prerouted = route_priority(core=True)      # stage 1: core + audio nodes
+    except subprocess.TimeoutExpired:
+        print('priority pass timed out'); return None
+    board = pcbnew.LoadBoard(PCB)
+    for z in list(board.Zones()): board.Remove(z)
+    timed_out, r = False, None
+    with tempfile.TemporaryDirectory() as td:     # stage 2: everything else (+ continuation pass)
+        dsn, ses = os.path.join(td, 'b.dsn'), os.path.join(td, 'b.ses')
+        for _ in range(2):
+            pcbnew.ExportSpecctraDSN(board, dsn)
+            try:
+                r = subprocess.run([FREEROUTING, '-de', dsn, '-do', ses, '-mp', FR_PASSES,
+                                    '-mt', str(threads), '--gui.enabled=false'], check=True,
+                                   capture_output=True, text=True, timeout=FR_TIMEOUT, env=FR_ENV)
+            except subprocess.TimeoutExpired:
+                print(f'routing pass hit FR_TIMEOUT={FR_TIMEOUT}s')
+                timed_out = True; break
+            pcbnew.ImportSpecctraSES(board, ses)
+    if timed_out and not board.Tracks().size(): return None
+    add_pours(board)
+    board.Save(PCB)
+    n = drc_score()
+    if n[0] and n[1] <= floor:                     # close stragglers with simple tracks
+        n = finish_last_mile(floor)
+    n = (n[0], max(0, n[1] - floor))               # score only the errors routing can fix
+    log = [l for l in ((r.stdout + r.stderr) if r else '').splitlines()
+           if 'could not be routed' in l or l.startswith('  Net ') or 'Auto-routing stage completed' in l]
+    return n, log, prerouted
+
+
+def route_krt(floor):
+    """Route the board at PCB with KiCadRoutingTools, in place, then pour, stitch and score it
+    exactly like a freerouting attempt. -> ((unconnected, errors above floor), log lines)."""
+    board = pcbnew.LoadBoard(PCB)
+    # Net names come from pcbnew, not from the file text: they are stored escaped, and one of them
+    # carries quotes (/C-section "log core"/CORE_BIAS). A regex over the file dropped exactly that
+    # net from --nets, the router was never asked to route it, and still reported 48 of 48.
+    #
+    # GND is routed too, as a power net, and poured over afterwards - the same as the freerouting
+    # path. Leaving it to the pour alone looked tidier and was wrong: with no GND tracks, the edge
+    # pin J1.12 in the board corner got one thermal spoke per layer (DRC wants two) and the two
+    # pours were left joined only where stitching happened to land.
+    nets = sorted(str(n) for n in board.GetNetsByName().keys() if str(n))
+    power = sorted(POWER)
+    py = os.path.join(KRT, '.venv', 'bin', 'python')
+    pro = os.path.splitext(PCB)[0] + '.kicad_pro'
+    keep = open(pro).read() if os.path.exists(pro) else None
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, 'routed.kicad_pcb')
+        # --fab-tier standard / --escalation off hold it to our rules exactly. Without them it
+        # shrinks vias to the costlier advanced tier where they will not fit, and rewrites the
+        # project's DRC minimums so the result still checks clean.
+        r = subprocess.run([py if os.path.exists(py) else sys.executable,
+                            os.path.join(KRT, 'py_router', 'route.py'), PCB, out, '--nets', *nets,
+                            '--layers', 'F.Cu', 'B.Cu', '--track-width', str(TRACK),
+                            '--clearance', str(CLEAR), '--via-size', str(VIA), '--via-drill', str(DRILL),
+                            '--power-nets', *power, '--power-nets-widths', *['0.3'] * len(power),
+                            '--grid-step', KRT_GRID, '--fab-tier', 'standard', '--escalation', 'off'],
+                           capture_output=True, text=True, cwd=KRT)
+        if r.returncode or not os.path.exists(out):
+            print((r.stdout + r.stderr)[-2000:]); raise SystemExit('KiCadRoutingTools failed')
+        shutil.copy(out, PCB)
+    if keep is not None: open(pro, 'w').write(keep)      # judged by our rules, never its rewrite
+    summary = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith('JSON_SUMMARY_MIN')]
+    board = pcbnew.LoadBoard(PCB)
+    for z in list(board.Zones()): board.Remove(z)
+    add_pours(board)
+    board.Save(PCB)
+    n = drc_score()
+    if n[0] and n[1] <= floor:
+        n = finish_last_mile(floor)
+    k = remove_dangling()
+    if k: print(f'removed {k} dangling via(s)/stub(s)'); n = drc_score()
+    return (n[0], max(0, n[1] - floor)), summary
+
+
+def route_parallel(placed, floor):
+    """Run ATTEMPTS routing attempts, PARALLEL at a time, each a child process on its own copy of
+    the placed board. Stops everything on the first clean result. -> (score, board text, log)."""
+    import time
+    best, started, running = None, 0, {}
+    pro = os.path.splitext(PCB)[0] + '.kicad_pro'
+    with tempfile.TemporaryDirectory() as td:
+        def launch(i):
+            path = os.path.join(td, f'attempt{i}.kicad_pcb')
+            open(path, 'w').write(placed)
+            # the netclasses (Power: 0.3 mm tracks, 0.8 mm vias) live in the project file, which
+            # pcbnew and kicad-cli look for beside the board - without it an attempt routes and is
+            # checked against the wrong rules
+            if os.path.exists(pro): shutil.copy(pro, os.path.join(td, f'attempt{i}.kicad_pro'))
+            log = open(path + '.log', 'w')
+            # own process group, so stopping an attempt also stops the freerouting JVM under it
+            p = subprocess.Popen([sys.executable, '-u', os.path.abspath(__file__), '--attempt', path,
+                                  '--threads', '1', '--floor', str(floor)],
+                                 stdout=log, stderr=subprocess.STDOUT, cwd=HERE, start_new_session=True)
+            running[p] = (i, path, log)
+
+        while (started < ATTEMPTS or running) and not (best and best[0] == (0, 0)):
+            while started < ATTEMPTS and len(running) < PARALLEL:
+                launch(started); started += 1
+            time.sleep(3)
+            for p in [q for q in running if q.poll() is not None]:
+                i, path, log = running.pop(p); log.close()
+                out = open(path + '.log').read()
+                res = [l for l in out.splitlines() if l.startswith('RESULT ')]
+                if not res:
+                    print(f'attempt {i + 1}: no result (exit {p.returncode})'); continue
+                d = json.loads(res[-1][7:])
+                if d is None:
+                    print(f'attempt {i + 1}: timed out'); continue
+                n = tuple(d['score'])
+                print(f'attempt {i + 1} (core {d["core"]} seg): {n[0]} unconnected, {n[1]} DRC errors')
+                if best is None or (n[1], n[0]) < (best[0][1], best[0][0]):
+                    best = (n, open(path).read(), d['log'])
+        for p, (i, path, log) in running.items():      # a clean result arrived: stop the rest
+            try: os.killpg(p.pid, 9)
+            except ProcessLookupError: pass
+            log.close()
+        for p in list(running): p.wait()
+    return best
 
 
 def route_priority(core=False, nets=()):
@@ -897,6 +1232,83 @@ def finish_last_mile(floor=0):
             open(PCB, 'w').write(base); print('last mile: could not close', a['description'][:40])
         d = drc_items()
     return (len(d.get('unconnected_items', [])), sum(v['severity'] == 'error' for v in d['violations']))
+
+
+def _top_blocks(text, kinds):
+    """(start, end, kind, body) of every top-level (kind ...) block, strings respected."""
+    out, pat = [], re.compile(r'\n\t\((' + '|'.join(kinds) + r')\b')
+    for m in pat.finditer(text):
+        j, depth = m.start() + 2, 0
+        while True:
+            c = text[j]
+            if c == '"':
+                j += 1
+                while text[j] != '"': j += 2 if text[j] == '\\' else 1
+            elif c == '(': depth += 1
+            elif c == ')':
+                depth -= 1
+                if depth == 0: break
+            j += 1
+        out.append((m.start(), j + 1, m.group(1), text[m.start():j + 1]))
+    return out
+
+
+def stabilise_uuids(path):
+    """Make every UUID in the saved board a function of what it belongs to, and footprints appear
+    in reference order.
+
+    Footprints come out of FootprintLoad with fresh random UUIDs and KiCad writes them in UUID
+    order, so two runs with bit-identical placement still produced files listing the parts in a
+    different order. The router works through the file in order, and that alone turned a clean
+    route into one with an unconnected link on a re-run. Deterministic UUIDs, deterministic file."""
+    import uuid as _uuid
+    ns = _uuid.UUID('6f1c5c0e-3b7a-4e55-9d0a-5b2f0c7e9a11')
+    text = open(path).read()
+    blocks = _top_blocks(text, ('footprint',))
+    if not blocks: return
+    def ref_of(body):
+        m = re.search(r'\(property "Reference" "([^"]+)"', body)
+        return m.group(1) if m else ''
+    def renumber(body, tag):
+        k = iter(range(10 ** 6))
+        return re.sub(r'\(uuid "[^"]*"\)', lambda m: f'(uuid "{_uuid.uuid5(ns, f"{tag}/{next(k)}")}")', body)
+    fps = sorted(((ref_of(b), renumber(b, 'fp/' + ref_of(b))) for _, _, _, b in blocks))
+    head, tail = text[:blocks[0][0]], text[blocks[-1][1]:]
+    between = ''.join(text[blocks[i][1]:blocks[i + 1][0]] for i in range(len(blocks) - 1))
+    out = renumber(head, 'head') + ''.join(b for _, b in fps) + renumber(between + tail, 'tail')
+    open(path, 'w').write(out)
+
+
+def remove_dangling():
+    """Delete the vias and track stubs DRC reports as dangling - copper that connects nothing.
+    Harmless electrically, but it is clutter on a board meant to look hand-laid, and a router pass
+    leaves a few. One item at a time, each kept out only if connectivity is no worse: DRC calls a
+    via "dangling" when no *track* reaches it, and some of those are carrying a pour across layers.
+
+    Edits the file text rather than going through pcbnew: its SWIG proxies decay to bare
+    SwigPyObjects after a few LoadBoard calls in one process, which broke the first version."""
+    removed = 0
+    while True:
+        d = drc_items()
+        n0 = len(d.get('unconnected_items', []))
+        spots = [(i['pos']['x'], i['pos']['y']) for v in d['violations']
+                 if v['type'] in ('via_dangling', 'track_dangling') for i in v['items'][:1]]
+        progress = False
+        for x, y in spots:
+            before = open(PCB).read()
+            hit = None
+            for s, e, kind, body in _top_blocks(before, ('via', 'segment')):
+                for m in re.finditer(r'\((?:at|start|end) ([-\d.]+) ([-\d.]+)', body):
+                    if abs(float(m.group(1)) - x) < 0.01 and abs(float(m.group(2)) - y) < 0.01:
+                        hit = (s, e); break
+                if hit: break
+            if hit is None: continue
+            open(PCB, 'w').write(before[:hit[0]] + before[hit[1]:])
+            if drc_score()[0] > n0:                    # refills the zones, then counts
+                open(PCB, 'w').write(before)           # it was load-bearing: put it back
+            else:
+                removed += 1; progress = True; break    # the refill moved things: rescan
+        if not progress: return removed
 
 
 def drc_score():

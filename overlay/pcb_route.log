@@ -1,3 +1,1 @@
-The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
-  Net 'Net-(Q4A-E1)' (1 unrouted connection):
-2026-09-22 15:40:47.413 INFO   [31B73B\DE26A1] Auto-routing stage completed: started with 131 unrouted nets, completed in 84.66 seconds, final score: 960.80 (1 unrouted and 24 violations), using 75.87 total CPU seconds, 289.10 GB total allocated, and 676.8 MB peak heap usage.
+JSON_SUMMARY_MIN: {"escalations": 0, "failed": 0, "failed_single": [], "main_loop_time_s": 1.45, "min_clearance_used": 0.127, "multipoint_deficit": 0, "open_single": [], "pad_pairs_open": {"count": 0, "nets": []}, "routed": 50, "scope": "merged", "terminal_restores_broken": [], "vias": 137}

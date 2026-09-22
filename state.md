@@ -12,7 +12,7 @@ Written 2026-09-22, after the TL431 reference swap and the placement relaxation.
 | Artifact | State |
 |---|---|
 | Schematic (`studer-vca.kicad_sch` + 4 sheets) | **Current and correct.** ERC clean apart from kicad-cli library-table warnings. Carries the 2026-09-21 corrections (R38/R39 junction → REF−, R36 1.8 k, R37 6.81 k, R38 9.31 k, C4–C9 decoupling) and the 2026-09-22 reference swap: **U4 is a CJ431 shunt reference in SOT-23**, with new **R51 14.7 k** and R47 10 k as its divider |
-| PCB (`studer-vca.kicad_pcb`) | **Fully routed, single-sided** — 0 unconnected, 0 DRC errors above the fixed-geometry floor, 590 segments, 71 vias, 74 footprints, schematic parity clean, no silkscreen warnings. Every part is on the front. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
+| PCB (`studer-vca.kicad_pcb`) | **Fully routed, single-sided, structured layout** — 0 unconnected, 0 DRC errors above the fixed-geometry floor, 945 segments, 153 vias (all 0.6/0.3 mm), 74 footprints, schematic parity clean, no silkscreen or dangling-copper warnings. Routed by KiCadRoutingTools in ~35 s. **Reproducible**: two full runs give identical copper. The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to the edge connector. Never reviewed by eye; see *Next actions* |
 | `production/` | **Stale** (2026-09-19, old outline, old netlist, no R51). Do not order from it. Regenerate with `tools/fab.py` only after the board is routed |
 | Simulation (`tools/sim/`) | Matches the bench on the bias loop, CV law, supply current and THD, and now models the TL431. Use `.options temp=45` to compare against a warm module |
 | Hardware | Working module on the bench with the sessions 1–6 rig connected (servo on pads 5/6, 10 k on pads 1/2, pad 3 grounded, 3 k into pad 4). Still has the **original 78L62**, so it is the 6.0 V reference the model is tuned to. R36 may still have a lifted leg — check before believing any bias-chain reading |
@@ -63,6 +63,24 @@ short. **Moving the passives to 0603** bought it back and more:
 | 0805, decoupling on the front | 732 mm | 6–12 |
 | **0603, decoupling on the front** | **668 mm** | **0, single-sided** |
 
+**Then the layout was given structure** (2026-09-22), because wirelength alone produces organic
+scatter and this is a board that should look hand-laid. `STRUCTURE=1` (default) in `make_pcb.py`:
+every part centre on one of eight rows 2.5 mm apart; U1, U2 and U3 on one axis row, one per
+schematic block, all lying the same way; the core 2 × 2 block square and centred on the board;
+each schematic sheet in its own x band, left to right in signal order (A CV in, B input/bias,
+C core, D references), which also matches the connector - CV/IN on pins 1-6 at the left, OUT/REF/
+supplies on 17-22 at the right; passives all horizontal. The annealer starts from a seed that
+already fills each block row by row: it can only move parts a few mm at a time, so a part seeded
+in the wrong block could never escape (Q12 sat 24 mm outside its band for 160k moves). Wirelength
+rises 668 → 842 mm; that is the price of order.
+
+**And the router changed.** Freerouting on the structured layout: 8 attempts, 24 min, best 2
+unconnected. **KiCadRoutingTools** (installed at `/home/mui/src/KicadRoutingTools`, used when
+present, `ROUTER=freerouting` for the old path): 0 unconnected in ~35 s, deterministic. Getting
+there took three fixes, all in our pipeline rather than the router - see `tools/README.md`: a net
+name with quotes dropped from `--nets`, GND left unrouted, and a board file whose footprint order
+changed every run.
+
 **Two bugs this exposed**, both hidden by J1's 12 permanent `copper_edge_clearance` errors (its
 pads sit 0.2 mm from the edge because it is an edge connector, by design):
 
@@ -76,8 +94,7 @@ relaxed to do it.
 ## Next actions, in order
 
 1. **Review the routed board in pcbnew** — `studer-vca.kicad_pcb` is **fully routed, 0 unconnected**
-   (2026-09-22, `GAP=0.5`). This is the first complete route of the project, so it has never had a
-   human look at it. Check the signal paths by eye: IN−, OUT, CV, and the core nets. Press **B** to
+   (2026-09-22: structured placement, routed by KiCadRoutingTools). No human has looked at it yet. Check the signal paths by eye: IN−, OUT, CV, and the core nets. Press **B** to
    refill the zones before running DRC. Expect exactly **12 `copper_edge_clearance` errors** — J1's
    pads against the board edge, by design, and the floor every score is measured against.
    Re-running `make_pcb.py` regenerates placement *and* routing from scratch, so it must run
@@ -101,6 +118,7 @@ relaxed to do it.
 - Check the JLC CPL rotations (SOT-23 / SOT-363 / SOIC are the likely ones to be off).
 - Review the autorouted signal paths (IN−, OUT, CV) and decide the edge-pin hardware for J1.
 - Board thickness measured 1.4 mm; confirm against the fab's stock list (1.2 and 1.6 are usual).
+- **Soldermask: matte black** — the owner's choice. An order-time option at JLC, not in the gerbers.
 
 ## Open question — one left
 
@@ -162,5 +180,5 @@ Full list in `tools/README.md` under *Gotchas*. The ones that cost the most time
 | `tools/pin_ohms.py` | Expected edge-pin resistances from the netlist, for checking an assembled module with no power |
 | `tools/sch_redraw.py` | Regenerates all four sub-sheets from layout tables, and builds U4/R51 from its `BUILD` table |
 | `tools/sim/run_sim.py` | DC fingerprint, servo DC, CV sweep vs bench → `overlay/sim/report.txt`. Excludes the `opa` build deliberately, since its `op` path misreports that build |
-| `tools/make_pcb.py` | Board generation; `--no-route` for placement only, `RELAX=0` to pin parts to their original spots, `RELAX_SECONDS` / `RELAX_SEED` to tune the annealer |
+| `tools/make_pcb.py` | Board generation, ~3 min end to end and byte-reproducible. `--no-route` for placement only; `--congestion [board]` for the one-second via-room check; `ROUTER=krt\|freerouting` (default krt when `KRT=/home/mui/src/KicadRoutingTools` exists), `KRT_GRID=0.05`; `PARALLEL` / `ATTEMPTS` for the freerouting path; `STRUCTURE=0` for the unstructured annealer, `RELAX=0` to pin parts to their original spots, `RELAX_MOVES` / `RELAX_SEED` to tune the annealer |
 | `tools/fab.py` | Gerbers, drill, CPL, BOM into `production/` |

@@ -11,7 +11,8 @@ simulation, and a manufacturable SMD board. Everything regenerates from the inpu
 | KiCad 10 (`kicad-cli`, `pcbnew` Python module) | netlists, ERC/DRC, footprints, PCB | system Python (`python3`) for anything importing `pcbnew` |
 | numpy, pillow, opencv-python-headless, scipy, scikit-image | photo registration and trace extraction | e.g. `uv venv && uv pip install numpy pillow opencv-python-headless scipy scikit-image` |
 | ngspice (≥ 42) | simulation | runs in PSpice-compat mode (`overlay/sim/.spiceinit`) |
-| Freerouting 2.x | autorouting | default path `/home/mui/src/ha/.tools/freerouting-2.4.1-linux-x64/bin/freerouting`, override with `FREEROUTING=`; JVM heap capped via `JAVA_TOOL_OPTIONS=-Xmx1536m` |
+| KiCadRoutingTools | autorouting (default) | `/home/mui/src/KicadRoutingTools` (override `KRT=`), github.com/drandyhaas/KiCadRoutingTools, MIT. Own `.venv` (`--system-site-packages`, adds shapely); Rust core built with `.venv/bin/python build_router.py --from-source` — not the downloaded prebuilt. Update: `git pull` + rebuild |
+| Freerouting 2.x | autorouting (`ROUTER=freerouting`) | default path `/home/mui/src/ha/.tools/freerouting-2.4.1-linux-x64/bin/freerouting`, override with `FREEROUTING=`; JVM heap capped via `JAVA_TOOL_OPTIONS=-Xmx1536m` |
 
 `kicad-cli` on this machine has no global symbol/footprint library tables, so ERC/DRC always report
 "library not in current configuration" warnings — harmless; they disappear in the KiCad GUI.
@@ -183,6 +184,36 @@ Things that cost time once and should not cost it twice.
   the board (every reference is on F.Fab) and they say which way the module seats, so they stay.
   `silk_boxes()` feeds them to the annealer, `place_decoupling()` and `place_free()` as obstacles;
   without that, parts land on them and the mask clips the legend.
+- **KiCadRoutingTools must be held to our rules.** Pass `--fab-tier standard --escalation off`.
+  Its default quietly shrinks vias to JLC's costlier advanced tier (0.35 mm / 0.2 mm drill here)
+  where a 0.6 mm one will not fit, *and rewrites the project's DRC minimums* so the result still
+  checks clean. `route_krt()` also restores our `.kicad_pro` afterwards and judges by that.
+- **Take net names from pcbnew, never from the file text.** They are stored escaped, and
+  `/C-section "log core"/CORE_BIAS` carries quotes. A regex over the file silently dropped that net
+  from `--nets`; the router was never asked for it and still reported every net routed.
+- **Route GND as well, then pour.** Leaving GND to the pour alone left the corner edge pin J1.12 with
+  one thermal spoke per layer (DRC wants two) and the two pours joined only where stitching landed.
+  Both routers route it as a 0.3 mm power net first; the pour goes on top.
+- **A deterministic router needs a deterministic file.** Identical placement still produced a
+  different file every run: footprints come out of `FootprintLoad` with random UUIDs and KiCad writes
+  them in UUID order, and the router works through them in file order - which was enough to turn a
+  clean route into one with an unconnected link on the re-run. `stabilise_uuids()` derives every
+  UUID from its reference designator; two runs now give byte-identical boards and identical copper.
+- **The annealer has a move budget, not a time budget** (`RELAX_MOVES`). With a time budget the
+  result depended on machine load: same seed, 835 mm and 907 mm of wirelength, 3 and 13 unconnected.
+- **"Dangling" vias can be load-bearing.** DRC flags a via dangling when no *track* reaches it, but
+  some of those carry a pour across layers. `remove_dangling()` takes them out one at a time and puts
+  each back if connectivity drops; removing three at once cost a GND island.
+- **pcbnew SWIG proxies decay** to bare `SwigPyObject`s after several `LoadBoard` calls in one
+  process (`'SwigPyObject' object has no attribute 'x'`). Edit the s-expressions instead
+  (`_top_blocks()`), and let `kicad-cli pcb drc --refill-zones --save-board` refill and re-save.
+- **Parallel freerouting attempts** run as child processes (`make_pcb.py --attempt`), each on its own
+  copy of the board *with a copy of the `.kicad_pro` beside it* - the netclasses live there - and in
+  their own process group, so stopping one stops its JVM. Never kill routers by name
+  (`pkill freerouting`): other projects on this machine run freerouting too.
+- **Via room (`--congestion`) is a diagnostic, not a gate.** It flags a grossly starved placement
+  (GAP 0.15: 14 % of signal pads with no via site within 1.5 mm) but not a marginal one; a RUDY
+  wire-demand estimate was tried first and separated nothing at all.
 - **Score DRC against the unrouted board, not against zero.** J1's pads sit 0.2 mm from the board
   edge because it is an edge connector, so every board carries 12 `copper_edge_clearance` errors
   no router can fix. Two things quietly depended on that count being zero: the `n == (0, 0)` early

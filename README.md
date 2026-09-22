@@ -80,7 +80,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
 | Simulation | Matches the bench on the signal path, CV law, pin 6, supply current, the whole bias loop and THD (0.049 % against ~0.03 %) since the 2026-09-21 fixes. Still off on the references, ±9.87 V against ±9.92–10.19 measured |
 | SMD parts | Assigned (JLC/LCSC), 0603 passives (R9/C1/C2 0805), matched-pair core, U2 TL072, U4 CJ431 shunt reference, C4–C9 decoupling on the front |
-| PCB | **Fully routed, single-sided** — 0 unconnected, 590 segments, 71 vias, 74 footprints, schematic parity clean, no silkscreen warnings. Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to an edge connector. Not yet reviewed by eye. `production/` is stale — do not order from it. See [`state.md`](state.md) |
+| PCB | **Fully routed, single-sided, structured layout** — 0 unconnected, 945 segments, 153 vias, 74 footprints, schematic parity clean, no silkscreen warnings; routed by KiCadRoutingTools, reproducible run to run. Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to an edge connector. Not yet reviewed by eye. `production/` is stale — do not order from it. See [`state.md`](state.md) |
 | Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
 
 ### Open questions
@@ -240,7 +240,12 @@ explanation.
   2 × 2 common-centroid cluster
   (NPN pairs on one diagonal, top half above bottom half, 4 mm pitch), and each decoupling cap
   rides under its op-amp's supply pin. J1 is fixed. Positions snap to 0.25 mm and orientations to
-  90°, so the result still reads as a tidy board. Core, IN−, OUT and BIAS IN
+  90°, so the result still reads as a tidy board. On top of that the layout is **structured**:
+  parts on eight rows, U1/U2/U3 on one axis row, the core block square and centred, each
+  schematic sheet in its own band left to right in signal order (which also matches the connector
+  pin-out) — an imposed floorplan, because wirelength alone produces scatter and this should look
+  like the hand-laid Studer original. Routing is by **KiCadRoutingTools** (grid A*, ~35 s,
+  deterministic); freerouting remains as `ROUTER=freerouting`, where core, IN−, OUT and BIAS IN
   are routed first on a clear board; GND is poured on both layers (SMD solid, THT thermal, floating
   islands removed) with stitching vias; rules are 0.2 mm signal / 0.127 mm clearance / 0.3 mm
   supplies, with board minimums at the fab's standard process (0.1 mm track, 0.2 mm hole clearance).
