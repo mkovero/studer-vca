@@ -1114,11 +1114,10 @@ For documentation when comparing bench measurements to parent-board behavior:
 
 
        Distortion null trim (external, parent only):
-       NE5532 audio output → cap → R135 (10k) → tap → R133 (10k) → R132 (10k pot)
-                                                                     wiper
-       R132 end A ← R131 (22k) ← Pin 19
-       R132 end B → R134 (680R) → GND
-       Tap connects to active CV summing circuitry
+       NE5532 audio output → C208 (100µ) → R227 (10k) → tap ← R228 (10k) ← R232 wiper
+       Pin 19 → R231 (22k) → R232 (10k pot) → R233 (680R) → GND
+       Tap IS the CV bus — passive node, also fed by the detector (R234 1M, D205/D206),
+       R226 (5k1) and R224 (22k), with C209 (150n) to ground, running to Pin 1
 ```
 
 ## External circuit requirements (per channel)
@@ -1177,17 +1176,21 @@ Set wiper to mechanical center for initial power-up. Adjust during calibration.
 
 ### Distortion null trim network (parent application; recommended for PCB design)
 
-Audio-feedback path that nulls the log-core's 2nd-harmonic asymmetry by injecting a small, polarity-matched copy of the output signal back into the active CV summing node. **Not present on the bench rig** — therefore the THD numbers in bench sessions 3 and 6 (0.025–0.033 % at unity gain) are *untrimmed* and represent a worst-case for this module class. With the trim correctly set, expected improvement is roughly an order of magnitude (i.e. THD floor ≲ 0.005 % is plausible).
+Audio-feedback path that nulls the log-core's 2nd-harmonic asymmetry by injecting a small, polarity-matched copy of the output signal back into the CV node. **Not present on the bench rig** — therefore the THD numbers in bench sessions 3 and 6 (0.025–0.033 % at unity gain) are *untrimmed* and represent a worst-case for this module class. With the trim correctly set, expected improvement is roughly an order of magnitude (i.e. THD floor ≲ 0.005 % is plausible).
+
+Values below are read off the parent schematic directly (2026-09-22) and are given in its own
+200-series designators; an earlier transcription of this table used invented 100-series names, a
+1 µF coupling cap and an active summing amp, and all three were wrong.
 
 | Component | Value | Connection |
 |---|---|---|
-| Coupling cap | 1 µF film (or per parent) | I-to-V converter output (= NE5532 audio output) → series with R135 |
-| R135 | 10 kΩ | Coupling cap → tap node |
-| R133 | 10 kΩ | Tap node → wiper of R132 |
-| R132 (trim pot) | 10 kΩ | Distortion null trim. End A through R131 (22 kΩ) to pin 19 of submodule (−9.19 V ref); end B through R134 (680 Ω) to GND |
-| R131 | 22 kΩ | R132 end A to pin 19 |
-| R134 | 680 Ω | R132 end B to GND |
-| (Active summing) | — | The "tap" node sums into the active CV summing circuitry alongside the sidechain detector output and the R130 (CV trim) wiper. In a 500-series compressor PCB this is typically an inverting summing amp ahead of pin 1. |
+| C208 | **100 µF 16 V** | I-to-V converter output (IC203.2 pin 7) → series into the tap node. DC-blocks the audio copy; both of its terminals sit at ~0 V DC |
+| R227 | 10 kΩ | C208 → tap node |
+| R228 | 10 kΩ | Tap node → wiper of R232 |
+| R232 (trim pot) | 10 kΩ | Distortion null trim. Chain is pin 19 → R231 → R232 → R233 → GND, so the wiper delivers a small **negative DC** |
+| R231 | 22 kΩ | Pin 19 (REF−) to R232 end A |
+| R233 | 680 Ω | R232 end B to GND |
+| (CV node) | — | **Passive, not an active summer.** The tap node *is* the CV bus: it carries the sidechain detector's output (through R234 1 M and the D205/D206 steering pair), R226 5k1 and R224 22 k, C209 150 n to ground, and runs straight to pin 1 — whose internal 10 kΩ is the last series element before the core |
 
 **Service note:** R132 needs per-unit calibration — log-core matching tolerances vary across modules and over time. Make R132 a service-accessible trim on the PCB, not a fixed divider. Calibration procedure: feed a clean 1 kHz tone at typical operating level (~0 dBu output), set CV for moderate gain reduction (~10 dB), adjust R132 for minimum 2nd harmonic on a spectrum analyser or THD meter.
 
