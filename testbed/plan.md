@@ -21,8 +21,9 @@ reasoning for each is below.
 
 ## What it is
 
-Roughly 100 × 80 mm, two layers, ground pour, through-hole throughout. The module stands vertical
-on the board, 24.3 mm proud.
+120 × 100 mm, two layers, ground pour both sides, through-hole throughout. The module stands
+vertical on the board, 24.3 mm proud. The first guess at the size was 100 × 80; packing the 57
+non-pinned parts with room for silkscreen did not fit in it, and a fixture is not worth crowding.
 
 Through-hole rather than the module's own 0603/JLC flow: a fixture gets probed, cut and rewired,
 and its film caps, multiturn pots and sockets are through-hole parts anyway. Bare boards only, no
@@ -191,9 +192,19 @@ Five screw terminals: PWR (3-way), IN, +IN, OUT, CV EXT.
    drift out of step. It verifies itself by exporting a netlist with kicad-cli and comparing KiCad's
    own pin grouping against the tables; a mismatch is fatal and leaves the previous sheet in place.
    `../etofab.md` §1 still holds — edit the tables, never the sheet.
-3. **Place and route** by hand. Two layers, ground pour, through-hole.
+3. ~~Place and route by hand.~~ **Done 2026-09-22** — `tools/make_pcb.py` builds
+   `studer-vca-testbed.kicad_pcb`: 120 × 100 mm (100 × 80 did not hold 57 packed parts), two
+   layers, GND pours both sides, 75 footprints, 42 nets routed by KiCadRoutingTools,
+   **0 unconnected and 0 DRC violations**. `route_until_clean` is the gate: it re-routes from the
+   placed board until an attempt scores 0 violations and 0 unconnected, and fails loudly rather
+   than writing a board with DRC items. Placement is declarative: the parts whose position
+   matters are pinned by name — terminals on the top edge, the socket across the middle, the pots
+   and jumpers on one reachable row, the test loops in a row along the bottom — and the rest are
+   packed into their block's rectangle. Three placement checks are fatal: courtyard overlap, the
+   1 mm edge margin, and the band the standing module covers.
 4. **Fab outputs.** `../tools/fab.py` hardcodes `studer-vca.kicad_pcb` at line 19; give it a
-   project argument and point it at `testbed/production/`.
+   project argument and point it at `testbed/production/`. Nothing else stands between here and
+   ordering.
 5. **Order** bare boards only — no stencil, green mask, 1.6 mm. Bundle with the module order if
    that one has not gone out yet.
 
