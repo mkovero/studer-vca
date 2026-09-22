@@ -10,10 +10,15 @@
   python3 tools/fab.py                    # the module
   python3 tools/fab.py --project testbed  # the testbed motherboard
 
-J1 (the edge pin row) is left out of the module's CPL: hand-solder. It is the only one left - U4
-was a TO-92 78L62 until the TL431 swap, so every part on the board except the connector is now
-placed by machine. JLC's rotation convention differs from KiCad's for some packages; check the
-part preview in JLC's order page (SOT-23 / SOT-363 / SOIC most often need it).
+The module's CPL lists only what a machine can actually place. Two things keep it off: J1 (the
+edge pin row) is hand-soldered by choice, and anything that reached bom_manual.csv is hand-soldered
+by necessity - it has no LCSC number, so there is nothing to place. That set is read back from the
+BOM rather than written here, because the hardcoded version drifted: it said J1 was the only one
+while R37/R38/R51 sat unsourced in the CPL, i.e. listed for a machine with no part to feed it.
+Sourcing those three moves them into the CPL again with no edit here.
+
+JLC's rotation convention differs from KiCad's for some packages; check the part preview in JLC's
+order page (SOT-23 / SOT-363 / SOIC most often need it).
 
 The testbed is through-hole and built by hand, so it gets no CPL at all - a pick-and-place file
 for a board nobody machine-assembles is a file that will go stale and mislead. It still gets
@@ -55,6 +60,14 @@ def main():
     z = os.path.join(OUT, P['name'] + '-gerbers.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(os.listdir(g)): zf.write(os.path.join(g, f), f)
+    # BOM first: the CPL's hand-solder set is derived from it, so a part with no orderable number
+    # cannot be listed for the machine to place.
+    subprocess.run(['python3', os.path.join(HERE, 'tools', 'jlc_bom.py'), '--sch', SCH,
+                    '--out', OUT, '--boards', str(boards)], check=True, capture_output=True)
+    manual = os.path.join(OUT, 'bom_manual.csv')
+    if os.path.exists(manual):
+        HAND = set(HAND or ()) | {d.strip() for r in csv.DictReader(open(manual))
+                                  for d in r['Designator'].split(',') if d.strip()}
     rows = []
     if P['cpl']:
         with tempfile.TemporaryDirectory() as td:
@@ -72,8 +85,6 @@ def main():
     # date, which is worse than not having one
     run('pcb', 'render', '--side', 'top', '--width', '1600', '--height', '900', '--quality', 'high',
         '-o', os.path.join(OUT, 'render.png'), PCB)
-    subprocess.run(['python3', os.path.join(HERE, 'tools', 'jlc_bom.py'), '--sch', SCH,
-                    '--out', OUT, '--boards', str(boards)], check=True, capture_output=True)
     print('gerbers:', len(os.listdir(g)), 'files ->', z)
     if P['cpl']:
         print('cpl:', sum(1 for r in rows if r['Ref'] not in HAND), 'placements; hand-solder:',
