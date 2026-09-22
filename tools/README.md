@@ -91,6 +91,8 @@ python3 tools/fab.py
 python3 tools/sim/run_sim.py
 ```
 
+Current working state, and what to do next: [`../state.md`](../state.md).
+
 ## Gotchas
 
 Things that cost time once and should not cost it twice.

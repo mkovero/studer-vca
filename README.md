@@ -28,8 +28,9 @@ The submodule itself has no published schematic. All information below combines 
 
 ## Schematic reconstruction status
 
-Toolchain and tooling gotchas: [`tools/README.md`](tools/README.md). Design decisions, open
-questions and what is left to do are below.
+Toolchain and tooling gotchas: [`tools/README.md`](tools/README.md). Current working state and
+next actions: [`state.md`](state.md). Design decisions, open questions and the bench record are
+below.
 
 The KiCad schematic (`studer-vca.kicad_sch`, sheets A CV input / B input and bias / C log core / D references) is reconciled against the traced PCB
 (`pcb-*.xcf`, tools in `tools/`) and continuity probing of a bare board: `tools/pcb_nets.py` reports
@@ -79,7 +80,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
 | Simulation | Matches the bench on the signal path, CV law, pin 6, supply current, the whole bias loop and THD (0.049 % against ~0.03 %) since the 2026-09-21 fixes. Still off on the references, ±9.87 V against ±9.92–10.19 measured |
 | SMD parts | Assigned (JLC/LCSC), all passives 0805, matched-pair core, U2 TL072, C4–C9 decoupling |
-| PCB | Decoupling added; **3 unconnected links left, DRC 0 errors**, schematic parity clean. Needs those links hand-routed and the outline redone from the caliper numbers. `production/` is stale — do not order from it |
+| PCB | **Placement only — the board carries no tracks right now.** Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm) and all 73 footprints placed, but it needs a full route; every autorouter run so far has finished 3–26 links short in the core area. `production/` is stale — do not order from it. See [`state.md`](state.md) |
 | Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
 
 ### Open questions
