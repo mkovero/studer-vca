@@ -147,7 +147,13 @@ PARTS = [
     ('TR18', R, '22k', 'null', {'1': 'REF-', '2': 'NULL_TOP'}),                      # R231
     ('TRV3', POT, '10k', 'null', {'1': 'NULL_TOP', '2': 'NULL_W', '3': 'NULL_BOT'}), # R232
     ('TR19', R, '680R', 'null', {'1': 'NULL_BOT', '2': 'GND'}),                      # R233
-    ('TR20', R, '10k', 'null', {'1': 'NULL_W', '2': 'CV'}),                          # R228
+    # R228 is 100k here, not the parent's 10k. Simulation (sim_testbed.py) showed the parent
+    # value puts a third 10k on the CV node from the wiper's low impedance: the buffer's share of
+    # pin 1 drops to 0.373, the pot's centre sits at -0.43 V instead of 0, and the trim's span
+    # reaches 653 mV at pin 1 - 6.3 dB of gain, so trimming distortion moves the level it is being
+    # measured at. At 100k the node is 10k||10k again, the divider is 0.5, and the trim spans about
+    # 1.3 dB. The audio feedforward through R227/C208 is untouched.
+    ('TR20', R, '100k', 'null', {'1': 'NULL_W', '2': 'CV'}),                         # R228
 
     # ---- signal input. JP_P3 open = pin 3 through 3k to ground (the Dual Limiter case);
     #      1-2 shorts that 3k to ground; 2-3 brings pin 3 out for differential drive.

@@ -7,10 +7,10 @@ rails and DC operating point (module in the socket, servo closed, CV pot centred
   +15 V rail at the module   +14.589 V   (terminal 15.000, less Schottky + PTC + 1R)
   -15 V rail at the module   -14.587 V
   pin 5 BIAS OUT             -0.0644 V   (bench -0.096, sim rig -0.064)
-  pin 6 BIAS IN              -0.0287 V   (bench -0.333, sim rig -0.020)
-  pin 18 REF+                +9.743 V   (bench +9.87 warm, nominal build is higher)
-  pin 19 REF-                -9.744 V
-  pin 1 CV                   -0.4299 V   (pot centred: expect ~0)
+  pin 6 BIAS IN              -0.0286 V   (bench -0.333, sim rig -0.020)
+  pin 18 REF+                +9.742 V   (bench +9.87 warm, nominal build is higher)
+  pin 19 REF-                -9.743 V
+  pin 1 CV                   -0.0771 V   (pot centred: expect ~0)
   CV buffer output           -0.0002 V
   output terminal DC         +0.0001 V
   supply current             77.67 mA / 78.60 mA
@@ -20,10 +20,10 @@ Fixture power budget (branch currents at the DC operating point)
   TD4 red LED                    5.46 mA
   TRV1 CV pot across REF±        1.95 mA
   TRV2 CV ADJ pot                0.19 mA
-  TR18 null chain from REF-      0.31 mA
-  named branches                13.37 mA
+  TR18 null chain from REF-      0.30 mA
+  named branches                13.36 mA
   total from the +15 V terminal  77.67 mA
-  rest: module + op-amps        64.30 mA
+  rest: module + op-amps        64.31 mA
   the module model alone draws 42.6 mA; bench measures ~23 mA per rail, so a real
   board should sit well under the 100 mA per rail the power-up procedure calls for
 
@@ -31,26 +31,26 @@ CV chain: pot -> buffer -> 10 k -> pin 1, against the 10 k pulldown
   the ratio that matters is incremental: the null network adds a fixed DC at pin 1,
   so pin1/buffer taken absolutely is not 0.5 and is not meant to be
   wiper   buffer V    pin 1 V   d(pin1)/d(buffer)
-  0.10     +7.794     +2.478   
-  0.30     +3.897     +1.024          0.373
-  0.50     -0.000     -0.430          0.373
-  0.70     -3.897     -1.884          0.373
-  0.90     -7.795     -3.338          0.373
+  0.25     +4.871     +2.247   
+  0.38     +2.435     +1.085          0.477
+  0.50     -0.000     -0.077          0.477
+  0.62     -2.436     -1.239          0.477
+  0.75     -4.871     -2.402          0.477
   expected incremental ratio 0.500, pin 1 spanning about ±4.96 V across the pot
 
 CV law through the fixture (1 kHz, IN terminal to OUT terminal)
   wiper   pin 1 V    gain dB   slope dB/V
-  0.20     +1.751     +17.89   
-  0.35     +0.660      +6.94      10.04
-  0.50     -0.430      -4.01      10.05
-  0.65     -1.520     -14.97      10.05
-  0.80     -2.611     -25.92      10.04
+  0.20     +2.712     +27.55   
+  0.35     +1.318     +13.54      10.04
+  0.50     -0.077      -0.47      10.04
+  0.65     -1.472     -14.48      10.04
+  0.80     -2.866     -28.48      10.04
   bench: 9.6 dB/V at pin 1 (README, CV-to-gain transfer function)
 
 Distortion null trim: wiper DC reaching pin 1 through R228
   wiper   pin 1 V
-  0.00    -0.7174
-  0.50    -0.4299
-  1.00    -0.0647
-  span +652.7 mV at pin 1, i.e. 6.27 dB of gain trim at the bench slope
+  0.00    -0.1418
+  0.50    -0.0771
+  1.00    -0.0095
+  span +132.3 mV at pin 1, i.e. 1.27 dB of gain trim at the bench slope
 

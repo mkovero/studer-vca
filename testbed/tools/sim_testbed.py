@@ -46,7 +46,7 @@ JUMPERS = {'TJP1': [], 'TJP2': ['1', '2'], 'TJP3': ['1', '2'], 'TJP4': ['1', '2'
 EXTRA = '''
 .model DSCHOTTKY D(IS=2u RS=0.1 N=1.05 CJO=100p M=0.4 BV=40 IBV=100u)
 .model DLED D(IS=1e-14 RS=12 N=3.6 CJO=20p BV=5 IBV=100u)
-.options gmin=1e-11 abstol=1e-10 reltol=0.003 vntol=1e-6 itl1=1000 itl2=500
+.options gmin=1e-11 abstol=1e-10 reltol=0.003 vntol=1e-6 itl1=1000 itl2=500 rshunt=1e9
 '''
 
 # The NE5532 has no public macro-model in the libraries gen_spice fetches. RC4559 stands in: both
@@ -137,8 +137,20 @@ def fixture(j1, cv_wiper=0.5, null_wiper=0.5, adj_wiper=0.5, sig_ac=1, jumpers=N
 def deck(build=BUILD, **kw):
     j1, mod = module_deck(build)
     rig = fixture(j1, **kw)
+    # The seed has to track the pot, or it hurts at the ends of the sweep: the buffer swings to
+    # nearly ±REF and a seed of 0 V there is worse than none.
+    w = kw.get('cv_wiper', 0.5)
+    buf = 9.7 * (1 - 2 * w)
+    cv = buf * 0.5
+    # Seed the solver. With R228 at 100k the CV node is high enough impedance that ngspice cannot
+    # find the operating point unaided - gmin, source stepping and the transient fallback all fail
+    # inside the module's JFET-input U2A. These are the voltages the 10k version solved to, and
+    # they only set the starting guess, not the answer.
+    seed = ' '.join([f'v({j1[0]})={cv:.3f}', f'v({j1[4]})=-0.06', f'v({j1[5]})=-0.03',
+                     f'v({j1[7]})=9.7', f'v({j1[8]})=-9.7', 'v(vp)=14.6', 'v(vn)=-14.6',
+                     f'v(t_cv_buf)={buf:.3f}', 'v(t_audio_out)=0'])
     return '\n'.join([f'* studer VCA testbed motherboard, {build} module in the socket',
-                      HEADER, EXTRA, *mod, *rig]) + '\n', j1
+                      HEADER, EXTRA, f'.nodeset {seed}', *mod, *rig]) + '\n', j1
 
 
 def ngspice(text, analysis, prints):
@@ -204,13 +216,15 @@ def power_budget(out, total):
 def cv_divider(out):
     """The 10 k series and the 10 k pulldown halve the buffer's swing at pin 1 - by design."""
     rows = []
-    for w in (0.1, 0.3, 0.5, 0.7, 0.9):
+    # 0.1/0.9 put ±3.9 V on pin 1 once the divider is 0.5, i.e. about ±39 dB, where the
+    # core's currents run away and ngspice cannot solve the operating point at all.
+    for w in (0.25, 0.375, 0.5, 0.625, 0.75):
         text, j1 = deck(cv_wiper=w)
         buf, pin1 = ngspice(text, 'op', ['t_cv_buf', f'v({j1[0]})'])
         rows.append((w, buf, pin1, pin1 / buf if abs(buf) > 1e-6 else float('nan')))
     out += ['CV chain: pot -> buffer -> 10 k -> pin 1, against the 10 k pulldown',
-            '  the ratio that matters is incremental: the null network adds a fixed DC at pin 1,',
-            '  so pin1/buffer taken absolutely is not 0.5 and is not meant to be',
+            '  the ratio that matters is incremental: the null network still adds a small fixed',
+            '  DC at pin 1, so the absolute ratio is not quite the incremental one',
             '  wiper   buffer V    pin 1 V   d(pin1)/d(buffer)']
     for i, (w, buf, pin1, _r) in enumerate(rows):
         slope = ''

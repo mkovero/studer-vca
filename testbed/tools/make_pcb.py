@@ -119,7 +119,7 @@ def mm(x, y):
 
 
 def netlist():
-    """-> ({ref: footprint}, {net: [(ref, pin)]}) from the schematic, via kicad-cli."""
+    """-> ({ref: (footprint, value)}, {net: [(ref, pin)]}) from the schematic, via kicad-cli."""
     with tempfile.TemporaryDirectory() as td:
         out = os.path.join(td, 'n.net')
         subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '--format', 'kicadsexpr',
@@ -129,7 +129,7 @@ def netlist():
     for c in find(find(t, 'components')[0], 'comp'):
         fp = val(c, 'footprint')
         if fp:                                   # power flags carry no footprint
-            comps[val(c, 'ref')] = fp
+            comps[val(c, 'ref')] = (fp, val(c, 'value') or '')
     nets = {}
     for n in find(find(t, 'nets')[0], 'net'):
         nodes = [(val(p, 'ref'), val(p, 'pin')) for p in find(n, 'node')]
@@ -191,10 +191,10 @@ def pack(board, refs, region, margin=2.0):
 def place(board, comps):
     """Every footprint onto the board: pinned first, then each block packed into its region."""
     fps = {}
-    for ref, fp_id in comps.items():
+    for ref, (fp_id, value) in comps.items():
         fp = load(fp_id)
         fp.SetReference(ref)
-        fp.SetValue(ref)
+        fp.SetValue(value)          # the schematic's value, not the reference: the fab BOM reads it
         # Default 1 mm reference text is wider than these parts are apart: at the packing margin
         # that fits the board, KiCad's silkscreen check flags the text against the next part's
         # outline. Shrinking the text is the fix that does not cost placement density.

@@ -90,7 +90,8 @@ table and the 9.6 dB/V slope are written in.
 
 A 10 k multiturn pot straight across pins 18/19, wiper into a TL072 section B buffer, buffer
 output through **10 k** into pin 1. No end resistors on the pot: the ±9.92 V references span the
-pot, the 10 k series and the 10 k pulldown halve it, and pin 1 lands at ±4.96 V — about 0.4 V per
+pot, the 10 k series and the 10 k pulldown halve it, and pin 1 lands at ±3.9 V (simulated; the
+module's own internal 10 k takes the rest) — about 0.3 V per
 turn on a 25-turn Bourns 3296W, which is the whole useful CV range at a resolution a panel 10-turn
 would not beat. All three pots are the same 3296W part, so the fixture has one pot to stock.
 
@@ -131,7 +132,12 @@ Read off the parent directly (`../studer_component_1.915.700_info.pdf`, page 3, 
 built exactly as drawn, in the parent's own designators:
 
 - I-to-V output → `C208` **100 µ** → `R227` 10 k → CV node.
-- `R232` wiper → `R228` 10 k → the same node.
+- `R232` wiper → `R228` **100 k** → the same node. The parent uses 10 k; simulation
+  (`tools/sim_testbed.py`) showed that value puts a third 10 k on the CV node from the wiper's low
+  impedance, which drops the CV divider to 0.373, leaves the pot's centre at −0.43 V instead of 0,
+  and gives the trim 653 mV of span at pin 1 — 6.3 dB of gain, so trimming distortion moves the
+  level it is measured at. At 100 k the divider is 0.477, the centre is −0.077 V and the span is
+  132 mV, about 1.3 dB. The audio feedforward through `R227`/`C208` is untouched.
 - `R232` 10 k multiturn, with `R231` 22 k from pin 19 to end A and `R233` 680 R from end B to
   ground — so the wiper delivers a small negative DC.
 
