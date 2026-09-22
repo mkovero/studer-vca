@@ -43,6 +43,11 @@ fixture takes the sockets.
 Two M3 holes flank the socket for a support bracket. A 60 mm board held only by twelve pins will
 get knocked off the bench.
 
+The schematic is generated: [`tools/sch_gen.py`](tools/sch_gen.py) holds the net tables and writes
+`studer-vca-testbed.kicad_sch` from them. This document is the reasoning; that file is the design.
+Fixture references there (`TR17`, `TC12`, …) carry the parent's designator in a comment where a
+part reproduces one, which is how the two sets of names below stay matchable.
+
 ## Signal chain
 
 ```
@@ -50,7 +55,7 @@ IN(term) ─3k─ pin4 ─┐                      pin17 ─┬─ NE5532 I-to-V
        pin3 ─3k─ GND│  [DUT]                      │  R216 3k3 ∥150p │
                     │  pin5 ─ servo ─ pin6        └─────────────────┘
                                                                     │
-  10-turn pot across 18/19 ─ CV buf ─10k─┬─ pin 1        C208 100µ ──┘
+     10k pot across 18/19 ─ CV buf ─10k─┬─ pin 1        C208 100µ ──┘
                                          │  (internal 10k)      │
                                     10k ─┴─ 150n               R227 10k
                                     GND    GND                  │
@@ -81,10 +86,11 @@ reproduces sessions 3–6 exactly, including their 0.83 dB offset from the paren
 One stage, non-inverting, so *positive CV means more gain* stays true — the polarity every bench
 table and the 9.6 dB/V slope are written in.
 
-A 10-turn 10 k pot straight across pins 18/19, wiper into a TL072 section B buffer, buffer output
-through **10 k** into pin 1. No end resistors on the pot: the ±9.92 V references span the pot, the
-10 k series and the 10 k pulldown halve it, and pin 1 lands at ±4.96 V — about 1 V per turn, which
-is the whole useful CV range at a usable resolution.
+A 10 k multiturn pot straight across pins 18/19, wiper into a TL072 section B buffer, buffer
+output through **10 k** into pin 1. No end resistors on the pot: the ±9.92 V references span the
+pot, the 10 k series and the 10 k pulldown halve it, and pin 1 lands at ±4.96 V — about 0.4 V per
+turn on a 25-turn Bourns 3296W, which is the whole useful CV range at a resolution a panel 10-turn
+would not beat. All three pots are the same 3296W part, so the fixture has one pot to stock.
 
 **The series resistor is 10 k and not 1 k on purpose.** It sets the CV node impedance to
 10 k ∥ 10 k = 5 k, which is the same order as the parent's passive bus (dominated by its R226 5k1
@@ -178,9 +184,13 @@ Five screw terminals: PWR (3-way), IN, +IN, OUT, CV EXT.
 
 1. ~~Confirm the null-network topology against the parent PDF, page 3.~~ **Done 2026-09-22** — it
    is a passive bus, `C208` is 100 µ, and there is no summing amp. Plan and README both corrected.
-2. **Schematic** in the KiCad GUI, hand-drawn. Scripting a one-off fixture costs more than it
-   saves; `../etofab.md` §1 still holds — the schematic is the only source of truth, and everything
-   downstream comes from it.
+2. ~~Schematic in the KiCad GUI, hand-drawn.~~ **Done 2026-09-22** — `tools/sch_gen.py` generates
+   `studer-vca-testbed.kicad_sch` from net tables: 78 parts, 82 symbols, 43 nets, byte-reproducible,
+   ERC clean apart from the usual kicad-cli library-table warnings. The tables *are* the schematic —
+   every pin names its net, the generator draws a stub and a label, and there are no drawn wires to
+   drift out of step. It verifies itself by exporting a netlist with kicad-cli and comparing KiCad's
+   own pin grouping against the tables; a mismatch is fatal and leaves the previous sheet in place.
+   `../etofab.md` §1 still holds — edit the tables, never the sheet.
 3. **Place and route** by hand. Two layers, ground pour, through-hole.
 4. **Fab outputs.** `../tools/fab.py` hardcodes `studer-vca.kicad_pcb` at line 19; give it a
    project argument and point it at `testbed/production/`.
@@ -191,10 +201,11 @@ Five screw terminals: PWR (3-way), IN, +IN, OUT, CV EXT.
 
 All jellybean; nothing extended-part, nothing with a per-part fee.
 
-**Two** dual op-amps — TL072 (servo A, CV buffer B) and NE5532 (I-to-V A, B spare). Dropping the
-summing amp dropped a whole package.
+**Two** dual op-amps — TL072 (servo A, CV buffer B) and NE5532 (I-to-V A, B parked). Dropping the
+summing amp dropped a whole package. The spare NE5532 section is parked as a grounded follower
+rather than used to buffer the output: every extra active stage lands in the THD and noise figures,
+and the parent drives its output straight off the I-to-V converter.
 
 About 22 resistors, about 12 capacitors — including 10 µ and 1 µ film for the servo and a bipolar
-100 µ for `C208` — three pots (100 k multiturn for CV ADJ, 10 k 10-turn for CV, 10 k multiturn for
-the null), two 6-way turned-pin sockets, five screw terminals, about 15 test loops, two Schottkys,
+100 µ for `C208` — three Bourns 3296W multiturn pots (100 k for CV ADJ, 10 k for CV, 10 k for the null), two 6-way turned-pin sockets, five screw terminals, about 15 test loops, two Schottkys,
 two PTCs, two LEDs, one 1N4148.
