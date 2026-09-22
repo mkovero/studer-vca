@@ -1,0 +1,782 @@
+[
+  {
+    "temp": 27,
+    "resistors": [
+      {
+        "ref": "R1",
+        "power_mw": 19.264,
+        "voltage": 20.5866
+      },
+      {
+        "ref": "R2",
+        "power_mw": 0.0312,
+        "voltage": 5.5866
+      },
+      {
+        "ref": "R3",
+        "power_mw": 0.0,
+        "voltage": -0.0019
+      },
+      {
+        "ref": "R4",
+        "power_mw": 8.8612,
+        "voltage": 9.4134
+      },
+      {
+        "ref": "R5",
+        "power_mw": 0.0006,
+        "voltage": -0.1091
+      },
+      {
+        "ref": "R6",
+        "power_mw": 0.0,
+        "voltage": -0.0019
+      },
+      {
+        "ref": "R7",
+        "power_mw": 0.0201,
+        "voltage": 0.3077
+      },
+      {
+        "ref": "R8",
+        "power_mw": 0.0,
+        "voltage": 0.0433
+      },
+      {
+        "ref": "R9",
+        "power_mw": 0.0,
+        "voltage": 0.9507
+      },
+      {
+        "ref": "R10",
+        "power_mw": 0.9938,
+        "voltage": -1.092
+      },
+      {
+        "ref": "R11",
+        "power_mw": 0.7653,
+        "voltage": -0.9583
+      },
+      {
+        "ref": "R12",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R13",
+        "power_mw": 0.0667,
+        "voltage": 0.6431
+      },
+      {
+        "ref": "R14",
+        "power_mw": 0.3183,
+        "voltage": -1.0249
+      },
+      {
+        "ref": "R15",
+        "power_mw": 0.3186,
+        "voltage": -1.0254
+      },
+      {
+        "ref": "R16",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R17",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R18",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R19",
+        "power_mw": 0.0,
+        "voltage": -0.0009
+      },
+      {
+        "ref": "R20",
+        "power_mw": 0.0,
+        "voltage": 0.0009
+      },
+      {
+        "ref": "R21",
+        "power_mw": 0.0003,
+        "voltage": -0.0041
+      },
+      {
+        "ref": "R22",
+        "power_mw": 0.005,
+        "voltage": -0.1049
+      },
+      {
+        "ref": "R23",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R24",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R25",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R26",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R27",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R28",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R29",
+        "power_mw": 0.0034,
+        "voltage": 0.2593
+      },
+      {
+        "ref": "R30",
+        "power_mw": 0.0,
+        "voltage": 0.0003
+      },
+      {
+        "ref": "R31",
+        "power_mw": 0.0,
+        "voltage": -0.0003
+      },
+      {
+        "ref": "R32",
+        "power_mw": 0.0034,
+        "voltage": 0.2625
+      },
+      {
+        "ref": "R33",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R34",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R35",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R36",
+        "power_mw": 2.1821,
+        "voltage": 1.9819
+      },
+      {
+        "ref": "R37",
+        "power_mw": 8.2555,
+        "voltage": 7.498
+      },
+      {
+        "ref": "R38",
+        "power_mw": 10.7576,
+        "voltage": -10.0077
+      },
+      {
+        "ref": "R39",
+        "power_mw": 50.7077,
+        "voltage": 8.7213
+      },
+      {
+        "ref": "R40",
+        "power_mw": 157.4131,
+        "voltage": -23.8052
+      },
+      {
+        "ref": "R41",
+        "power_mw": 5.0306,
+        "voltage": -4.2556
+      },
+      {
+        "ref": "R42",
+        "power_mw": 0.0198,
+        "voltage": 1.0543
+      },
+      {
+        "ref": "R43",
+        "power_mw": 1.2215,
+        "voltage": 1.0543
+      },
+      {
+        "ref": "R44",
+        "power_mw": 9.4938,
+        "voltage": -9.7436
+      },
+      {
+        "ref": "R45",
+        "power_mw": 0.3289,
+        "voltage": -0.4516
+      },
+      {
+        "ref": "R46",
+        "power_mw": 0.1133,
+        "voltage": -0.4516
+      },
+      {
+        "ref": "R47",
+        "power_mw": 0.6231,
+        "voltage": -2.4961
+      },
+      {
+        "ref": "R48",
+        "power_mw": 9.4945,
+        "voltage": 9.744
+      },
+      {
+        "ref": "R49",
+        "power_mw": 1.0441,
+        "voltage": -0.8849
+      },
+      {
+        "ref": "R50",
+        "power_mw": 50.6437,
+        "voltage": 8.7158
+      },
+      {
+        "ref": "R51",
+        "power_mw": 0.9306,
+        "voltage": -3.6987
+      }
+    ]
+  },
+  {
+    "temp": 45,
+    "resistors": [
+      {
+        "ref": "R1",
+        "power_mw": 19.264,
+        "voltage": 20.5866
+      },
+      {
+        "ref": "R2",
+        "power_mw": 0.0312,
+        "voltage": 5.5866
+      },
+      {
+        "ref": "R3",
+        "power_mw": 0.0,
+        "voltage": -0.0019
+      },
+      {
+        "ref": "R4",
+        "power_mw": 8.8612,
+        "voltage": 9.4134
+      },
+      {
+        "ref": "R5",
+        "power_mw": 0.0006,
+        "voltage": -0.1091
+      },
+      {
+        "ref": "R6",
+        "power_mw": 0.0,
+        "voltage": -0.0019
+      },
+      {
+        "ref": "R7",
+        "power_mw": 0.0153,
+        "voltage": 0.2678
+      },
+      {
+        "ref": "R8",
+        "power_mw": 0.0,
+        "voltage": 0.0405
+      },
+      {
+        "ref": "R9",
+        "power_mw": 0.0,
+        "voltage": 0.8821
+      },
+      {
+        "ref": "R10",
+        "power_mw": 0.8579,
+        "voltage": -1.0146
+      },
+      {
+        "ref": "R11",
+        "power_mw": 0.6523,
+        "voltage": -0.8848
+      },
+      {
+        "ref": "R12",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R13",
+        "power_mw": 0.0609,
+        "voltage": 0.6144
+      },
+      {
+        "ref": "R14",
+        "power_mw": 0.2731,
+        "voltage": -0.9494
+      },
+      {
+        "ref": "R15",
+        "power_mw": 0.2735,
+        "voltage": -0.95
+      },
+      {
+        "ref": "R16",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R17",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R18",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R19",
+        "power_mw": 0.0,
+        "voltage": -0.0009
+      },
+      {
+        "ref": "R20",
+        "power_mw": 0.0,
+        "voltage": 0.001
+      },
+      {
+        "ref": "R21",
+        "power_mw": 0.0003,
+        "voltage": -0.0042
+      },
+      {
+        "ref": "R22",
+        "power_mw": 0.005,
+        "voltage": -0.1049
+      },
+      {
+        "ref": "R23",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R24",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R25",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R26",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R27",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R28",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R29",
+        "power_mw": 0.0039,
+        "voltage": 0.2782
+      },
+      {
+        "ref": "R30",
+        "power_mw": 0.0,
+        "voltage": 0.0003
+      },
+      {
+        "ref": "R31",
+        "power_mw": 0.0,
+        "voltage": -0.0003
+      },
+      {
+        "ref": "R32",
+        "power_mw": 0.004,
+        "voltage": 0.2814
+      },
+      {
+        "ref": "R33",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R34",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R35",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R36",
+        "power_mw": 2.5078,
+        "voltage": 2.1246
+      },
+      {
+        "ref": "R37",
+        "power_mw": 9.4877,
+        "voltage": 8.0381
+      },
+      {
+        "ref": "R38",
+        "power_mw": 12.3631,
+        "voltage": -10.7285
+      },
+      {
+        "ref": "R39",
+        "power_mw": 60.1505,
+        "voltage": 9.4987
+      },
+      {
+        "ref": "R40",
+        "power_mw": 157.4131,
+        "voltage": -23.8052
+      },
+      {
+        "ref": "R41",
+        "power_mw": 5.0316,
+        "voltage": -4.256
+      },
+      {
+        "ref": "R42",
+        "power_mw": 0.0198,
+        "voltage": 1.0541
+      },
+      {
+        "ref": "R43",
+        "power_mw": 1.221,
+        "voltage": 1.0541
+      },
+      {
+        "ref": "R44",
+        "power_mw": 10.9107,
+        "voltage": -10.4454
+      },
+      {
+        "ref": "R45",
+        "power_mw": 0.378,
+        "voltage": -0.4841
+      },
+      {
+        "ref": "R46",
+        "power_mw": 0.1302,
+        "voltage": -0.4841
+      },
+      {
+        "ref": "R47",
+        "power_mw": 0.6231,
+        "voltage": -2.4961
+      },
+      {
+        "ref": "R48",
+        "power_mw": 10.9116,
+        "voltage": 10.4459
+      },
+      {
+        "ref": "R49",
+        "power_mw": 1.0436,
+        "voltage": -0.8847
+      },
+      {
+        "ref": "R50",
+        "power_mw": 60.079,
+        "voltage": 9.4931
+      },
+      {
+        "ref": "R51",
+        "power_mw": 0.9306,
+        "voltage": -3.6987
+      }
+    ]
+  },
+  {
+    "temp": 70,
+    "resistors": [
+      {
+        "ref": "R1",
+        "power_mw": 19.264,
+        "voltage": 20.5866
+      },
+      {
+        "ref": "R2",
+        "power_mw": 0.0312,
+        "voltage": 5.5866
+      },
+      {
+        "ref": "R3",
+        "power_mw": 0.0,
+        "voltage": -0.0019
+      },
+      {
+        "ref": "R4",
+        "power_mw": 8.8612,
+        "voltage": 9.4134
+      },
+      {
+        "ref": "R5",
+        "power_mw": 0.0006,
+        "voltage": -0.1091
+      },
+      {
+        "ref": "R6",
+        "power_mw": 0.0,
+        "voltage": -0.0019
+      },
+      {
+        "ref": "R7",
+        "power_mw": 0.0093,
+        "voltage": 0.2095
+      },
+      {
+        "ref": "R8",
+        "power_mw": 0.0,
+        "voltage": 0.0421
+      },
+      {
+        "ref": "R9",
+        "power_mw": 0.0,
+        "voltage": 0.7836
+      },
+      {
+        "ref": "R10",
+        "power_mw": 0.6853,
+        "voltage": -0.9069
+      },
+      {
+        "ref": "R11",
+        "power_mw": 0.5101,
+        "voltage": -0.7824
+      },
+      {
+        "ref": "R12",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R13",
+        "power_mw": 0.0532,
+        "voltage": 0.5741
+      },
+      {
+        "ref": "R14",
+        "power_mw": 0.216,
+        "voltage": -0.8443
+      },
+      {
+        "ref": "R15",
+        "power_mw": 0.2164,
+        "voltage": -0.845
+      },
+      {
+        "ref": "R16",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R17",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R18",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R19",
+        "power_mw": 0.0,
+        "voltage": -0.0008
+      },
+      {
+        "ref": "R20",
+        "power_mw": 0.0,
+        "voltage": 0.0011
+      },
+      {
+        "ref": "R21",
+        "power_mw": 0.0003,
+        "voltage": -0.0043
+      },
+      {
+        "ref": "R22",
+        "power_mw": 0.005,
+        "voltage": -0.1048
+      },
+      {
+        "ref": "R23",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R24",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R25",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R26",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R27",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R28",
+        "power_mw": 0.0,
+        "voltage": -0.0
+      },
+      {
+        "ref": "R29",
+        "power_mw": 0.0046,
+        "voltage": 0.3046
+      },
+      {
+        "ref": "R30",
+        "power_mw": 0.0,
+        "voltage": 0.0003
+      },
+      {
+        "ref": "R31",
+        "power_mw": 0.0,
+        "voltage": -0.0003
+      },
+      {
+        "ref": "R32",
+        "power_mw": 0.0047,
+        "voltage": 0.3078
+      },
+      {
+        "ref": "R33",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R34",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R35",
+        "power_mw": 0.0,
+        "voltage": 0.0
+      },
+      {
+        "ref": "R36",
+        "power_mw": 3.0008,
+        "voltage": 2.3241
+      },
+      {
+        "ref": "R37",
+        "power_mw": 11.3531,
+        "voltage": 8.7929
+      },
+      {
+        "ref": "R38",
+        "power_mw": 14.7936,
+        "voltage": -11.7358
+      },
+      {
+        "ref": "R39",
+        "power_mw": 74.6901,
+        "voltage": 10.5847
+      },
+      {
+        "ref": "R40",
+        "power_mw": 157.4131,
+        "voltage": -23.8052
+      },
+      {
+        "ref": "R41",
+        "power_mw": 5.0325,
+        "voltage": -4.2564
+      },
+      {
+        "ref": "R42",
+        "power_mw": 0.0198,
+        "voltage": 1.0537
+      },
+      {
+        "ref": "R43",
+        "power_mw": 1.2201,
+        "voltage": 1.0537
+      },
+      {
+        "ref": "R44",
+        "power_mw": 13.0559,
+        "voltage": -11.4262
+      },
+      {
+        "ref": "R45",
+        "power_mw": 0.4522,
+        "voltage": -0.5295
+      },
+      {
+        "ref": "R46",
+        "power_mw": 0.1558,
+        "voltage": -0.5295
+      },
+      {
+        "ref": "R47",
+        "power_mw": 0.6231,
+        "voltage": -2.4961
+      },
+      {
+        "ref": "R48",
+        "power_mw": 13.0568,
+        "voltage": 11.4267
+      },
+      {
+        "ref": "R49",
+        "power_mw": 1.0436,
+        "voltage": -0.8847
+      },
+      {
+        "ref": "R50",
+        "power_mw": 74.6079,
+        "voltage": 10.5788
+      },
+      {
+        "ref": "R51",
+        "power_mw": 0.9306,
+        "voltage": -3.6987
+      }
+    ]
+  }
+]

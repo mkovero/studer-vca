@@ -123,6 +123,9 @@ Things that cost time once and should not cost it twice.
 
 **ngspice**
 
+- **Run ngspice from `overlay/sim/`** — that is where `.spiceinit` sets `ngbehavior=psa`. Without
+  it the Philips BJT models fail to parse with "Undefined parameter [philips]", which names neither
+  the file nor the cause.
 - Needs `set ngbehavior=psa` for TI's OPA164x model. Node names containing `+`/`-` break
   expressions, so `gen_spice.py` sanitises them to `n_…p` / `n_…m`.
 - The old TI macro-models (RC4559, TL072) return op-amp output current to ground, not to the rails —
@@ -244,6 +247,9 @@ Things that cost time once and should not cost it twice.
   readings (1.1 MΩ across a 1.2 k part, 46 kΩ across a ~16 kΩ shunt). A reading only means
   something when it repeats. `pin_ohms.py` gives the expected edge-pin resistances, but treat them
   as order-of-magnitude checks, not evidence of a few per cent.
+- **Disconnect the PSU and the rig before any ohmmeter work.** Supply capacitors and bleeders sit
+  across the rails and corrupt the reading: the same measurement gave 680 Ω, 5.7 kΩ and 52 kΩ as it
+  got progressively more isolated.
 - **A 10 MΩ meter is a divider on a high-impedance node.** U2A's + input floats on 21 MΩ with the
   external servo disconnected; probing it read −320 mV where the node truly sat at −1.04 V, which
   looked exactly like a broken follower. Where a node's source impedance is within an order of

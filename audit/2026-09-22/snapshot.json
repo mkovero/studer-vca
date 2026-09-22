@@ -1,0 +1,16 @@
+{
+  "commit": "665b4d27fdd256177b9d6dd5a60c9e9a9e7d7bda",
+  "kicad_version": "10.0.6",
+  "sha256": {
+    "studer-vca.kicad_pcb": "d815a84af340c558401eb29434a32322d1b6fafb80af079911ad0b2cc813cff6",
+    "studer-vca.kicad_pro": "a429a9a672b59a513f21e4378911dad183e1f79e538137fe0f7c729ade885103",
+    "studer-vca.kicad_sch": "b8e66691e615f951d83dc4bfa3a1ddade4e4b2cd452fb769fb01584c2f2fa120",
+    "a-section.kicad_sch": "e1fbf7dddc10e6efc63bce6214c839825e80ef6ac6512b3da1e56a7efec8de06",
+    "b-section.kicad_sch": "36b42d60b9fa808c89f472c0eadf675a5abd003f8bff53b13d930966c2eccd8a",
+    "c-section.kicad_sch": "9d4b5f35c6b54f3e8a8b93c908b760355396cdb7cfc7754742712c8731c97910",
+    "d-section.kicad_sch": "a2438bd318ce6150bbaea6f9bce41bfca2f39cb948d20f33d8142ea1195387fb",
+    "production/bom_jlc.csv": "b3fbc7196277e176d445744c9f984744a6ec35b6dac9204e3ea5aefd3bc7ab43",
+    "production/bom_manual.csv": "643fcb82a041faab5db9688d9f08b82c2f7c66fb8ad6931cd3fb80c9540a7196",
+    "production/cpl_jlc.csv": "dc2d60a3655468b38483930ddcba23e5d0ec2546bfcdb092fee8bad34c104ff3"
+  }
+}

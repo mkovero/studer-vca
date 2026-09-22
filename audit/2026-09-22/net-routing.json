@@ -1,0 +1,252 @@
+{
+  "-15V": {
+    "length_mm": 112.44458914564296,
+    "vias": 17,
+    "segments": 82
+  },
+  "Net-(U4-REF)": {
+    "length_mm": 35.25578359551304,
+    "vias": 4,
+    "segments": 24
+  },
+  "CORE_TOP": {
+    "length_mm": 58.25524274540336,
+    "vias": 6,
+    "segments": 40
+  },
+  "Net-(Q4A-B1)": {
+    "length_mm": 9.420979813403052,
+    "vias": 0,
+    "segments": 11
+  },
+  "Net-(Q2-B)": {
+    "length_mm": 18.036297986537633,
+    "vias": 2,
+    "segments": 10
+  },
+  "Net-(Q1-E)": {
+    "length_mm": 14.738484672859208,
+    "vias": 0,
+    "segments": 12
+  },
+  "Net-(Q2-C)": {
+    "length_mm": 16.220220967105593,
+    "vias": 2,
+    "segments": 15
+  },
+  "CORE_BOT": {
+    "length_mm": 70.66752951222321,
+    "vias": 10,
+    "segments": 51
+  },
+  "REF-": {
+    "length_mm": 32.031220063661905,
+    "vias": 0,
+    "segments": 19
+  },
+  "Net-(Q4A-E1)": {
+    "length_mm": 4.4170207198797495,
+    "vias": 0,
+    "segments": 6
+  },
+  "Net-(Q4B-C2)": {
+    "length_mm": 18.425867038141213,
+    "vias": 4,
+    "segments": 8
+  },
+  "Net-(Q4B-E2)": {
+    "length_mm": 4.713430568673659,
+    "vias": 0,
+    "segments": 6
+  },
+  "Net-(Q4B-B2)": {
+    "length_mm": 13.802476198891657,
+    "vias": 2,
+    "segments": 16
+  },
+  "Net-(Q4A-C1)": {
+    "length_mm": 33.21708524451205,
+    "vias": 4,
+    "segments": 24
+  },
+  "CV ADJ": {
+    "length_mm": 34.44300005577225,
+    "vias": 5,
+    "segments": 16
+  },
+  "Net-(U1A--)": {
+    "length_mm": 31.931430714142923,
+    "vias": 2,
+    "segments": 19
+  },
+  "Net-(Q7A-C1)": {
+    "length_mm": 19.293326370682127,
+    "vias": 3,
+    "segments": 10
+  },
+  "Net-(Q7B-C2)": {
+    "length_mm": 16.610482804003937,
+    "vias": 0,
+    "segments": 5
+  },
+  "+15V": {
+    "length_mm": 110.35411212825416,
+    "vias": 12,
+    "segments": 46
+  },
+  "GND": {
+    "length_mm": 118.18178918310761,
+    "vias": 19,
+    "segments": 71
+  },
+  "Net-(U1A-+)": {
+    "length_mm": 10.298960945895677,
+    "vias": 0,
+    "segments": 9
+  },
+  "Net-(R22-Pad2)": {
+    "length_mm": 24.444258067434145,
+    "vias": 4,
+    "segments": 16
+  },
+  "REF+": {
+    "length_mm": 29.763613937826772,
+    "vias": 3,
+    "segments": 16
+  },
+  "Net-(U3A--)": {
+    "length_mm": 20.96450333252071,
+    "vias": 0,
+    "segments": 14
+  },
+  "Net-(Q12-C)": {
+    "length_mm": 14.481260827012896,
+    "vias": 0,
+    "segments": 12
+  },
+  "Net-(Q13-E)": {
+    "length_mm": 23.641431029147537,
+    "vias": 2,
+    "segments": 13
+  },
+  "/C-section \"log core\"/CORE_BIAS": {
+    "length_mm": 9.340777909593445,
+    "vias": 2,
+    "segments": 8
+  },
+  "Net-(Q6B-B2)": {
+    "length_mm": 6.437538138482836,
+    "vias": 0,
+    "segments": 5
+  },
+  "BIAS OUT": {
+    "length_mm": 15.087645796314423,
+    "vias": 3,
+    "segments": 11
+  },
+  "Net-(Q13-B)": {
+    "length_mm": 19.720110731212,
+    "vias": 2,
+    "segments": 13
+  },
+  "Net-(U2A--)": {
+    "length_mm": 13.59300815847,
+    "vias": 2,
+    "segments": 5
+  },
+  "Net-(U2A-+)": {
+    "length_mm": 20.643210724656317,
+    "vias": 2,
+    "segments": 18
+  },
+  "IN+": {
+    "length_mm": 18.95430921433468,
+    "vias": 1,
+    "segments": 17
+  },
+  "IN-": {
+    "length_mm": 41.94468785203352,
+    "vias": 6,
+    "segments": 27
+  },
+  "Net-(R1-Pad2)": {
+    "length_mm": 17.02865852841643,
+    "vias": 0,
+    "segments": 6
+  },
+  "CV": {
+    "length_mm": 11.606370849898475,
+    "vias": 0,
+    "segments": 3
+  },
+  "BIAS IN": {
+    "length_mm": 15.899564927633762,
+    "vias": 0,
+    "segments": 8
+  },
+  "OUT": {
+    "length_mm": 19.541710206161316,
+    "vias": 2,
+    "segments": 12
+  },
+  "Net-(Q12-B)": {
+    "length_mm": 22.074146316032685,
+    "vias": 2,
+    "segments": 16
+  },
+  "Net-(U4-K)": {
+    "length_mm": 24.894786461765957,
+    "vias": 4,
+    "segments": 18
+  },
+  "Net-(Q7B-B2)": {
+    "length_mm": 14.234878021051655,
+    "vias": 0,
+    "segments": 9
+  },
+  "Net-(Q7A-B1)": {
+    "length_mm": 9.216915943804528,
+    "vias": 0,
+    "segments": 8
+  },
+  "CV_POS": {
+    "length_mm": 16.76903724095103,
+    "vias": 4,
+    "segments": 17
+  },
+  "Net-(C3-Pad1)": {
+    "length_mm": 2.5871719760950214,
+    "vias": 0,
+    "segments": 3
+  },
+  "CV_NEG": {
+    "length_mm": 16.296760195242555,
+    "vias": 3,
+    "segments": 14
+  },
+  "Net-(R36-Pad2)": {
+    "length_mm": 2.7703960780543713,
+    "vias": 0,
+    "segments": 2
+  },
+  "Net-(Q12-E)": {
+    "length_mm": 6.418972549670191,
+    "vias": 0,
+    "segments": 4
+  },
+  "Net-(Q5B-B2)": {
+    "length_mm": 5.932094851779682,
+    "vias": 0,
+    "segments": 5
+  },
+  "Net-(Q6A-E1)": {
+    "length_mm": 4.372792206135786,
+    "vias": 0,
+    "segments": 3
+  },
+  "Net-(Q6B-E2)": {
+    "length_mm": 4.895584412271571,
+    "vias": 2,
+    "segments": 4
+  }
+}
