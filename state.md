@@ -64,22 +64,28 @@ cathode, and U4's anode is at **−15 V**, so R40 drops the whole 23.8 V span, n
 not a corner case. The DC sweep at 27/45/70 °C found no other resistor over 100 mW — R39 and R50
 are next at ~60 mW at 45 °C.
 
-Raising R40 does not settle it on its own, because R40 also biases the shunt. Modelled at 45 °C,
-with V(K) unchanged at −8.81 V in every case:
+**The value is right; the part is wrong.** R40 = 3.6 k is inherited from the original board and
+is what holds the shunt at 4.35–6.01 mA. The JSCJ datasheet (CJ431/CD431 Rev 1.0, p. 2) gives
+`IKA(min)` for regulation as **typ 0.45 mA, max 1.0 mA** — the max column is the guaranteed
+figure, so the design must supply ≥1.0 mA in the worst case, and `ZKA` is only specified over
+`IKA = 1 to 100 mA`. README's "comfortably inside the part's 1–100 mA window" is therefore
+correct, and raising R40 is the wrong lever: 10 k would drop the cathode to 0.65 mA, under spec,
+and even 6.8 k leaves only 1.60 mA against a guaranteed 1.0.
 
-| R40 | P at ±16.5 V | U4 cathode current at ±13.5 V |
-|---|---:|---:|
-| 3.6 k | 200 mW | 4.35 mA |
-| 6.8 k | 106 mW | 1.63 mA |
-| 10 k | **72 mW** | **0.65 mA** |
+So keep 3.6 k and split it. Worst case is +1 % resistors at ±16.5 V (temperature does not move it,
+because V(K) is set by the divider):
 
-10 k brings the dissipation inside an 0603 but leaves only 0.65 mA of cathode current at the low
-supply, and a TL431-class part wants ≥1 mA. So it is a choice between a higher-rated part at
-3.6 k, splitting the resistance across two or three 0603s in series (two 1.8 k are each at 100 mW
-at +10 %, three 1.2 k are at 67 mW with real margin), or 6.8 k with a 250 mW part. **Check the
-CJ431 datasheet's minimum cathode current before picking** — the 1 mA above is the generic TL431
-figure, not a reading from JSCJ's table. Changing R40 means a schematic edit through
-`sch_redraw.py`, re-sourcing, and a re-route.
+| R40 built as | P per part | % of 100 mW | cathode current at ±13.5 V |
+|---|---:|---:|---:|
+| 1 × 3.6 k 0603 (as now) | 197.6 mW | **198 %** | 4.29 mA |
+| 2 × 1.8 k 0603 | 98.8 mW | 99 % — no margin | 4.29 mA |
+| **3 × 1.2 k 0603** | **65.9 mW** | **66 %** | **4.29 mA** |
+| 1 × 3.6 k 1206 (250 mW) | 197.6 mW | 79 % of 250 mW | 4.29 mA |
+
+**Three 1.2 k 0603 in series** is the pick: it keeps the value, the package and the shunt's
+operating point, and changes only the implementation. The 1206 alternative is one part but breaks
+the all-0603 rule and still runs at 79 % of its rating. Either way it is a `sch_redraw.py` edit,
+a re-source, and a re-route — and the two extra footprints have to fit beside U4.
 
 ## Open question — one left
 
