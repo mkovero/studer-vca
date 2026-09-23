@@ -57,8 +57,9 @@ BUILD = {   # ref -> (lib id, value, [(field, value)], symbol uuid, [pin uuids i
     # built to the design rather than to the aged 78L62 in the unit on the bench, which measures
     # 6.0. REF+- follows U4 at about 3.45 V/V, so the references sit ~0.67 V above that module's -
     # expected, not an error. 14.0 k would reproduce the bench unit's 6.0 V instead.
-    # No LCSC number: this value is not in assign_parts.py's thin-film table. R37 and R38 are
-    # blank for the same reason, and jlc_bom.py routes all three to production/bom_manual.csv.
+    # The LCSC/MPN below are left blank deliberately: repackage() fills them in from PARTS_0603 by
+    # value on every run, which is also how R37 and R38 got theirs. All three were unsourced until
+    # 2026-09-23.
     'R51': ('Device:R', '14.7k',
             [('Footprint', 'Resistor_SMD:R_0805_2012Metric'), ('LCSC', ''),
              ('MPN', ''), ('Datasheet', ''), ('Description', 'Resistor')],
@@ -123,6 +124,14 @@ PARTS_0603 = {
     '1.8k': ('C705745', 'RT0603BRD071K8L'), '2.2k': ('C861295', 'RT0603BRD072K2L'),
     '3.3k': ('C309653', 'RT0603BRD073K3L'), '3.6k': ('C351647', 'PTFR0603B3K60P9'),
     '4.7k': ('C513565', 'RT0603BRD074K7L'), '6.2k': ('C319500', 'AR03BTCX6201'),
+    '6.81k': ('C861538', 'RT0603BRD076K81L'), '9.31k': ('C861613', 'RT0603BRD079K31L'),
+    # R51's divider value. YAGEO's AT series, not RT: LCSC carries no RT 14.7 k at all - C861132
+    # is 14.5 k and C861133 is 14.9 k, adjacent with nothing between. Same 0603 / 0.1 % / 25 ppm /
+    # 100 mW thin film. Sourced 2026-09-23 and OUT OF STOCK at LCSC that day, as were 14.3 k,
+    # 14.5 k and 14.9 k; the part number is right, the stock is a purchasing question. If it has
+    # to be built from stock instead, 10 k + 4.7 k in series is exactly 14.7 k and both are
+    # already on this board - at the cost of one more footprint on a full board.
+    '14.7k': ('C855620', 'AT0603BRD0714K7L'),
     '10k': ('C95204', 'RT0603BRD0710KL'), '20k': ('C723637', 'RT0603BRD0720KL'),
     '22k': ('C469656', 'RT0603BRD0722KL'), '47k': ('C326725', 'RT0603BRD0747KL'),
     '56k': ('C705785', 'RT0603BRD0756KL'), '1M': ('C335092', 'ARG03BTC1004'),
@@ -138,11 +147,10 @@ PARTS_0603 = {
     '22M': ('C2906496', 'VO 0603 22M 1%'),
     '10nF C0G': ('C389113', 'CC0603JRNPO9BN103'),
 }
-# Values with no 0603 part on record, left for production/bom_manual.csv:
-#   6.81k, 9.31k  - the 2026-09-21 bias corrections, never sourced in any package
-#   14.7k         - R51, new with the TL431
-#   22M (R9)      - was 0805 even in the 0603 iteration (FRG0805F2205TS); a 22M 0603 may not exist
-#   10nF C0G      - C1/C2, also 0805 in that iteration (GRM2195C1H103JA01D)
+# Everything on the board now has a 0603 part number. 6.81k, 9.31k and 14.7k were the last three
+# without one - the 2026-09-21 bias corrections and R51, none of them ever sourced in any package -
+# and were looked up on 2026-09-23, so production/bom_manual.csv holds only J1, which is
+# hand-soldered by choice rather than for want of a part.
 VERIFIED_0603 = {(v, 'Resistor_SMD:R_0603_1608Metric'): p for v, p in PARTS_0603.items()}
 VERIFIED_0603.update({(v, 'Capacitor_SMD:C_0603_1608Metric'): p for v, p in PARTS_0603.items()})
 
