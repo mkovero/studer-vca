@@ -3969,6 +3969,10 @@
 			(at 106.68 40.64 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
+		(property "MPN" "Bourns MF-R010"
+			(at 106.68 40.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(pin "1"
 			(uuid "1996f61a-b782-5b38-8443-168fb542b22d")
 		)
@@ -4004,6 +4008,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Description" ""
+			(at 132.08 40.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "Bourns MF-R010"
 			(at 132.08 40.64 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4770,7 +4778,7 @@
 			(at 30.48 148.59 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4"
+		(property "Footprint" "Capacitor_THT:C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3"
 			(at 30.48 139.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4779,6 +4787,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Description" ""
+			(at 30.48 139.7 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "WIMA MKS4C051004J"
 			(at 30.48 139.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5190,7 +5202,7 @@
 			(at 81.28 163.83 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "150p"
+		(property "Value" "150p C0G"
 			(at 81.28 181.61 0)
 			(effects (font (size 1.27 1.27)))
 		)

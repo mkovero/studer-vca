@@ -45,6 +45,14 @@ fixture takes the sockets.
 Two M3 holes flank the socket for a support bracket. A 60 mm board held only by twelve pins will
 get knocked off the bench.
 
+**The module fits either way round, and one of them is destructive.** The 1–6 / 17–22 pattern is
+symmetric, so a module turned through 180° still seats — with CV ADJ (straight onto U1B's inverting
+input) on +15 V and IN+ (straight onto U2B's non-inverting input) on −15 V, while the module's own
+supply pins sit on signal nets and leave it unpowered. The silkscreen therefore draws the module's
+outline, numbers pins 1, 6, 17 and 22 at the socket ends, and repeats the module's own `1-6` /
+`17-22` legend between the strips: match the legend on the module to the legend on the board. There
+is no mechanical key — a keying scheme depends on the pin hardware the module ends up with.
+
 The schematic is generated: [`tools/sch_gen.py`](tools/sch_gen.py) holds the net tables and writes
 `studer-vca-testbed.kicad_sch` from them. This document is the reasoning; that file is the design.
 Fixture references there (`TR17`, `TC12`, …) carry the parent's designator in a comment where a
@@ -68,7 +76,7 @@ IN(term) ─3k─ pin4 ─┐                      pin17 ─┬─ NE5532 I-to-V
 ### Bias servo (pins 5 → 6)
 
 Mandatory — without it the log core's bias is undefined. Parent values, from README *Bias servo
-loop*: TL072 section A, `C203` 10 µ film, `R211`/`R213` 10 k, `R212` 33 k (gain 1 + 33k/10k =
+loop*: TL072 section A, `C203` 10 µ film (WIMA MKS4C051004J, 18 × 9 mm on a 15 mm pitch — 10 µ film does not come smaller), `R211`/`R213` 10 k, `R212` 33 k (gain 1 + 33k/10k =
 4.3×), `D201` 1N4148 cathode at the op-amp, `R214` 4k7, `C204` 1 µ film, `R215` 680 k. Attack
 4.7 ms, recovery 680 ms.
 
@@ -78,7 +86,8 @@ leakage-free, so the 680 ms constant is the one the resistor sets.
 ### I-to-V converter (pin 17)
 
 Pin 17 is a current output and cannot be measured directly. NE5532 section A as an inverting amp,
-pin 17 into the virtual-ground summing junction, `R216` 3.3 k with `C205` 150 p across it.
+pin 17 into the virtual-ground summing junction, `R216` 3.3 k with `C205` 150 p **C0G** across it —
+a class-2 disc in the feedback path would add its own distortion to a fixture measuring ~0.03 %.
 
 A second pad in parallel with `R216` takes a 33 k, giving 3.0 k — the bench rig's value. Fitting it
 reproduces sessions 3–6 exactly, including their 0.83 dB offset from the parent.
@@ -162,7 +171,7 @@ ground, matching the Dual Limiter's single-ended configuration and the parent's 
 
 ## Power and instrumentation
 
-Three-way 5.08 mm screw terminal for −15 V / GND / +15 V. Series Schottky and a 100 mA PTC per
+Three-way 5.08 mm screw terminal for −15 V / GND / +15 V. Series Schottky and a 100 mA PTC (Bourns MF-R010) per
 rail, a rail LED each, 47 µ bulk plus 100 n at each of the three ICs.
 
 **A 1 R 1 % sense resistor sits in each rail with a test-point pair across it.** 40 mA reads as

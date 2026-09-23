@@ -42,7 +42,9 @@ NS = uuid.UUID('1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed')         # fixed, so re-ru
 R = ('Device:R', 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal')
 C_DISC = ('Device:C', 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm')
 C_FILM = ('Device:C', 'Capacitor_THT:C_Rect_L7.2mm_W3.5mm_P5.00mm')
-C_FILM_BIG = ('Device:C', 'Capacitor_THT:C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4')
+# 10 u film does not come in the 13 x 5 mm, 10 mm-pitch body this once assumed: WIMA's smallest
+# 63 V MKS 4 10 u is MKS4C051004J, 18 x 9 x 16 mm on a 15 mm pitch
+C_FILM_BIG = ('Device:C', 'Capacitor_THT:C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3')
 C_EL = ('Device:C_Polarized', 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm')
 C_BP = ('Device:C', 'Capacitor_THT:CP_Radial_D8.0mm_P3.50mm')
 DIODE = ('Device:D', 'Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal')
@@ -114,7 +116,7 @@ PARTS = [
     # ---- I-to-V on pin 17 (parent R216 C205), JP_RF parallels 33k for the bench rig's 3k0
     ('TU2.1', NE5532, 'NE5532', 'iv', {'2': 'I_OUT', '3': 'GND', '1': 'AUDIO_OUT'}),
     ('TR10', R, '3k3', 'iv', {'1': 'I_OUT', '2': 'AUDIO_OUT'}),                      # R216
-    ('TC9', C_DISC, '150p', 'iv', {'1': 'I_OUT', '2': 'AUDIO_OUT'}),                 # C205
+    ('TC9', C_DISC, '150p C0G', 'iv', {'1': 'I_OUT', '2': 'AUDIO_OUT'}),                 # C205
     ('TR11', R, '33k', 'iv', {'1': 'I_OUT', '2': 'RF_ALT'}),
     ('TJP1', HDR2, 'JP_RF', 'iv', {'1': 'RF_ALT', '2': 'AUDIO_OUT'}),
     ('TR12', R, '47R', 'iv', {'1': 'AUDIO_OUT', '2': 'OUT_T'}),
@@ -231,6 +233,15 @@ def lib_symbol(lib_id):
     return '\n'.join('\t' + l if l else l for l in block.rstrip().split('\n'))
 
 
+# Orderable part numbers, where the value alone would let the wrong part be bought. They land in
+# the MPN field, which jlc_bom.py carries into bom_manual.csv and kit.csv.
+MPN = {
+    'TC7': 'WIMA MKS4C051004J',        # 10 u 63 V PET, 15 mm pitch
+    'TF1': 'Bourns MF-R010',           # 0.10 A hold / 0.20 A trip, 60 V, 5.1 mm pitch: the
+    'TF2': 'Bourns MF-R010',           # MF-RG300 footprint is only the lead pattern, not the part
+}
+
+
 def symbol(ref, unit, lib_id, value, fp, x, y, pins, sheet_uuid):
     """One placed symbol. Reference above the body, value below, everything else hidden."""
     def prop(name, v, dx, dy, hide):
@@ -239,6 +250,7 @@ def symbol(ref, unit, lib_id, value, fp, x, y, pins, sheet_uuid):
     body = [prop('Reference', ref, 0, -8.89, False), prop('Value', value, 0, 8.89, False),
             prop('Footprint', fp, 0, 0, True), prop('Datasheet', '', 0, 0, True),
             prop('Description', '', 0, 0, True)]
+    if ref in MPN: body.append(prop('MPN', MPN[ref], 0, 0, True))
     pinblocks = ''.join(f'\t\t(pin "{n}"\n\t\t\t(uuid "{uid(ref, unit, "pin", n)}")\n\t\t)\n'
                         for n in pins)
     return ('\t(symbol\n'

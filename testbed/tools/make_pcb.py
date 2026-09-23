@@ -50,7 +50,9 @@ GRID = 0.5
 # own fitted-pad geometry (studer-vca.pretty/Studer_Edge_12of22_P2.54mm.kicad_mod).
 SOCKET1 = (30.0, 46.0)
 SOCKET_SPAN = 40.64
-MODULE_PIN1_FROM_EDGE, MODULE_LEN = 2.54, 60.25
+# pin 1 is 4.00 mm from the module's left edge (calipers; ../tools/make_pcb.py PIN1). This read
+# 2.54 until 2026-09-23, which left the band 1.46 mm short on the left.
+MODULE_PIN1_FROM_EDGE, MODULE_LEN = 4.00, 60.25
 
 # Nothing but the socket in the band the module covers when it stands up.
 KEEPOUT = (SOCKET1[0] - MODULE_PIN1_FROM_EDGE - 1.0, SOCKET1[1] - 2.5,
@@ -86,7 +88,10 @@ REGIONS = {
 }
 # Placement nudges, applied after packing. TR19 landed where the F.Cu pour is pinched between its
 # neighbours and the board edge, leaving its GND pad on an isolated island with one thermal spoke.
-NUDGE = {'TR19': (0.0, 3.0)}
+NUDGE = {'TR19': (0.0, 3.0), 'TR5': (0.0, 1.5)}
+# Parts that pack better lying along the row than standing across it. TC7 (10 u film, 18 x 9 mm)
+# stood up is taller than the servo region has left under the resistor row.
+FLAT = {'TC7'}
 # The two socket-flank support holes sit on the edge line with the corner ones. At x = 20 and 100
 # they stood in the middle of the routing channel and a track ran 0.23 mm from one, against the
 # 0.25 mm hole clearance - the router does not treat an NPTH hole as an obstacle.
@@ -171,7 +176,7 @@ def pack(board, refs, region, margin=2.0):
     placed, x, y, row_h = [], x0, y0, 0.0
     for ref, fp in sorted(refs, key=lambda r: -size(r[1])[1]):
         w, h = size(fp)
-        if w > 1.8 * h:            # axial parts stand up: a row of 3.5 mm-wide parts, not 13 mm
+        if w > 1.8 * h and ref not in FLAT:   # axial parts stand up: a row of 3.5 mm-wide parts, not 13 mm
             fp.SetOrientationDegrees(90)
             w, h = size(fp)
         if x + w > x1:
@@ -195,6 +200,10 @@ def place(board, comps):
         fp = load(fp_id)
         fp.SetReference(ref)
         fp.SetValue(value)          # the schematic's value, not the reference: the fab BOM reads it
+        fp.SetFPIDAsString(fp_id)   # with its library, or schematic parity flags every footprint
+        if ref in sch_gen.MPN:      # the orderable part, hidden, where the value alone is ambiguous
+            fp.SetField('MPN', sch_gen.MPN[ref])
+            f = fp.GetField('MPN'); f.SetVisible(False); f.SetLayer(pcbnew.F_Fab)
         # Default 1 mm reference text is wider than these parts are apart: at the packing margin
         # that fits the board, KiCad's silkscreen check flags the text against the next part's
         # outline. Shrinking the text is the fix that does not cost placement density.
@@ -254,6 +263,35 @@ def outline(board):
         fp.SetReference(f'TH{i}')
         fp.SetPosition(mm(x, y))
         board.Add(fp)
+
+
+def socket_legend(board):
+    """Which way round the module goes. Its 1-6 / 17-22 pin pattern is symmetric, so it also
+    seats turned round - and then CV ADJ and IN+, both straight onto op-amp inputs, land on +15 V
+    and -15 V with the module unpowered. So: the module's outline, each socket's end pins numbered,
+    and the module's own "1-6" / "17-22" legend repeated between the strips, to be matched by eye.
+    """
+    def line(a, b):
+        s = pcbnew.PCB_SHAPE(board); s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(mm(*a)); s.SetEnd(mm(*b)); s.SetLayer(pcbnew.F_SilkS)
+        s.SetWidth(pcbnew.FromMM(0.15)); board.Add(s)
+
+    def text(t, x, y, size=1.0):
+        s = pcbnew.PCB_TEXT(board); s.SetText(t); s.SetLayer(pcbnew.F_SilkS)
+        s.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
+        s.SetTextThickness(pcbnew.FromMM(0.15)); s.SetPosition(mm(x, y)); board.Add(s)
+
+    x0 = SOCKET1[0] - MODULE_PIN1_FROM_EDGE
+    x1, y = x0 + MODULE_LEN, SOCKET1[1]
+    for a, b in [((x0, y - 2.0), (x1, y - 2.0)), ((x1, y - 2.0), (x1, y + 2.0)),
+                 ((x1, y + 2.0), (x0, y + 2.0)), ((x0, y + 2.0), (x0, y - 2.0))]:
+        line(a, b)
+    last = SOCKET1[0] + SOCKET_SPAN + 5 * 2.54
+    for label, x in (('1', SOCKET1[0]), ('6', SOCKET1[0] + 5 * 2.54),
+                     ('17', SOCKET1[0] + SOCKET_SPAN), ('22', last)):
+        text(label, x, y + 3.2)
+    mid = (SOCKET1[0] + 5 * 2.54 + SOCKET1[0] + SOCKET_SPAN) / 2
+    text('<- 1-6  MODULE  17-22 ->', mid, y, 0.8)
 
 
 def checks(board):
@@ -447,7 +485,10 @@ def drc_count():
         subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '-o', out, PCB],
                        check=False, capture_output=True)
         d = json.load(open(out))
-    return len(d['violations']), len(d['unconnected_items'])
+    # kicad-cli here has no global footprint table, so every footprint that names its library gets
+    # a lib_footprint_issues warning - configuration, not design (see tools/README.md)
+    real = [v for v in d['violations'] if v['type'] not in ('lib_footprint_issues', 'lib_footprint_mismatch')]
+    return len(real), len(d['unconnected_items'])
 
 
 def drop_dangling(rounds=3):
@@ -547,6 +588,7 @@ def main():
     rules(board)
     place(board, comps)
     outline(board)
+    socket_legend(board)
     connect(board, nets)
     socket_geometry(board)
     checks(board)
