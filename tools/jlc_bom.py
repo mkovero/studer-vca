@@ -35,7 +35,7 @@ with open(os.path.join(args.out, 'bom_jlc.csv'), 'w', newline='') as f, \
 if not any(r['LCSC'] for r in rows):
     os.remove(os.path.join(args.out, 'bom_jlc.csv'))
 
-# kit.csv: the shopping list for building by hand. 35 unique parts for 70 placements, most of them
+# kit.csv: the shopping list for building by hand. 35 unique parts for 72 placements, most of them
 # one- or two-offs, is the worst shape for JLC's per-unique-extended-part fee, which is flat no
 # matter how many boards - so a small run is assembled here with a stencil and the parts are bought
 # outright. Quantities include spares, because 0603 parts leave for the floor and never come back.

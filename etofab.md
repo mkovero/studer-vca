@@ -157,7 +157,7 @@ The BOM's *shape* decides this, not its size.
 A fab's per-unique-**extended**-part setup fee is flat — the same for 1 board or 20 — and extended
 parts are billed at full reel. So count unique extended parts, not placements:
 
-> This board: 35 unique parts for 70 placements, fourteen appearing once, eleven twice, ~30 of them
+> This board: 35 unique parts for 72 placements, fourteen appearing once, eleven twice, ~30 of them
 > extended. At a run of 5 those fees dominate everything else; above roughly 10–20 boards the
 > arithmetic flips back to fab assembly.
 

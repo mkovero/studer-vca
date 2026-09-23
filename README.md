@@ -192,7 +192,7 @@ explanation.
   R46 1.8 k (had been read as 1.2 k), R21/R22 swapped (68 R / 2.2 k), R7 4.7 k, R10/R11 1.2 k,
   R13 6.2 k, R14/R15 3.3 k, **R36 1.8 k** (was recorded 1.5 k; re-measured 2026-09-21),
   R37 9 k and R38 4.7 k (both suspect — see the bias network section; derived ~6.8 k and ~9.1 k),
-  R39 1.5 k, R40/R41 3.6 k, R42 56 k,
+  R39 1.5 k, R40 3.6 k (as R40+R52+R53, 1.2 k each), R41 3.6 k, R42 56 k,
   R43 910 R, R44/R48 10 k, R45 620 R, R47 10 k, R49 750 R, R50 1.5 k.
 - **In-circuit re-check on the working module** (`tools/pin_ohms.py` + DMM, no power) found nothing
   that needs changing: R10, R11, R50, R29, R32, R39 match the schematic, and R36/R37/R38 were
@@ -522,6 +522,15 @@ instead of by part number.
 node directly from +15 V; U4's anode sits on −15 V; R51 (new, 14.7 k) and R47 (10 k, which used to
 preload the regulator's input) divide the cathode back to the REF pin:
 
+> **The 3.6 k is built from three 1.2 k in series** — R40, R52, R53 — because the anode is on
+> −15 V, so this resistor drops the whole 23.8 V rail-to-rail span and not the 8.8 V it looks
+> like: 198 mW at +10 % supply, into an 0603 rated 100 mW. Split three ways each part sits at
+> 66 mW. The *resistance* must stay 3.6 k: it is what holds the shunt at 4.35–6.01 mA, and the
+> CJ431 guarantees regulation only down to `IKA(min)` **max 1.0 mA** (datasheet Rev 1.0, p. 2:
+> typ 0.45, max 1.0), with `ZKA` specified only over 1–100 mA. 10 k would fit an 0603 and starve
+> the shunt to 0.65 mA. 1.2 k was already on the board at R10/R11, so this costs no unique part.
+
+
 > V(K,A) = 2.495 × (1 + R51/R47) + I_ref × R51 = 2.495 × 2.47 + 2 µA × 14.7 k = **6.192 V**
 
 The 2 µA reference input current is worth carrying: through R51 it adds 29 mV, which at this
@@ -561,7 +570,8 @@ part is actually ordered, not its name.**
 | line regulation, ±15 V ±10 % | ~1–2 mV | **0.2 mV** |
 
 Shunt current stays between 4.35 mA (±13.5 V) and 6.01 mA (±16.5 V), comfortably inside the part's
-1–100 mA window, and dissipation is ~32 mW in a SOT-23 (≈7 °C rise). The CV law, bias points and
+1–100 mA window — confirmed against the datasheet rather than assumed, and the reason R40's value
+could not simply be raised — and dissipation is ~32 mW in a SOT-23 (≈7 °C rise). The CV law, bias points and
 gain slope are unchanged to within 0.03 dB; REF± rises 0.67 V, which is exactly the 3.45 V/V
 sensitivity applied to the 195 mV difference in U4, and is the intended move to nominal.
 

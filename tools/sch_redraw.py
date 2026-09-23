@@ -64,6 +64,27 @@ BUILD = {   # ref -> (lib id, value, [(field, value)], symbol uuid, [pin uuids i
              ('MPN', ''), ('Datasheet', ''), ('Description', 'Resistor')],
             'b6c4f2a1-38d7-4e05-9c6a-51f0b2d84e93',
             ['4a19c7d2-0b63-4f81-92ae-7d3c5061fb28', '9c72e458-d1a0-4b36-85f7-2e604a9cd317']),
+    # R40 is a 3.6 k feed from +15 V to U4's cathode, and U4's anode sits on -15 V, so it drops the
+    # whole 23.8 V rail-to-rail span: 198 mW at +10 % supply, into a part rated 100 mW. The value
+    # is right and must not change - it is inherited from the original board and is what holds the
+    # shunt at 4.35-6.01 mA, against the CJ431's guaranteed IKA(min) of 1.0 mA (datasheet Rev 1.0
+    # p. 2: typ 0.45, max 1.0; ZKA is specified only over 1-100 mA). Raising R40 to 10 k would
+    # bring the dissipation inside an 0603 and starve the shunt to 0.65 mA.
+    #
+    # So the resistance is built from three 1.2 k in series instead: 65.9 mW each worst case, 66 %
+    # of an 0603's 100 mW, and the circuit is untouched. 1.2 k is already on the board (R10/R11),
+    # so this adds no unique part and no per-part assembly fee - repackage() picks the number up
+    # from PARTS_0603 by value. Two 1.8 k would sit at 99 % of rating, which is not margin.
+    'R52': ('Device:R', '1.2k',
+            [('Footprint', 'Resistor_SMD:R_0805_2012Metric'), ('LCSC', ''),
+             ('MPN', ''), ('Datasheet', ''), ('Description', 'Resistor')],
+            'fe7c57c9-7d0f-4333-a833-b5e4265cdd67',
+            ['ca520766-2104-4f7e-a521-c5699bfa0f78', '9228ed60-944c-4cef-a610-9f459fa8b035']),
+    'R53': ('Device:R', '1.2k',
+            [('Footprint', 'Resistor_SMD:R_0805_2012Metric'), ('LCSC', ''),
+             ('MPN', ''), ('Datasheet', ''), ('Description', 'Resistor')],
+            '608f26b6-7adf-4c2a-a28c-d39f6113fb6f',
+            ['068278c8-03b7-4c3f-a9e5-8d79cda88d69', '0870a92b-3101-4dac-b2d9-2b6b3f151592']),
     'U4': ('Reference_Voltage:TL432DBZ', 'CJ431',
            [('Footprint', 'Package_TO_SOT_SMD:SOT-23'), ('LCSC', 'C3113'), ('MPN', 'CJ431'),
             ('Note', 'TL432 SOT-23 pinout (1 REF, 2 K, 3 A) - check the pin table, not the name'),
@@ -130,6 +151,12 @@ VERIFIED_0603.update({(v, 'Capacitor_SMD:C_0603_1608Metric'): p for v, p in PART
 # (see PARTS_0603), so the board is 0603 throughout - three odd-sized parts among sixty looked
 # like an accident rather than a decision.
 KEEP_0805 = {}   # ref -> (footprint, LCSC, MPN)
+
+# ref -> value, re-asserted on every run like REPACKAGE, for a part whose value changes after the
+# sheets were first drawn. R40 goes 3.6 k -> 1.2 k because its resistance is now built from R40,
+# R52 and R53 in series (see BUILD): same 3.6 k, a third of the dissipation each. Applied before
+# repackage(), so the new value picks up its own LCSC number from PARTS_0603.
+RETUNE = {'R40': '1.2k'}
 
 
 def set_prop(block, name, value):
@@ -347,6 +374,8 @@ D = dict(
     parts=[
         # U4 shunt reference: R40 feeds the cathode node from +15 V, R51/R47 divide it back to REF,
         # the anode sits on -15 V. Mirrored in x, the symbol's pins land A left, K right, REF down.
+        # R40 + R52 + R53 in series = the 3.6 k feed, split three ways for dissipation (see BUILD)
+        ('R53', 1, 56, 22, 180, None, 'R'), ('R52', 1, 56, 36, 180, None, 'R'),
         ('R40', 1, 56, 50, 180, None, 'R'),
         ('U4', 1, 50, 60, 0, 'x', 'U'),
         ('R51', 1, 60, 66, 180, None, 'R'), ('R47', 1, 60, 80, 180, None, 'R'),
@@ -366,6 +395,7 @@ D = dict(
         # cathode node: +15 V through R40, out through R41, and down R51/R47 to -15 V. That
         # divider sets V(K,A) = 2.495 (1 + R51/R47); the anode returns to -15 V on the left.
         ['U4.3', (44, 60), (44, 100)], ['R40.1', (56, 60)], ['U4.2', 'R41.2'],
+        ['R53.1', 'R52.2'], ['R52.1', 'R40.2'],
         [(60, 60), 'R51.2'], ['R51.1', (60, 72)], [(60, 72), 'R47.2'], ['R47.1', (60, 100)],
         ['U4.1', (50, 72), (60, 72)],
         ['R41.1', 'Q12.1'], [(72, 60), 'R49.2'], ['R49.1', (72, 76), 'Q13.1'],
@@ -380,7 +410,7 @@ D = dict(
     labels=[('REF+', (130, 58), 'R'), ('REF-', (126, 36), 'R')],
     # the D sheet's old PWR_FLAG is gone with the 78L62: it was there to drive that symbol's VI
     # power-input pin, and the TL431's three pins are all passive. The root sheet flags the rails.
-    power=[('+15V', 'R40.2'), ('-15V', (44, 100)), ('GND', (108, 62)),
+    power=[('+15V', 'R53.2'), ('-15V', (44, 100)), ('GND', (108, 62)),
            ('+15V', 'U3.8'), ('-15V', 'U3.4'),
            ('+15V', 'C8.1'), ('GND', 'C8.2'), ('GND', 'C9.1', 'U'), ('-15V', 'C9.2')],
 )
@@ -528,6 +558,7 @@ def main():
                 blocks[(ref, unit)] = (dict(lib_id=lib_id),
                                        symbol_block(lib_id, value, ref, fields, su, pu, nums))
             s, txt = blocks[(ref, unit)]
+            if ref in RETUNE: txt = set_prop(txt, 'Value', RETUNE[ref])
             txt = repackage(txt, ref)
             used.add((ref, unit))
             pl = pin_list(s['lib_id'], unit, x, y, rot, mir)

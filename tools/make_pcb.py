@@ -100,7 +100,23 @@ NUDGE = {}
 # packages to get there. Here it closes the divider as a column - U4, R51, R47 - with R40's feed
 # arriving from the left. The gap between U4 and R47 is 2.48 mm, so it lies flat: at 90 degrees the
 # 3.05 mm courtyard does not fit. 0.26 mm of courtyard margin each side.
-PLACE = {'R51': (49.86, 6.63, 0)}
+# R52 and R53 are the other two thirds of the 3.6 k feed to U4's cathode, split so no single 0603
+# carries 198 mW (sch_redraw.py BUILD). R40 keeps its original spot in the R40/R41/R42/R43 column
+# and these two go below R47, which is the nearest pair of legal spots with real margin: 0.31 mm
+# to R43, 0.66 mm to R47, 0.60 mm to U3, 0.95 mm to R48. R52 sits lower than the nearest legal
+# spot on purpose: at 0.41 mm from R47 there was no lane left for R47.1's own -15V track, and the
+# router finished one net short.
+#
+# A tighter arrangement beside R40 exists on paper and must not be used. SNAP_TOL is 0.3 mm, so
+# snap_axes can close a 0.15 mm gap, and then legalize() calls place_free() on whatever overlaps -
+# which cascades: the first attempt at this moved U1 halfway across the board, and the decoupling
+# stubs, drawn pad-to-pad, turned into 17 and 25 mm tracks shorting five nets. Anything placed by
+# hand here wants more than SNAP_TOL of clearance, not less.
+#
+# The cost is a ~6 mm run from R52 up to R40. It is a DC supply feed to a shunt reference, not the
+# REF node, so length there buys much less trouble than a displaced op-amp.
+PLACE = {'R51': (49.86, 6.63, 0),
+         'R52': (49.90, 12.35, 0), 'R53': (52.50, 11.80, 90)}
 AUTO = set()
 # Nothing is anchored any more. U4 used to be: it was the one TO-92, hand-soldered, and it kept
 # its original top-right spot with the body overhanging the edge. It is a SOT-23 TL431 now, so it
