@@ -43,7 +43,13 @@ FPLIB = '/usr/share/kicad/footprints'
 KRT = os.environ.get('KRT', '/home/mui/src/KicadRoutingTools')
 ROUTER = os.environ.get('ROUTER', 'krt' if os.path.exists(os.path.join(KRT, 'py_router', 'route.py'))
                         else 'freerouting')
-KRT_GRID = os.environ.get('KRT_GRID', '0.05')   # 0.1 left pour islands and a starved thermal
+# 0.1 left pour islands and a starved thermal. 0.05 routed the board until vias were kept out of
+# SMD pads, which costs the router every escape it used to drill through a pad; at 0.05 it then
+# left two nets open. 0.025 gives it back the room, and uses FEWER vias doing it (100 against the
+# 136 of the via-in-pad board) because a finer grid finds surface routes rather than diving.
+KRT_GRID = os.environ.get('KRT_GRID', '0.025')
+# Rip-up budget. The default gave up on GND with two pad pairs still open at this grid.
+MAX_RIPUP = os.environ.get('MAX_RIPUP', '200')
 
 # Calipered on the working module 2026-09-21/22: 60.25 x 24.30 mm, pad row centre 1.0 mm above the
 # bottom edge, pin 1 centre 4.0 mm from the left edge, last pad 2.80 mm from the right edge, pitch
@@ -55,6 +61,19 @@ W, H = 60.25, 24.30             # board, mm
 PIN1 = (4.0, 24.30 - 1.0)       # J1 pad 1
 OX, OY = 100.0, 80.0            # board origin on the KiCad sheet
 TRACK, CLEAR, VIA, DRILL = 0.2, 0.127, 0.6, 0.3   # JLC standard process: 0.1 mm min
+# Edge-to-edge, every placed via to a same-net pad. This is an ASSEMBLY rule, not an electrical
+# one, and nothing else in the chain enforces it: a via on its own net inside an SMD pad is legal
+# copper, so KiCad's DRC passes it and a clean board still shipped 33 drilled holes inside solder
+# pads across 24 parts, U2 and the SOT-363 core pairs among them. Tenting does not close a hole
+# inside an exposed mask aperture; on the standard tented process ordered here - (capping no)
+# (filling no) in the board setup - solder wicks down the barrel at reflow and starves the joint.
+# Filled-and-capped (IPC-4761 Type VII) would be the other way out, and is a costlier process tier
+# that has to be specified and paid for, not assumed. 0.2 puts the via barrel 0.35 mm clear of the
+# pad edge and still routes.
+SAME_NET_PAD_CLEAR = float(os.environ.get('SAME_NET_PAD_CLEAR', 0.2))
+# hold the router to the pre-routed decoupling stubs rather than letting its cleanup rewrite them
+KEEP_STUBS = os.environ.get('KEEP_STUBS', '1') == '1'
+ORDERING = os.environ.get('ORDERING', '')       # router net ordering; '' = its default (mps)
 POWER = {'GND', '+15V', '-15V'}
 # routed first on a clear board: audio summing nodes, the long pin-6 run, and every net of
 # the translinear core (matched pairs Q4-Q7, SOT-363 at 0.65 mm pitch)
@@ -75,7 +94,13 @@ CLUSTER_KEEPOUT = None       # no-tracks area under the block (mm margin); None 
 LOCK_PRIORITY = os.environ.get('LOCK_PRIORITY', '0') == '1'
 # hand adjustments to the original-position placement (mm)
 NUDGE = {}
-PLACE = {}
+# ref -> (x, y, rotation). For a part the original board never had, so there is no hole to derive a
+# position from and the fallback below parks it mid-board. R51 is U4's upper divider leg: it sat
+# 23 mm away beside Q4, with the REF feedback crossing the core between the two matched-pair
+# packages to get there. Here it closes the divider as a column - U4, R51, R47 - with R40's feed
+# arriving from the left. The gap between U4 and R47 is 2.48 mm, so it lies flat: at 90 degrees the
+# 3.05 mm courtyard does not fit. 0.26 mm of courtyard margin each side.
+PLACE = {'R51': (49.86, 6.63, 0)}
 AUTO = set()
 # Nothing is anchored any more. U4 used to be: it was the one TO-92, hand-soldered, and it kept
 # its original top-right spot with the body overhanging the edge. It is a SOT-23 TL431 now, so it
@@ -781,6 +806,88 @@ def via_room(board):
     return float(np.mean(d > VIA_ROOM_REACH)), float(d[k]), pads[k][2], float((~blocked).mean())
 
 
+def preroute_decoupling(board):
+    """Lay each decoupling cap's supply stub by hand, before the router runs.
+
+    The bypass loop is the one piece of routing here that is not the router's to optimise: it
+    wants to be the shortest track on the board, and nothing else may have that channel. Left to
+    the router it did not stay that way. Once vias were kept out of SMD pads, the router put U2's
+    + input through the 1.8 mm gap between U2.8 and C6, and +15V was then left with no way into
+    the pin at all - its old way in had been a via drilled through the middle of the pad. One net
+    unrouted, and the cure for it was the disease.
+
+    place_decoupling() already parks each cap in line with its supply pin, so every stub is a
+    single straight segment. --keep-input-copper holds the router to them.
+    """
+    fps = {f.GetReference(): f for f in board.GetFootprints()}
+    n = 0
+    for ref, (ic, pin, *_rest) in DECOUPLE.items():
+        cap, amp = fps.get(ref), fps.get(ic)
+        if cap is None or amp is None: continue
+        ap = next((q for q in amp.Pads() if q.GetNumber() == pin), None)
+        if ap is None: continue
+        cp = next((q for q in cap.Pads() if q.GetNetname() == ap.GetNetname()), None)
+        if cp is None:
+            print(f'{ref}: no pad on {ap.GetNetname()}'); continue
+        t = pcbnew.PCB_TRACK(board)
+        t.SetLayer(pcbnew.F_Cu); t.SetNet(ap.GetNet())
+        t.SetStart(ap.GetPosition()); t.SetEnd(cp.GetPosition())
+        t.SetWidth(pcbnew.FromMM(0.3))       # a power net, same width the router gives them
+        board.Add(t); n += 1
+    print('decoupling stubs pre-routed:', n)
+    return n
+
+
+def preroute_gnd_taps(board):
+    """Give every GND SMD pad its own via down to the plane, before the router competes for the room.
+
+    Ground used to reach several pads only through the front pour, and the pour reaches the back
+    plane only where a stitching via lands. Around U3.3 and C9.1 the one spot that worked was
+    inside the pads themselves, so the shipped board tied U3's ground pin and C9 to the plane
+    through holes drilled in their own solder joints. Take those spots away and there is no room
+    left: the router fails the same two pads, and no after-the-fact fanout fits either, because by
+    then U3A--, Q13-E, -15V and REF- have all crossed the corridor.
+
+    So claim the room first. Each tap is a short track to a via that clears every pad by
+    SAME_NET_PAD_CLEAR and sits outside every courtyard; the router then works around them, the
+    same way it works around the decoupling stubs. Costs a via per GND pad and buys a ground
+    connection that does not depend on where a pour happened to fill.
+    """
+    m = pcbnew.FromMM(VIA / 2 + SAME_NET_PAD_CLEAR)
+    keep = pad_keepout(board)
+    courts = [f.GetCourtyard(pcbnew.F_CrtYd).BBox() for f in board.GetFootprints()]
+    gnd = sorted(((f.GetReference(), p.GetNumber(), p) for f in board.GetFootprints() for p in f.Pads()
+                  if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and p.GetNetname() == 'GND'),
+                 key=lambda t: (t[0], t[1]))
+    n = 0
+    for ref, num, pad in gnd:
+        at = pad.GetPosition()
+        for r_mm in (0.85, 1.0, 1.2, 1.45, 1.7, 2.0):
+            hit = None
+            for k in range(24):
+                a = math.radians(k * 15)
+                q = pcbnew.VECTOR2I(int(at.x + pcbnew.FromMM(r_mm) * math.cos(a)),
+                                    int(at.y + pcbnew.FromMM(r_mm) * math.sin(a)))
+                x, y = pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY
+                if not (0.8 < x < W - 0.8 and 0.8 < y < H - 0.8): continue
+                if any(bx.Contains(q) for bx in keep): continue
+                if any(c.Contains(q) for c in courts): continue
+                hit = q; break
+            if hit is None: continue
+            t = pcbnew.PCB_TRACK(board); t.SetLayer(pcbnew.F_Cu); t.SetNet(pad.GetNet())
+            t.SetStart(at); t.SetEnd(hit); t.SetWidth(pcbnew.FromMM(0.3)); board.Add(t)
+            v = pcbnew.PCB_VIA(board); v.SetPosition(hit); v.SetNet(pad.GetNet())
+            v.SetWidth(pcbnew.FromMM(VIA)); v.SetDrill(pcbnew.FromMM(DRILL)); board.Add(v)
+            keep.append(pcbnew.BOX2I(pcbnew.VECTOR2I(hit.x - m, hit.y - m),
+                                     pcbnew.VECTOR2I(2 * m, 2 * m)))
+            n += 1
+            break
+        else:
+            print(f'{ref}.{num}: no room for a ground tap')
+    print('GND plane taps pre-routed:', n)
+    return n
+
+
 def print_congestion(board):
     starved, worst, ref, free = via_room(board)
     verdict = '  <- expect unrouted links' if starved > 0.05 else ''
@@ -918,6 +1025,7 @@ def main():
     stabilise_uuids(PCB)
     board = pcbnew.LoadBoard(PCB)
     print('placed', len([f for f in board.GetFootprints()]), 'footprints on', PCB)
+    if preroute_decoupling(board) + preroute_gnd_taps(board): board.Save(PCB)
 
     print_congestion(board)
     if args.no_route: return
@@ -942,6 +1050,14 @@ def main():
     txt = best[1]
     print('routed:', txt.count('\n\t(segment'), 'segments,', txt.count('\n\t(via'), 'vias;',
           best[0][0], 'unconnected,', best[0][1], 'DRC errors')
+    bad = vias_in_pads(pcbnew.LoadBoard(PCB))
+    print('vias in SMD pads:', len(bad))
+    for ref, where, gap in bad[:10]:
+        print(f'  {ref} at {where[0]:.3f},{where[1]:.3f} ({gap})')
+    if bad:
+        raise SystemExit('via-in-pad: %d via(s) sit in or across an SMD pad. KiCad DRC passes '
+                         'these - they are same-net copper - so this is the only thing that '
+                         'catches them. See SAME_NET_PAD_CLEAR.' % len(bad))
 
 
 # ---------------------------------------------------------------- routing attempts
@@ -1015,7 +1131,11 @@ def route_krt(floor):
                             '--layers', 'F.Cu', 'B.Cu', '--track-width', str(TRACK),
                             '--clearance', str(CLEAR), '--via-size', str(VIA), '--via-drill', str(DRILL),
                             '--power-nets', *power, '--power-nets-widths', *['0.3'] * len(power),
-                            '--grid-step', KRT_GRID, '--fab-tier', 'standard', '--escalation', 'off'],
+                            '--grid-step', KRT_GRID, '--fab-tier', 'standard', '--escalation', 'off',
+                            '--same-net-pad-clearance', str(SAME_NET_PAD_CLEAR),
+                            *(['--keep-input-copper'] if KEEP_STUBS else []),
+                            '--max-ripup', MAX_RIPUP,
+                            *(['--ordering', ORDERING] if ORDERING else [])],
                            capture_output=True, text=True, cwd=KRT)
         if r.returncode or not os.path.exists(out):
             print((r.stdout + r.stderr)[-2000:]); raise SystemExit('KiCadRoutingTools failed')
@@ -1027,6 +1147,7 @@ def route_krt(floor):
     add_pours(board)
     board.Save(PCB)
     n = drc_score()
+    if n[0] and fanout_orphan_islands(floor): n = drc_score()
     if n[0] and n[1] <= floor:
         n = finish_last_mile(floor)
     k = remove_dangling()
@@ -1128,9 +1249,53 @@ def add_pours(board):
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
+def pad_keepout(board):
+    """Boxes where a via may not be placed: every SMD pad, grown by the via radius and
+    SAME_NET_PAD_CLEAR.
+
+    The router is told the same rule directly, but nothing else in this file was. The pours treat
+    an SMD pad as solid copper of their own net, so a GND stitching via looking for 'solid pour on
+    both layers' lands squarely in the middle of a GND pad - the same hole in the same solder
+    joint as a router escape via, arriving a different way. Bounding boxes, so a rotated
+    roundrect is over- rather than under-estimated.
+    """
+    m = pcbnew.FromMM(VIA / 2 + SAME_NET_PAD_CLEAR)
+    boxes = []
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            if p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD: continue
+            b = p.GetBoundingBox(); b.Inflate(m); boxes.append(b)
+    return boxes
+
+
+def vias_in_pads(board):
+    """Every via whose barrel lands in or across an SMD pad -> [(ref.pad, (x, y), how)].
+
+    The verification gate for SAME_NET_PAD_CLEAR. A via on the pad's own net is legal copper, so
+    KiCad's DRC reports nothing and a board can check out perfectly clean with 33 drilled holes
+    inside solder pads - which is how this one did. Measures the real via barrel against the real
+    pad shape, so it catches the edge overlaps a pad-centre test misses.
+    """
+    out = []
+    for i in range(board.Tracks().size()):
+        t = board.Tracks()[i]
+        if t.GetClass() != 'PCB_VIA': continue
+        c = t.GetPosition(); rad = t.GetWidth() / 2
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD: continue
+                d = p.GetEffectiveShape(p.GetPrincipalLayer()).Distance(c)   # 0 = centre in pad
+                if d < rad:
+                    out.append((f'{f.GetReference()}.{p.GetNumber()}',
+                                (pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)),
+                                'centre in pad' if d == 0 else f'overlaps by {pcbnew.ToMM(rad - d):.3f} mm'))
+    return out
+
+
 def stitch(board, net, pitch=2.5, r=0.55):
     """GND vias where both pours have copper with room around: ties pour islands top to bottom."""
     zones = [z for z in board.Zones() if z.GetNetname() == 'GND']
+    keep = pad_keepout(board)
     r = pcbnew.FromMM(r)
     def solid(p):
         return all(any(z.HitTestFilledArea(z.GetLayer(), q) for z in zones if z.GetLayer() == L)
@@ -1143,8 +1308,9 @@ def stitch(board, net, pitch=2.5, r=0.55):
         x = 1.5
         while x < W - 1.0:
             p = mm(x, y)
-            if solid(p) and all(solid(pcbnew.VECTOR2I(p.x + pcbnew.FromMM(dx), p.y + pcbnew.FromMM(dy)))
-                                for dx, dy in ((0.35, 0), (-0.35, 0), (0, 0.35), (0, -0.35))):
+            if solid(p) and not any(b.Contains(p) for b in keep) \
+                    and all(solid(pcbnew.VECTOR2I(p.x + pcbnew.FromMM(dx), p.y + pcbnew.FromMM(dy)))
+                            for dx, dy in ((0.35, 0), (-0.35, 0), (0, 0.35), (0, -0.35))):
                 v = pcbnew.PCB_VIA(board); v.SetPosition(p); v.SetNet(net)
                 v.SetWidth(pcbnew.FromMM(VIA)); v.SetDrill(pcbnew.FromMM(DRILL)); board.Add(v); n += 1
             x += pitch
@@ -1155,6 +1321,7 @@ def stitch(board, net, pitch=2.5, r=0.55):
 def stitch_islands(board, net, step=0.25, r=0.5):
     """One GND via inside every pour island (either layer) where the other layer's pour is solid."""
     zones = {z.GetLayer(): z for z in board.Zones() if z.GetNetname() == 'GND'}
+    keep = pad_keepout(board)
     rr = pcbnew.FromMM(r)
     def solid(layer, p):
         z = zones[layer]
@@ -1182,6 +1349,7 @@ def stitch_islands(board, net, step=0.25, r=0.5):
                 while x < x1 and not done:
                     p = pcbnew.VECTOR2I(int(x), int(y))
                     if fo.PointInside(p) and bo.PointInside(p) and not near(p) \
+                            and not any(b.Contains(p) for b in keep) \
                             and solid(pcbnew.F_Cu, p) and solid(pcbnew.B_Cu, p):
                         v = pcbnew.PCB_VIA(board); v.SetPosition(p); v.SetNet(net); vias.append(p)
                         v.SetWidth(pcbnew.FromMM(VIA)); v.SetDrill(pcbnew.FromMM(DRILL)); board.Add(v)
@@ -1189,6 +1357,77 @@ def stitch_islands(board, net, step=0.25, r=0.5):
                     x += pcbnew.FromMM(step)
                 y += pcbnew.FromMM(step)
     print(f'island stitching vias: {added}')
+
+
+def fanout_orphan_islands(floor, net_name='GND'):
+    """Tie down a pad whose only ground is a pour island that nothing joins to the other layer.
+
+    stitch_islands() puts a via in every island that overlaps the far-side pour, but it may no
+    longer put one inside an SMD pad - and around U3.3 and C9.1 the island IS that pad's
+    surroundings, 2 mm of copper with no legal spot in it. The board that drilled through the pads
+    reported 0 unconnected and hid this: U3's ground pin and C9 reached the ground plane only
+    through a hole in their own solder joints. Forbidding that makes the gap visible, so close it
+    properly - a short track out of the pad to a via that clears it. Each candidate is kept only
+    if DRC says connectivity improved and no new error appeared, so a blocked direction is simply
+    skipped.
+
+    Edits the file text through pcbnew reloads, like remove_dangling(), for the same reason.
+    """
+    added = 0
+    for _ in range(8):
+        d = drc_items()
+        n0 = len(d.get('unconnected_items', []))
+        if not n0: break
+        board = pcbnew.LoadBoard(PCB)
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        zf = {z.GetLayer(): z for z in board.Zones() if z.GetNetname() == net_name}
+        if pcbnew.F_Cu not in zf or pcbnew.B_Cu not in zf: break
+        fpoly = zf[pcbnew.F_Cu].GetFilledPolysList(pcbnew.F_Cu)
+        bpoly = zf[pcbnew.B_Cu].GetFilledPolysList(pcbnew.B_Cu)
+        vias = [board.Tracks()[i].GetPosition() for i in range(board.Tracks().size())
+                if board.Tracks()[i].GetClass() == 'PCB_VIA']
+        keep = pad_keepout(board)
+        orphans = []
+        for i in range(fpoly.OutlineCount()):
+            o = fpoly.Outline(i)
+            if any(o.PointInside(v) for v in vias): continue
+            for f in board.GetFootprints():
+                for q in f.Pads():
+                    if q.GetNetname() == net_name and o.PointInside(q.GetPosition()):
+                        orphans.append((f.GetReference(), q.GetNumber(), q.GetPosition()))
+        if not orphans: break
+        progress = False
+        for ref, num, at in sorted(orphans, key=lambda t: (t[0], t[1])):
+            base = open(PCB).read()
+            for r_mm in (0.8, 1.0, 1.25, 1.5, 1.8):
+                for k in range(16):
+                    a = math.radians(k * 360 / 16)
+                    p = pcbnew.VECTOR2I(int(at.x + pcbnew.FromMM(r_mm) * math.cos(a)),
+                                        int(at.y + pcbnew.FromMM(r_mm) * math.sin(a)))
+                    if any(bx.Contains(p) for bx in keep): continue
+                    if not any(bpoly.Outline(j).PointInside(p) for j in range(bpoly.OutlineCount())):
+                        continue
+                    open(PCB, 'w').write(base)
+                    bd = pcbnew.LoadBoard(PCB)
+                    pad = next((q for f in bd.GetFootprints() if f.GetReference() == ref
+                                for q in f.Pads() if q.GetNumber() == num), None)
+                    if pad is None: continue
+                    t = pcbnew.PCB_TRACK(bd); t.SetLayer(pcbnew.F_Cu); t.SetNet(pad.GetNet())
+                    t.SetStart(pad.GetPosition()); t.SetEnd(p); t.SetWidth(pcbnew.FromMM(0.3))
+                    bd.Add(t)
+                    v = pcbnew.PCB_VIA(bd); v.SetPosition(p); v.SetNet(pad.GetNet())
+                    v.SetWidth(pcbnew.FromMM(VIA)); v.SetDrill(pcbnew.FromMM(DRILL)); bd.Add(v)
+                    bd.Save(PCB)
+                    dd = drc_items()
+                    if sum(x['severity'] == 'error' for x in dd['violations']) <= floor \
+                            and len(dd.get('unconnected_items', [])) < n0:
+                        print(f'fanout: {ref}.{num} tied down by a via {r_mm} mm off the pad')
+                        added += 1; progress = True; break
+                    open(PCB, 'w').write(base)
+                if progress: break
+            if progress: break
+        if not progress: break
+    return added
 
 
 def drc_items():
@@ -1226,6 +1465,10 @@ def finish_last_mile(floor=0):
             for at in [pa, pb, mid] + ring:
                 open(PCB, 'w').write(base)
                 board = pcbnew.LoadBoard(PCB)
+                # pa and pb are often pad centres, and this is the one branch that would drop a
+                # via straight onto one. Same rule as the router and the stitching.
+                where = pcbnew.VECTOR2I(pcbnew.FromMM(at[0]), pcbnew.FromMM(at[1]))
+                if any(bx.Contains(where) for bx in pad_keepout(board)): continue
                 net = next(p.GetNet() for f in board.GetFootprints() for p in f.Pads()
                            if p.GetNetname() and p.GetNetname() in a['description'] + b['description'])
                 v = pcbnew.PCB_VIA(board)
