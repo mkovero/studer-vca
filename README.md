@@ -269,15 +269,16 @@ explanation.
   | J1 pin 1 centre from left edge | 5.08 mm | **4.00 mm** |
   | pad row centre above bottom edge | 2.11 mm | **1.00 mm** |
   | pitch | 2.54 mm | 2.54 mm confirmed |
-  | thickness | 1.6 mm in the PCB file | **1.4 mm** — still unreconciled |
+  | thickness | 1.6 mm in the PCB file | 1.4 mm — and it does not matter, see below |
 
   An early reading put pin 1 at 2.54 mm, which did not reconcile with the pitch: 60.25 − 2.54 −
   3.54 = 54.17 mm against 21 × 2.54 = 53.34 mm, 0.83 mm unaccounted. Re-measuring the pad 1 → pad
   22 span settled it at 4.00 mm, which closes to 0.11 mm, and that is the value `make_pcb.py`
-  builds. **Thickness is the one still open:** the file says 1.6 mm and the module measures
-  1.4 mm. It sets how the edge connector grips, so settle it, and the J1 pin hardware, before
-  calling the board a drop-in replacement — check 1.4 mm against the fab's stock list, where
-  1.2 and 1.6 mm are the usual options. The
+  builds. **Thickness is settled at 1.6 mm**, the fab's standard and what the board file and
+  gerbers already declare, even though the original measures 1.4 mm. An earlier note here had it
+  as an open question on the grounds that thickness sets how the edge connector grips. It does
+  not: J1 is not a card edge but twelve 1.0 mm plated holes with header pins soldered through
+  them, so the socket grips the pins and never touches the laminate. The
   photo-derived geometry for the record: 60.83 × 24.92 mm, J1.1 4.94 mm from the left, J1.12
   2.73 mm from the right, pad row 2.11 mm above the bottom edge, photo scale 47.67 px = 2.54 mm.
   `Untitled.dxf` (640 × 175.5 mm) and `chassi.dxf` are not this module — they are chassis drawings.

@@ -25,8 +25,10 @@ open questions. [`etofab.md`](etofab.md) is the design-to-fab procedure and the 
 per-part fee that dominates a run this small.
 
 **Board order**
-- 5 off, **1.4 mm** thickness (measured; confirm against the fab's stock list, 1.2 and 1.6 are the
-  usual options — it sets how the edge connector grips)
+- 5 off, **1.6 mm** thickness — the fab's standard, and what the board file and gerbers already
+  declare. Nothing depends on it: J1 is twelve 1.0 mm plated holes with header pins soldered
+  through them, not a card edge, so the socket grips the pins and never touches the laminate. The
+  original measures 1.4 mm; that is a difference in the board, not in the fit
 - **matte black** soldermask, an order-time option and not in the gerbers
 - **a stencil** for the top side; everything is on the front
 - upload `production/studer-vca-gerbers.zip`
@@ -37,10 +39,10 @@ per-part fee that dominates a run this small.
   **R37 6.81 k C861538**, **R38 9.31 k C861613** (YAGEO RT, 0603, 0.1 %, 25 ppm) and
   **R51 14.7 k C855620** (YAGEO **AT**, same spec — LCSC carries no RT 14.7 k at all: C861132 is
   14.5 k and C861133 is 14.9 k, adjacent with nothing between)
-- **R51 was out of stock at LCSC on the day it was sourced**, as were 14.3 / 14.5 / 14.9 k. The
-  part number is right; the stock is a purchasing question. If it has to come from stock on hand
-  instead, **10 k + 4.7 k in series is exactly 14.7 k** and both are already on this board and
-  well stocked — at the cost of one more footprint on a board that is full
+- **R51 was out of stock at LCSC on the day it was sourced**, as were 14.3 / 14.5 / 14.9 k.
+  **Decided: wait for it to come back** rather than change the design. The fallback, if that ever
+  stops being acceptable, is **10 k + 4.7 k in series — exactly 14.7 k**, both already on this
+  board and well stocked, at the cost of one more footprint on a board that is full
 - **J1 is the only part left in `bom_manual.csv`**, and by choice rather than for want of a part —
   plain 2.54 mm header pins soldered through the pads pointing down, as the original; right-angle
   pins fit the same 1.0 mm holes
@@ -85,6 +87,10 @@ Each of these reverses or settles an earlier position, so they are worth not re-
 - **Decoupling on the front**, making the board single-sided; those six caps were the only
   back-side parts and would have bought a second assembly setup.
 - **Assembled here, not by the fab**, for this run of 5.
+- **1.6 mm board, against the original's 1.4 mm**, settled 2026-09-23. Earlier notes called this
+  unreconciled and said thickness set how the edge connector gripped. It does not: J1 is not a
+  card edge but twelve 1.0 mm plated holes carrying soldered header pins, so the socket grips the
+  pins. 1.6 mm is the fab's standard and is already what the board file and gerbers declare.
 - **R40 is three 1.2 k in series (R40, R52, R53), not one 3.6 k**, settled 2026-09-23. The
   resistance is unchanged and inherited from the original board; a single 0603 was carrying 198 mW
   of a 100 mW rating at +10 % supply. Raising the value was the wrong fix: the CJ431 datasheet
