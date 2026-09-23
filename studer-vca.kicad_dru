@@ -1,0 +1,9 @@
+(version 1)
+
+# J1 is the module's pin row, and its position is measured off the original: hole centres 1.00 mm
+# above the bottom edge. The pads keep 0.30 mm to the edge (JLC's routed-edge minimum is 0.20 mm),
+# not the board-wide 0.50 mm. This rule is scoped to J1 and still enforces 0.30 mm there, so the
+# DRC floor is 0 rather than a count of accepted errors.
+(rule "J1 pin row at the board edge"
+	(condition "A.memberOfFootprint('J1')")
+	(constraint edge_clearance (min 0.3mm)))

@@ -60,6 +60,7 @@ MAX_RIPUP = os.environ.get('MAX_RIPUP', '200')
 W, H = 60.25, 24.30             # board, mm
 PIN1 = (4.0, 24.30 - 1.0)       # J1 pad 1
 OX, OY = 100.0, 80.0            # board origin on the KiCad sheet
+BOARD_ID = 'STUDER VCA 1.911.290.81 REPRO  REV A  2026-09'   # back silkscreen
 TRACK, CLEAR, VIA, DRILL = 0.2, 0.127, 0.6, 0.3   # JLC standard process: 0.1 mm min
 # Edge-to-edge, every placed via to a same-net pad. This is an ASSEMBLY rule, not an electrical
 # one, and nothing else in the chain enforces it: a via on its own net inside an SMD pad is legal
@@ -963,6 +964,12 @@ def main():
         s = pcbnew.PCB_SHAPE(board); s.SetShape(pcbnew.SHAPE_T_SEGMENT)
         s.SetStart(mm(x0, y0)); s.SetEnd(mm(x1, y1)); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(pcbnew.FromMM(0.1))
         board.Add(s)
+    # board identity on the back, which carries no parts: five reproductions and one original on
+    # the bench need telling apart, and "which board had which fix" needs a revision to answer to
+    t = pcbnew.PCB_TEXT(board); t.SetText(BOARD_ID); t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
+    t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
+    t.SetTextThickness(pcbnew.FromMM(0.15)); t.SetPosition(mm(W / 2, H / 2))
+    board.Add(t)
 
     auto = []
     for ref, c in sorted(comps.items()):
@@ -1046,10 +1053,11 @@ def main():
     print_congestion(board)
     if args.no_route: return
     placed = open(PCB).read()         # placed, unrouted board
-    # Some DRC errors belong to the fixed geometry, not to the routing: J1's pads sit 0.2 mm from
-    # the board edge because it is an edge connector, and no router can fix that. Measuring the
-    # unrouted board gives the floor to score against - without it a perfect route still reads as
-    # 12 errors, `n == (0, 0)` never fires, and every run grinds through all six attempts.
+    # Some DRC errors can belong to the fixed geometry, not to the routing. J1's pads once sat
+    # 0.2 mm from the edge against the 0.5 mm rule and made 12 of them, so a perfect route still
+    # read as 12, `n == (0, 0)` never fired, and every run ground through all six attempts. They
+    # now keep 0.3 mm under a J1-only rule in studer-vca.kicad_dru and the floor is 0; measuring
+    # it on the unrouted board stays, so any future fixed-geometry error is scored fairly.
     floor = drc_score()[1]
     print(f'unrouted board: {floor} DRC errors from the fixed geometry (the score to beat is 0)')
     if ROUTER == 'krt':
@@ -1460,8 +1468,8 @@ VIA_SETBACK = 1.0     # mm: how far off a track end the last-mile vias go
 def finish_last_mile(floor=0):
     """Close remaining unconnected pairs with simple straight / L tracks (top, or bottom via
     vias); keep a candidate only if it adds no DRC error beyond `floor`, the error count the fixed
-    geometry carries on its own (J1's pads sit 0.2 mm from the board edge by design). Without that
-    allowance every candidate is rejected on this board and the fixer is dead code.
+    geometry carries on its own (0 since J1's pads were given a scoped edge rule; 12 before).
+    Without that allowance a nonzero floor rejects every candidate and the fixer is dead code.
     Returns the new (unconnected, errors), errors counted raw."""
     d = drc_items()
     for item in d.get('unconnected_items', []):

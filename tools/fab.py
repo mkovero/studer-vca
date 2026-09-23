@@ -6,6 +6,7 @@
   <project>/production/cpl_jlc.csv        pick-and-place, machine-assembled boards only
   <project>/production/bom_jlc.csv        (from tools/jlc_bom.py)
   <project>/production/render.png         top-side 3D render of what was just exported
+  <project>/production/assembly.html      hand-assembly map, one drawing per BOM line (module)
 
   python3 tools/fab.py                    # the module
   python3 tools/fab.py --project testbed  # the testbed motherboard
@@ -31,9 +32,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # project -> where its board lives, which refs are hand-soldered, whether a CPL is meaningful,
 # and how many boards the kit list is sized for.
 PROJECTS = {
-    'module': dict(dir=HERE, name='studer-vca', hand={'J1'}, cpl=True, boards=5),
+    'module': dict(dir=HERE, name='studer-vca', hand={'J1'}, cpl=True, boards=5, assembly=True),
     'testbed': dict(dir=os.path.join(HERE, 'testbed'), name='studer-vca-testbed',
-                    hand=None, cpl=False, boards=2),
+                    hand=None, cpl=False, boards=2, assembly=False),
 }
 
 
@@ -68,6 +69,11 @@ def main():
     if os.path.exists(manual):
         HAND = set(HAND or ()) | {d.strip() for r in csv.DictReader(open(manual))
                                   for d in r['Designator'].split(',') if d.strip()}
+    # the module's references are on F.Fab, not silk, so a hand build needs this map to place from;
+    # the testbed carries its references on the silkscreen and does not
+    if P['assembly']:
+        subprocess.run(['python3', os.path.join(HERE, 'tools', 'assembly_map.py'),
+                        '--project', args.project], check=True, capture_output=True)
     rows = []
     if P['cpl']:
         with tempfile.TemporaryDirectory() as td:

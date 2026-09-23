@@ -81,8 +81,8 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Schematic | Matches the traced + probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap). ERC clean apart from kicad-cli library-table warnings |
 | Simulation | Matches the bench on the signal path, CV law, pin 6, supply current, the whole bias loop and THD (0.049 % against ~0.03 %) since the 2026-09-21 fixes. Still off on the references, ±9.87 V against ±9.92–10.19 measured |
 | SMD parts | Assigned (JLC/LCSC), 0603 passives (R9/C1/C2 0805), matched-pair core, U2 TL072, U4 CJ431 shunt reference, C4–C9 decoupling on the front |
-| PCB | **Fully routed, single-sided, parts at their original positions** — 0 unconnected, 831 segments, 128 vias, 74 footprints all 0603, schematic parity clean, no silkscreen warnings; routed by KiCadRoutingTools in ~25 s. Outline corrected from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). The only DRC errors are J1's 12 `copper_edge_clearance`, inherent to an edge connector. Not yet reviewed by eye. `production/` is current (2026-09-22). See [`state.md`](state.md) |
-| Not done | Outline correction, JLC rotation check, visual review of autorouted tracks, thermal/mismatch simulations |
+| PCB | **Fully routed, single-sided, parts at their original positions** — 0 unconnected, 0 DRC violations, 913 segments, 118 vias, 76 footprints, schematic parity clean, no via in any SMD pad. J1's pads keep 0.30 mm to the board edge under a scoped rule (`studer-vca.kicad_dru`). Outline from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). Current state and what remains before ordering: [`state.md`](state.md) |
+| Not done | Re-review of the 2026-09-23 re-route, JLC rotation check (only if assembly moves to the fab), thermal/mismatch simulations |
 
 ### Open questions
 
@@ -130,27 +130,15 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 
 ### What is left to do
 
-- Correct the simulation's bias loop to match the measured core rails, and re-check THD afterwards
-  (open questions 1 and 3 are probably the same fault).
-- Lift one lead each on R37 and R38 and measure them out of circuit: derived at ~6.8 k and ~9.1 k
-  from R36 = 1.8 k and the measured node voltages, against 9 k and 4.7 k on record. R36 itself is
-  measured and applied.
-- Re-measure pin 4 AC on the bench (open question 2), the last unverified bench reading.
+- Re-measure pin 4 AC on the bench (open question 2), the last unverified bench reading: AC at U2
+  pin 6 and pin 7 with 1 kHz applied.
 - Re-measure REF± after thermal settling and note the board temperature, so the bench figures and
   the model are compared at the same temperature.
-- Regenerate the PCB: the REF− correction changes copper, on top of the 3 links still unrouted.
-- Pin 4 AC, alongside any repeat of the signal measurements.
-- Correct the PCB outline from the caliper numbers (blocked on one more span measurement, below).
-- Hand-route the 3 unconnected links in the GUI — they sit in the congested core area where a
-  0.6 mm via (the fab minimum) will not fit, so the autorouter cannot close them.
-- Before ordering: review the autorouted tracks (IN−, OUT, CV paths), check the JLC CPL rotations
-  (SOT-23 / SOT-363 / SOIC most likely off), decide the edge-pin hardware for J1, and confirm the
-  board thickness against the fab's stock list.
-- `tools/sim/run_sim.py` still reports gain relative to pin 4; the meaningful comparison is source →
-  I-to-V output. It also has to keep excluding the `opa` build from its `op`+`ac` path (issue 4).
+- Before ordering: look over the 2026-09-23 re-route in the 3D view (placement unchanged, copper
+  moved with J1's pads). CPL rotations need checking only if assembly moves to the fab.
 - Offered, not started: thermal/mismatch simulations — global temperature sweep (CV slope drift),
   intra-loop ΔT of 0.1 K (one die) against 1 K (separate TO-92s), top/bottom-half ΔT, Is mismatch.
-- Optional: the distortion-null trim network is external; not on this board.
+- The distortion-null trim network is external to the module; the testbed carries it.
 
 ### Simulation against bench
 

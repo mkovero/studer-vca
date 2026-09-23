@@ -2,7 +2,7 @@
 	(version 20240108)
 	(generator "studer-vca")
 	(layer "F.Cu")
-	(descr "Studer daughter-module edge row: 22 positions at 2.54 mm, pins 1-6 and 17-22 fitted (pads 1-12)")
+	(descr "Studer daughter-module edge row: 22 positions at 2.54 mm, pins 1-6 and 17-22 fitted (pads 1-12). Pads 1.6 x 2.0 mm with the copper offset 0.3 mm away from the edge side, so that with the hole row 1.0 mm above the board edge the copper keeps 0.3 mm from it and a 0.2 mm ring on that side")
 	(tags "Studer module edge connector")
 	(property "Reference" "REF**"
 		(at 0 -2.5 0)
@@ -22,85 +22,85 @@
 	(fp_rect (start 39.14 -1.5) (end 54.84 1.5) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
 	(pad "1" thru_hole rect
 		(at 0.00 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "b64c2224-6e24-4ba0-a1d5-a75c35fc0951")
 	)
-	(pad "2" thru_hole circle
+	(pad "2" thru_hole oval
 		(at 2.54 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "8d0740cb-f793-4f37-a319-6740da5f0623")
 	)
-	(pad "3" thru_hole circle
+	(pad "3" thru_hole oval
 		(at 5.08 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "332d25ca-222b-4b6e-b893-d392875959a1")
 	)
-	(pad "4" thru_hole circle
+	(pad "4" thru_hole oval
 		(at 7.62 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "5eadab3c-6d82-434c-a1da-bbb00c2e7556")
 	)
-	(pad "5" thru_hole circle
+	(pad "5" thru_hole oval
 		(at 10.16 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "be6c4a16-e335-4f64-a205-e1d6dca75300")
 	)
-	(pad "6" thru_hole circle
+	(pad "6" thru_hole oval
 		(at 12.70 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "424495b9-94e5-47a5-a92c-42d4a8350d93")
 	)
-	(pad "7" thru_hole circle
+	(pad "7" thru_hole oval
 		(at 40.64 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "885f4b22-9bb7-4597-b939-a956d10af954")
 	)
-	(pad "8" thru_hole circle
+	(pad "8" thru_hole oval
 		(at 43.18 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "56835b87-a46b-4178-a06f-aad25cba0442")
 	)
-	(pad "9" thru_hole circle
+	(pad "9" thru_hole oval
 		(at 45.72 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "d88b9494-1977-4306-a835-7e3ff9e61d6b")
 	)
-	(pad "10" thru_hole circle
+	(pad "10" thru_hole oval
 		(at 48.26 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "f7ba9281-8bfe-4986-a75e-061d2094dbe2")
 	)
-	(pad "11" thru_hole circle
+	(pad "11" thru_hole oval
 		(at 50.80 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "c3220cb5-39f2-4992-a1dc-cc529811d644")
 	)
-	(pad "12" thru_hole circle
+	(pad "12" thru_hole oval
 		(at 53.34 0)
-		(size 1.6 1.6)
-		(drill 1)
+		(size 1.6 2.0)
+		(drill 1 (offset 0 -0.3))
 		(layers "*.Cu" "*.Mask")
 		(uuid "6c99954a-f2f6-4204-9676-50bc98d560c2")
 	)

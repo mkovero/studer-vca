@@ -81,6 +81,7 @@ thermal coupling).
 |---|---|
 | `make_pcb.py` | Builds `studer-vca.kicad_pcb`: 60.25 × 24.30 mm outline, J1 edge row at the original position, parts seeded at their original positions (photo → board mm via the J1 holes), 2 × 2 core cluster, overlap legalisation, then **placement relaxation** (simulated annealing for wirelength, `RELAX=0` to keep the original spots); routing per attempt = core/IN−/OUT/BIAS IN first, then the rest (+ continuation pass), GND pours both layers with island stitching, last-mile fixer; retries until DRC-clean. `--no-route` for placement only |
 | `fab.py` | Gerbers + Excellon (origin = board bottom-left), zip, JLC CPL (SMD only), BOM, `kit.csv` (hand-assembly shopping list, `BOARDS=n`), `render.png` |
+| `assembly_map.py` | `production/assembly.html`: one board drawing per BOM line, that line's parts highlighted, pin 1 marked - what the module is hand-assembled from, since its references are on F.Fab. Run by `fab.py` |
 
 Typical runs:
 
@@ -234,7 +235,9 @@ Things that cost time once and should not cost it twice.
   no router can fix. Two things quietly depended on that count being zero: the `n == (0, 0)` early
   exit never fired, so a run ground through all six attempts even after a perfect route, and
   `finish_last_mile()` rejected every candidate it tried (`errs == 0`), making it dead code on this
-  board. Both now compare against the floor measured before routing.
+  board. Both now compare against the floor measured before routing. Since 2026-09-23 the floor is 0: J1's
+  pads keep 0.30 mm to the edge and `studer-vca.kicad_dru` scopes that to J1 alone. The floor
+  machinery stays, so a future fixed-geometry error is still scored fairly.
 - `kicad-cli pcb drc --refill-zones --save-board` is the reliable way to get filled zones into the
   file.
 
