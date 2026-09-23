@@ -34,8 +34,8 @@ BOM line.
 - **Placement:** unchanged. Every part is at the same position and angle as the accepted layout.
 - **Copper:** changed, because the taller pads take room the tracks used before. It is now 913
   segments and 118 vias, against 928 and 121.
-- **This re-route has not been reviewed.** The owner's 2026-09-23 acceptance covered the previous
-  copper.
+- **This re-route was reviewed and accepted** by the owner in the 3D view on 2026-09-23, along with
+  the testbed. That acceptance supersedes the one for the previous copper.
 
 ## 4. Testbed parts that would not fit · **fixed**
 

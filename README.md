@@ -82,7 +82,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 | Simulation | Matches the bench on the signal path, CV law, pin 6, supply current, the whole bias loop and THD (0.049 % against ~0.03 %) since the 2026-09-21 fixes. Still off on the references, ±9.87 V against ±9.92–10.19 measured |
 | SMD parts | Assigned (JLC/LCSC), 0603 passives (R9/C1/C2 0805), matched-pair core, U2 TL072, U4 CJ431 shunt reference, C4–C9 decoupling on the front |
 | PCB | **Fully routed, single-sided, parts at their original positions** — 0 unconnected, 0 DRC violations, 913 segments, 118 vias, 76 footprints, schematic parity clean, no via in any SMD pad. J1's pads keep 0.30 mm to the board edge under a scoped rule (`studer-vca.kicad_dru`). Outline from calipers (60.25 × 24.30 mm, pin 1 at 4.0 mm). Current state and what remains before ordering: [`state.md`](state.md) |
-| Not done | Re-review of the 2026-09-23 re-route, JLC rotation check (only if assembly moves to the fab), thermal/mismatch simulations |
+| Not done | JLC rotation check (only if assembly moves to the fab), thermal/mismatch simulations |
 
 ### Open questions
 
@@ -134,8 +134,7 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
   pin 6 and pin 7 with 1 kHz applied.
 - Re-measure REF± after thermal settling and note the board temperature, so the bench figures and
   the model are compared at the same temperature.
-- Before ordering: look over the 2026-09-23 re-route in the 3D view (placement unchanged, copper
-  moved with J1's pads). CPL rotations need checking only if assembly moves to the fab.
+- CPL rotations need checking only if assembly moves to the fab.
 - Offered, not started: thermal/mismatch simulations — global temperature sweep (CV slope drift),
   intra-loop ΔT of 0.1 K (one die) against 1 K (separate TO-92s), top/bottom-half ΔT, Is mismatch.
 - The distortion-null trim network is external to the module; the testbed carries it.
