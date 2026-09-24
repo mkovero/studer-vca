@@ -74,7 +74,10 @@ TRACK, CLEAR, VIA, DRILL = 0.2, 0.127, 0.6, 0.3   # JLC standard process: 0.1 mm
 SAME_NET_PAD_CLEAR = float(os.environ.get('SAME_NET_PAD_CLEAR', 0.2))
 # hold the router to the pre-routed decoupling stubs rather than letting its cleanup rewrite them
 KEEP_STUBS = os.environ.get('KEEP_STUBS', '1') == '1'
-ORDERING = os.environ.get('ORDERING', '')       # router net ordering; '' = its default (mps)
+# router net ordering; '' = its default (mps). inside_out since the 2026-09-24 floorplan: with the
+# core centred the left half is denser, and mps left one link open in every variant tried (R11's
+# CORE_BOT, then R1's divider node); inside_out and original both route it clean, identically.
+ORDERING = os.environ.get('ORDERING', 'inside_out')
 POWER = {'GND', '+15V', '-15V'}
 # routed first on a clear board: audio summing nodes, the long pin-6 run, and every net of
 # the translinear core (matched pairs Q4-Q7, SOT-457 at 0.95 mm pitch)
@@ -123,6 +126,51 @@ NUDGE = {}
 PLACE = {'Q1': (21.11, 4.96, 0),
          'R51': (49.86, 6.63, 0),
          'R52': (49.90, 12.35, 0), 'R53': (52.50, 11.80, 90)}
+
+# ---- floorplan, 2026-09-24 (owner: centre the core, tidy both sides) --------------------------
+# The core block and its two resistor columns stood where Studer put them, 2.4 mm right of the
+# board's centre; the edges had grown parts the through-hole spots could not hold (R4 alone by J1
+# pin 1, the R40-R53 group around the shunt reference in no particular order). The centre block is
+# now moved as a whole so the core's centre sits on the board's centre line (centre_core()), the
+# left half is re-packed to make room for it, and the side groups are laid out in columns. The
+# arrangement is still Studer's - op-amps stacked left, Q1/Q2 in a column, the core between its
+# two resistor columns, the references right - only the spacing is new. Courtyards keep >= 0.25 mm.
+CENTRE_BLOCK = ['Q4', 'Q5', 'Q6', 'Q7'] + [f'R{n}' for n in range(16, 36)]
+
+
+def _column(x, refs, y0, pitch, rot):
+    return {r: (x, round(y0 + i * pitch, 3), rot) for i, r in enumerate(refs)}
+
+
+FLOOR = {}
+# left edge: the CV ADJ divider (R1 R2 R4) and the U1/U2 input parts (C1 R3 C2), two columns
+FLOOR.update(_column(1.25, ['R1', 'R2', 'R4'], 3.8, 3.5, 270))
+FLOOR.update(_column(3.25, ['C1', 'R3'], 3.8, 3.5, 90))
+# C2 lies flat beside U2 at its original height: pin 2 (U2's + input) faces U2.3 directly. Stood
+# in the column it pointed away, with C7 in the way, and was the one link the router left open.
+FLOOR['C2'] = (3.25, 16.47, 0)
+# U2's input column moves 2.1 mm left. R12 and C3 (the IN+ -> C3 -> IN- network) stand upright
+# below it, as on the original: continuing the column with them boxed R11 in (2.3 mm from the
+# nearest via site) and its CORE_BOT link was the one the router could not close
+for r, y, a in (('R5', 2.46, 0), ('R6', 4.96, 180), ('R7', 7.49, 0), ('R8', 9.56, 0),
+                ('R9', 11.93, 0), ('R10', 13.86, 0), ('R11', 15.78, 180)):
+    FLOOR[r] = (14.5, y, a)
+FLOOR.update({'C3': (15.2, 19.6, 90), 'R12': (17.0, 19.6, 90)})
+# the bias replica column follows the core block left. R13-R15 (Q2's base divider and Q1's unit-B
+# collector load) move up the column under Q2: at x 18.9 their old spot above J1 pin 6 is inside
+# J1's courtyard, and next to Q2 is where their nets go anyway
+FLOOR.update({'Q1': (18.9, 4.96, 0), 'Q2': (18.9, 9.56, 0)})
+FLOOR.update(_column(18.9, ['R13', 'R14', 'R15'], 13.2, 1.9, 180))
+# right: the core-bias column follows the core; the references in three columns
+for r, y, a in (('R36', 6.79, 270), ('R37', 11.23, 270), ('R38', 15.78, 90), ('R39', 20.23, 90)):
+    FLOOR[r] = (40.25, y, a)
+FLOOR['R50'] = (42.5, 3.02, 0)
+FLOOR.update(_column(44.5, ['R40', 'R41', 'R42', 'R43', 'R44', 'R45', 'R46'], 5.2, 1.95, 0))
+FLOOR.update({'U4': (48.5, 3.4, 0), 'R51': (48.5, 6.2, 0), 'R47': (48.5, 8.15, 0),
+              'R52': (48.5, 10.1, 0), 'R53': (48.5, 12.05, 0)})
+FLOOR.update({'Q13': (52.5, 3.4, 0), 'Q12': (52.5, 7.2, 0), 'R49': (56.5, 5.3, 90),
+              'R48': (52.5, 10.6, 0)})
+PLACE.update(FLOOR)
 AUTO = set()
 # Nothing is anchored any more. U4 used to be: it was the one TO-92, hand-soldered, and it kept
 # its original top-right spot with the body overhanging the edge. It is a SOT-23 TL431 now, so it
@@ -230,6 +278,16 @@ def cluster_core(board):
     for dx, dy in ((-m, -m), (m, -m), (m, m), (-m, m)): ol.Append(pcbnew.VECTOR2I(int(cx + dx), int(cy + dy)))
     board.Add(k)
     print('core cluster at', round(pcbnew.ToMM(cx) - OX, 2), round(pcbnew.ToMM(cy) - OY, 2), 'mm')
+
+
+def centre_core(board):
+    """Move CENTRE_BLOCK as one so the core block's centre lands on the board's vertical centre line."""
+    fps = {f.GetReference(): f for f in board.GetFootprints()}
+    cx = sum(fps[r].GetPosition().x for r in CLUSTER) / len(CLUSTER)
+    dx = int(mm(W / 2, 0).x - cx)
+    for r in CENTRE_BLOCK:
+        fps[r].Move(pcbnew.VECTOR2I(dx, 0))
+    print(f'core block centred: moved {pcbnew.ToMM(dx):+.2f} mm')
 
 
 def place_decoupling(board, margin=0.5, clear=0.2):
@@ -1028,6 +1086,7 @@ def main():
     for fp in auto: place_free(board, fp)
     place_decoupling(board)
     cluster_core(board)
+    centre_core(board)
     for ref in ANCHOR:
         a = next(f for f in board.GetFootprints() if f.GetReference() == ref)
         if ref in PAD_ROW_Y:     # keep original x (centre of the pad row), pads near the top edge
@@ -1608,13 +1667,16 @@ def remove_dangling():
     while True:
         d = drc_items()
         n0 = len(d.get('unconnected_items', []))
-        spots = [(i['pos']['x'], i['pos']['y']) for v in d['violations']
-                 if v['type'] in ('via_dangling', 'track_dangling') for i in v['items'][:1]]
+        # a via "connected on only one layer" has a track ending on it; look for the kind DRC
+        # named, or the track is found first, removed, put back, and the via is never tried
+        spots = [(i['pos']['x'], i['pos']['y'], 'via' if v['type'] == 'via_dangling' else 'segment')
+                 for v in d['violations'] if v['type'] in ('via_dangling', 'track_dangling')
+                 for i in v['items'][:1]]
         progress = False
-        for x, y in spots:
+        for x, y, want in spots:
             before = open(PCB).read()
             hit = None
-            for s, e, kind, body in _top_blocks(before, ('via', 'segment')):
+            for s, e, kind, body in _top_blocks(before, (want,)):
                 for m in re.finditer(r'\((?:at|start|end) ([-\d.]+) ([-\d.]+)', body):
                     if abs(float(m.group(1)) - x) < 0.01 and abs(float(m.group(2)) - y) < 0.01:
                         hit = (s, e); break

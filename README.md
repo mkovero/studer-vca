@@ -362,8 +362,21 @@ lies inside KiCad's SOT-23-6 pads, so that footprint is used. The core block's p
 5.2 mm to keep the same via room between 4.1 × 3.5 mm courtyards; Q1's package takes the original
 Q1 position and Q3's is left free. The core block and the decoupling caps are no longer snapped to
 neighbouring lines: with the bigger block, snapping pulled a core row out of the common centroid,
-and C5 into U1, which then moved 21 mm. The route came out clean first time: 860 segments,
-118 vias, 0 unconnected, 0 DRC, 0 parity issues.
+and C5 into U1, which then moved 21 mm.
+
+**Floorplan, same day (owner review).** The core block and its two resistor columns had stood
+where Studer put them, 2.4 mm right of the board's centre, and the edges had grown parts the
+through-hole spots could not hold. `make_pcb.py`'s `FLOOR` table and `centre_core()` now move the
+centre block so the core's centre is on the board's centre line, re-pack the left half to make
+room (U2's input column R5–R11 to x 14.5, the Q1/Q2 column with R13–R15 under Q2 to x 18.9,
+R12/C3 upright below), put the edge parts in two columns (R1/R2/R4, C1/R3; R4 no longer alone by
+J1 pin 1) and lay the reference group out in columns (R36–R39; R40–R46; U4 with R51/R47/R52/R53;
+Q13/Q12/R48 with R49 between the bases). The arrangement is still Studer's; the spacing is new.
+The denser left half needed the router's `inside_out` net ordering (now the default; `mps` left one
+link open in every variant tried), and the dangling-via cleanup now looks for the kind DRC names
+- it used to find the track ending on a one-layer via first, restore it, and never try the via.
+Routed clean and reproducibly: 836 segments, 148 vias, 0 unconnected, 0 DRC, 0 parity issues,
+0 vias in an SMD pad.
 
 **Sourcing.** BCM53DSX is at LCSC (C549553); BCM56DSX is not, and comes from Mouser/DigiKey
 (~$0.35) — hand-soldered or stencilled with the rest. Nexperia's PCN CN-202505034F (Aug 2025) only
