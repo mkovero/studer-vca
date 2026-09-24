@@ -12,7 +12,6 @@ What it checks:
   servo      that the bias loop closes through TU1A, C203/R214/C204/R215
   cv         the CV chain: the pot's span at pin 1 through the 10 k / 10 k divider, and the
              gain law that comes out of it, against the bench's 9.6 dB/V
-  null       that the distortion-null trim still has authority at the CV node
 
   python3 testbed/tools/sim_testbed.py            # everything, into testbed/sim-report.txt
   python3 testbed/tools/sim_testbed.py --quick    # rails, dc and servo only
@@ -38,8 +37,8 @@ SOCKET = {'TJ2': ['CV', 'CV_ADJ', 'IN+', 'IN-', 'BIAS_OUT', 'BIAS_IN'],
           'TJ3': ['I_OUT', 'REF+', 'REF-', '-15V', '+15V', 'GND']}
 
 # Jumper positions. Each is (part, [pins shorted together]); the defaults are the ones plan.md
-# calls default, i.e. onboard CV buffer, the 10 k series that keeps the null trim's authority,
-# the parent's 150 n on pin 1, 3k3 feedback and pin 3 through its 3 k to ground.
+# calls default, i.e. onboard CV buffer, the 10 k series (parent-like CV node impedance),
+# the 150 n CV ripple filter on pin 1, 3k3 feedback and pin 3 through its 3 k to ground.
 JUMPERS = {'TJP1': [], 'TJP2': ['1', '2'], 'TJP3': ['1', '2'], 'TJP4': ['1', '2'], 'TJP5': []}
 
 # Extra models the fixture needs and the module deck does not carry.
@@ -70,7 +69,7 @@ def node(net, j1):
     return 't_' + re.sub(r'[^A-Za-z0-9_]', '_', net.replace('+', 'p').replace('-', 'm')).lower()
 
 
-def fixture(j1, cv_wiper=0.5, null_wiper=0.5, adj_wiper=0.5, sig_ac=1, jumpers=None):
+def fixture(j1, cv_wiper=0.5, adj_wiper=0.5, sig_ac=1, jumpers=None):
     """SPICE lines for every fixture part, straight out of sch_gen's tables."""
     jp = dict(JUMPERS, **(jumpers or {}))
     L, n = [], lambda net: node(net, j1)
@@ -92,7 +91,7 @@ def fixture(j1, cv_wiper=0.5, null_wiper=0.5, adj_wiper=0.5, sig_ac=1, jumpers=N
         elif lib == 'Device:Polyfuse':
             L.append(f'R{ref} {P["1"]} {P["2"]} 0.5')              # PTC cold resistance
         elif lib == 'Device:R_Potentiometer_Trim':
-            w = {'TRV1': cv_wiper, 'TRV2': adj_wiper, 'TRV3': null_wiper}[ref]
+            w = {'TRV1': cv_wiper, 'TRV2': adj_wiper}[ref]
             total = float(spice_val(value).replace('k', 'e3').replace('Meg', 'e6'))
             hi = max(total * w, 1.0)
             lo = max(total * (1 - w), 1.0)
@@ -142,10 +141,9 @@ def deck(build=BUILD, **kw):
     w = kw.get('cv_wiper', 0.5)
     buf = 9.7 * (1 - 2 * w)
     cv = buf * 0.5
-    # Seed the solver. With R228 at 100k the CV node is high enough impedance that ngspice cannot
-    # find the operating point unaided - gmin, source stepping and the transient fallback all fail
-    # inside the module's JFET-input U2A. These are the voltages the 10k version solved to, and
-    # they only set the starting guess, not the answer.
+    # Seed the solver. The CV node is high enough impedance that ngspice has failed to find the
+    # operating point unaided - gmin, source stepping and the transient fallback all failing
+    # inside the module's JFET-input U2A. These only set the starting guess, not the answer.
     seed = ' '.join([f'v({j1[0]})={cv:.3f}', f'v({j1[4]})=-0.06', f'v({j1[5]})=-0.03',
                      f'v({j1[7]})=9.7', f'v({j1[8]})=-9.7', 'v(vp)=14.6', 'v(vn)=-14.6',
                      f'v(t_cv_buf)={buf:.3f}', 'v(t_audio_out)=0'])
@@ -153,7 +151,26 @@ def deck(build=BUILD, **kw):
                       HEADER, EXTRA, f'.nodeset {seed}', *mod, *rig]) + '\n', j1
 
 
+# Past about -24 dB (pin 1 below -2.4 V) the operating point no longer solves with the default
+# 1 G rshunt. 100 M does solve it; at points that solve both ways it moves gain by under 0.02 dB and
+# pin 6 by about 1 mV, so it is used only as a retry, and every retried deck is listed in the report.
+RSHUNT_RETRY = 'rshunt=1e8'
+RETRIED = []
+
+
 def ngspice(text, analysis, prints):
+    try:
+        return _ngspice(text, analysis, prints)
+    except RuntimeError:
+        retry = text.replace('rshunt=1e9', RSHUNT_RETRY, 1)
+        if retry == text:
+            raise
+        vals = _ngspice(retry, analysis, prints)
+        RETRIED.append((analysis.splitlines()[-1], prints))
+        return vals
+
+
+def _ngspice(text, analysis, prints):
     path = os.path.join(SIMDIR, '_testbed.cir')
     ctl = (f'.control\nset filetype=ascii\n{analysis}\n'
            + '\n'.join(f'print {p}' for p in prints) + '\n.endc\n.end\n')
@@ -198,8 +215,7 @@ def power_budget(out, total):
     that carries straight into the total here."""
     text, _j1 = deck()
     names = [('TD3 green LED', '@rtr3[i]'), ('TD4 red LED', '@rtr4[i]'),
-             ('TRV1 CV pot across REF±', '@rtrv1a[i]'), ('TRV2 CV ADJ pot', '@rtrv2a[i]'),
-             ('TR18 null chain from REF-', '@rtr18[i]')]
+             ('TRV1 CV pot across REF±', '@rtrv1a[i]'), ('TRV2 CV ADJ pot', '@rtrv2a[i]')]
     vals = ngspice(text, 'op', [n for _lbl, n in names])
     out += ['Fixture power budget (branch currents at the DC operating point)']
     acc = 0.0
@@ -223,8 +239,6 @@ def cv_divider(out):
         buf, pin1 = ngspice(text, 'op', ['t_cv_buf', f'v({j1[0]})'])
         rows.append((w, buf, pin1, pin1 / buf if abs(buf) > 1e-6 else float('nan')))
     out += ['CV chain: pot -> buffer -> 10 k -> pin 1, against the 10 k pulldown',
-            '  the ratio that matters is incremental: the null network still adds a small fixed',
-            '  DC at pin 1, so the absolute ratio is not quite the incremental one',
             '  wiper   buffer V    pin 1 V   d(pin1)/d(buffer)']
     for i, (w, buf, pin1, _r) in enumerate(rows):
         slope = ''
@@ -258,23 +272,6 @@ def cv_law(out, points=(0.2, 0.35, 0.5, 0.65, 0.8)):
     return rows
 
 
-def null_authority(out):
-    """The null trim injects a DC through R228 into the CV node; it has to move pin 1."""
-    rows = []
-    for w in (0.0, 0.5, 1.0):
-        text, j1 = deck(null_wiper=w)
-        pin1, = ngspice(text, 'op', [f'v({j1[0]})'])
-        rows.append((w, pin1))
-    span = rows[-1][1] - rows[0][1]
-    out += ['Distortion null trim: wiper DC reaching pin 1 through R228',
-            '  wiper   pin 1 V']
-    for w, pin1 in rows:
-        out.append(f'  {w:4.2f}   {pin1:+8.4f}')
-    out += [f'  span {span * 1e3:+.1f} mV at pin 1, i.e. {abs(span) * 9.6:.2f} dB of gain trim '
-            f'at the bench slope', '']
-    return rows
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--quick', action='store_true', help='rails, DC and servo only')
@@ -290,7 +287,9 @@ def main():
     if not args.quick:
         cv_divider(out)
         cv_law(out)
-        null_authority(out)
+    if RETRIED:
+        out += [f'Solved only with {RSHUNT_RETRY} (see RSHUNT_RETRY): {len(RETRIED)} run(s)']
+        out += [f'  {a}: {", ".join(p)}' for a, p in RETRIED] + ['']
     text = '\n'.join(out) + '\n'
     open(REPORT, 'w').write(text)
     print(text)

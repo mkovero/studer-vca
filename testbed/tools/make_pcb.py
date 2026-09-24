@@ -69,7 +69,7 @@ PINNED = {
     # one row of adjustments and options, reachable with the module in place
     'TJP2': (8.0, 83.0, 0), 'TJP3': (16.0, 83.0, 0), 'TJP4': (24.0, 83.0, 0),
     'TJP1': (32.0, 83.0, 0), 'TJP5': (40.0, 83.0, 0),
-    'TRV1': (55.0, 85.0, 0), 'TRV2': (70.0, 85.0, 0), 'TRV3': (85.0, 85.0, 0),
+    'TRV1': (55.0, 85.0, 0), 'TRV2': (70.0, 85.0, 0),
 }
 # test loops: their own row along the bottom edge, in the order the probing usually goes
 TP_ROW_Y, TP_X0, TP_PITCH = 94.0, 12.0, 6.0
@@ -82,13 +82,11 @@ REGIONS = {
     'iv': (80.0, 16.0, 116.0, 41.0),
     'servo': (4.0, 52.0, 44.0, 80.0),
     'cv': (46.0, 52.0, 86.0, 80.0),
-    'null': (88.0, 52.0, 116.0, 80.0),
     'socket': (4.0, 52.0, 44.0, 80.0),          # nothing unpinned, kept for completeness
     'test': (4.0, 52.0, 44.0, 80.0),
 }
-# Placement nudges, applied after packing. TR19 landed where the F.Cu pour is pinched between its
-# neighbours and the board edge, leaving its GND pad on an isolated island with one thermal spoke.
-NUDGE = {'TR19': (0.0, 3.0), 'TR5': (0.0, 1.5)}
+# Placement nudges, applied after packing.
+NUDGE = {'TR5': (0.0, 1.5)}
 # Parts that pack better lying along the row than standing across it. TC7 (10 u film, 18 x 9 mm)
 # stood up is taller than the servo region has left under the resistor row.
 FLAT = {'TC7'}

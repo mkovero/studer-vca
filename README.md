@@ -137,7 +137,9 @@ all board nets equal to the schematic netlist (`overlay/compare.txt`).
 - CPL rotations need checking only if assembly moves to the fab.
 - Offered, not started: thermal/mismatch simulations — global temperature sweep (CV slope drift),
   intra-loop ΔT of 0.1 K (one die) against 1 K (separate TO-92s), top/bottom-half ΔT, Is mismatch.
-- The distortion-null trim network is external to the module; the testbed carries it.
+- The parent's R232 "distortion trim" sits in the limiter's sidechain detector, not on the CV bus
+  (see *Distortion trim (R232): part of the sidechain, not a CV-bus null*). The testbed does not
+  carry it; it tests the module on its own.
 
 ### Simulation against bench
 
@@ -384,7 +386,7 @@ simulation. Each reading taken twice, ground lead parked on the GND pad.
 
 **The references are ±9.92 V, not ±9.19 V.** That matches the simulation's ±9.87 V to within 0.5 %.
 The session 1 figure of ±9.19 V, quoted as "verified" throughout the earlier sections, is wrong —
-every place it is used as a design fixed point (CV trim span, distortion-null network endpoints)
+every place it is used as a design fixed point (CV trim span, the parent's R231/R232 detector trim)
 should use ±9.92 V. The supply voltage actually present at the pads during this session still needs
 confirming, as that is the one thing that could scale the result.
 
@@ -774,7 +776,7 @@ Below 100 Hz the analyser noise/artefact floor dominates (see THD note below) an
 | ≥100 Hz | <0.1% THD | Genuine DUT performance band. Clean. |
 | ≥12 kHz | tool reports `−0.0` | Higher harmonics outside Nyquist; not measurable with this rig. |
 
-**Caveat — untrimmed THD.** The bench rig has no R131/R132/R133/R134/R135 distortion-null feedback network from the parent schematic (see "Distortion null trim network" subsection). Numbers here represent the *untrimmed* 2nd-harmonic floor; with the trim correctly set the THD floor is expected to drop roughly an order of magnitude.
+**Caveat withdrawn (2026-09-24).** This once called the figures *untrimmed*, expecting a parent distortion-null network to lower them about tenfold. That network turned out to be the parent limiter's sidechain detector (see *Distortion trim (R232)*), so these are the module's own THD figures.
 
 **Diagnostic for the LF artefact:** the 20 Hz / 25–65 Hz THD numbers are essentially identical across all four CV settings. If the LF distortion were the DUT, it would track CV-controlled gain. It doesn't, so the LF numbers should not be used to characterise the module until the analyser side can be improved (longer FFT window, mains-aware harmonic exclusion, or a different LF excitation method).
 
@@ -966,7 +968,7 @@ Output files: `level-cv0-1khz-5p5mV.csv`, `level-cv1-1khz-985p85mV.csv`.
 
 At +10 dB gain, THD is **3–6× lower** than at unity. The translinear log-domain core's bias current scales with gain, so the cell operates at higher Vbe and runs more linearly when amplifying. By extrapolation, the module distorts *more* under attenuation — but at heavy GR the signal level itself is reduced, so absolute distortion power at the output remains low.
 
-**Caveat — untrimmed THD.** All numbers in this section are with the rig as-built, which omits the parent schematic's distortion-null feedback network (R131/R132/R133/R134/R135 — see the "Distortion null trim network" subsection in External circuit requirements). The parent application uses this network to cancel the log core's 2nd-harmonic asymmetry. With the trim correctly set, the THD floor is expected to drop roughly an order of magnitude (untrimmed 0.025–0.033 % at unity → trimmed ≲ 0.005 % plausibly). The shape of the THD-vs-level curve and the rail-clip ceiling will still hold; only the floor moves.
+**Caveat withdrawn (2026-09-24).** This once called the figures *untrimmed*, expecting a parent distortion-null network to lower them about tenfold. That network turned out to be the parent limiter's sidechain detector (see *Distortion trim (R232)*), so these are the module's own THD figures.
 
 This is an unusually friendly characteristic for a compressor application: minimum distortion happens during make-up gain (when signal level is highest at the output) and during heavy attenuation the increased % THD is masked by signal-level reduction.
 
@@ -1114,11 +1116,12 @@ For documentation when comparing bench measurements to parent-board behavior:
                        wiper → R129 (330k) → Pin 2 (CV ADJ)
 
 
-       Distortion null trim (external, parent only):
-       NE5532 audio output → C208 (100µ) → R227 (10k) → tap ← R228 (10k) ← R232 wiper
+       Sidechain detector and its R232 trim (parent only, corrected 2026-09-24):
+       NE5532 audio output → C208 (100µ) → node A ─ R224 (22k) → D202/D203 rectifiers, R225
+                                          node A → R227 (10k) → node B ← R228 (10k) ← R232 wiper
        Pin 19 → R231 (22k) → R232 (10k pot) → R233 (680R) → GND
-       Tap IS the CV bus — passive node, also fed by the detector (R234 1M, D205/D206),
-       R226 (5k1) and R224 (22k), with C209 (150n) to ground, running to Pin 1
+       node B = R226/R234 junction → D205 → R235 → D206 → C209 (150n) timing node, R236, Q206
+       C209 node → IC202.1 (+) → D208 ideal-diode follower (R243 feedback) → R245 (10k) → Pin 1
 ```
 
 ## External circuit requirements (per channel)
@@ -1175,27 +1178,38 @@ Opamp output is the measurement point. NE5532 is the original parent choice; LF3
 
 Set wiper to mechanical center for initial power-up. Adjust during calibration.
 
-### Distortion null trim network (parent application; recommended for PCB design)
+### Distortion trim (R232): part of the sidechain, not a CV-bus null
 
-Audio-feedback path that nulls the log-core's 2nd-harmonic asymmetry by injecting a small, polarity-matched copy of the output signal back into the CV node. **Not present on the bench rig** — therefore the THD numbers in bench sessions 3 and 6 (0.025–0.033 % at unity gain) are *untrimmed* and represent a worst-case for this module class. With the trim correctly set, expected improvement is roughly an order of magnitude (i.e. THD floor ≲ 0.005 % is plausible).
+**Corrected 2026-09-24.** Earlier versions of this section (and the testbed built from them) read
+C208/R227/R228/R232 as a passive network injecting a copy of the output audio straight into pin 1
+to null the core's 2nd harmonic. A 400 dpi reading of the parent schematic (page 3, VCA 2),
+confirmed by the owner, shows otherwise:
 
-Values below are read off the parent schematic directly (2026-09-22) and are given in its own
-200-series designators; an earlier transcription of this table used invented 100-series names, a
-1 µF coupling cap and an active summing amp, and all three were wrong.
+- C208 (100 µ) couples the I-to-V output into the **limiter's own level detector** — this is a
+  feedback limiter sensing its output. R224 and the D202/D203 pair rectify it.
+- The R227/R228 junction goes to the **R226/R234 node of the detector**, not to pin 1. R232's wiper
+  (pin 19 → R231 22 k → R232 10 k → R233 680 R → GND) puts a small negative DC on that node.
+- From there D205/R235/D206 charge **C209 (150 n), which sits on the timing node** with R236 and
+  Q206 — not on pin 1.
+- **Pin 1 is driven actively:** IC202.1 (LF353) with D208 and R243 forms an ideal-diode follower of
+  the C209 node, and R245 (10 k) feeds pin 1. There is no passive CV bus.
 
-| Component | Value | Connection |
-|---|---|---|
-| C208 | **100 µF 16 V** | I-to-V converter output (IC203.2 pin 7) → series into the tap node. DC-blocks the audio copy; both of its terminals sit at ~0 V DC |
-| R227 | 10 kΩ | C208 → tap node |
-| R228 | 10 kΩ | Tap node → wiper of R232 |
-| R232 (trim pot) | 10 kΩ | Distortion null trim. Chain is pin 19 → R231 → R232 → R233 → GND, so the wiper delivers a small **negative DC** |
-| R231 | 22 kΩ | Pin 19 (REF−) to R232 end A |
-| R233 | 680 Ω | R232 end B to GND |
-| (CV node) | — | **Passive, not an active summer.** The tap node *is* the CV bus: it carries the sidechain detector's output (through R234 1 M and the D205/D206 steering pair), R226 5k1 and R224 22 k, C209 150 n to ground, and runs straight to pin 1 — whose internal 10 kΩ is the last series element before the core |
+So audio reaches pin 1 only as a rectified, time-constant-smoothed envelope. R232 biases the
+detector. The owner recalls two service pots on the unit — one for 0 dB, one to "trim the
+distortion away". R230 → R229 → pin 2 is the 0 dB one: inside the module pin 2 is U1B's summing
+input into a single CV path, and simulation (`testbed/tools/harmonics.py`) shows it moves gain
+±3 dB with no effect on H2. The working hypothesis for R232, **not verified**: it sets the
+detector's idle bias so that rectified ripple does not reach the CV at rest — audio-rate ripple on
+pin 1 modulates gain, which is distortion. That is a sidechain adjustment, not a core-symmetry
+null.
 
-**Service note:** R132 needs per-unit calibration — log-core matching tolerances vary across modules and over time. Make R132 a service-accessible trim on the PCB, not a fixed divider. Calibration procedure: feed a clean 1 kHz tone at typical operating level (~0 dBu output), set CV for moderate gain reduction (~10 dB), adjust R132 for minimum 2nd harmonic on a spectrum analyser or THD meter.
+Consequences:
 
-**Skipping it:** the module works without this network — bench session 6 demonstrates ~0.03 % THD at unity, plenty for many applications. But for an audiophile-grade compressor, the trim is meaningful (an order of magnitude lower distortion).
+- The bench THD figures (0.025–0.033 % at unity) are the **module's own** distortion, not an
+  "untrimmed" worst case awaiting a trim that would improve them tenfold. No external network is
+  known that nulls the core's H2.
+- The testbed tests the module alone — servo, I-to-V, CV source, CV ADJ — and carries no part of
+  the detector. See [`testbed/plan.md`](testbed/plan.md).
 
 ### Signal input network (matching Dual Limiter application)
 
@@ -1264,12 +1278,13 @@ Goal: measure the module's behavior without disturbing the potted block. Reprodu
 | 5. THD vs. signal level at fixed CV | ✅ done bench 6 | "THD vs. signal level" section |
 | 6. Output noise vs. CV | ✅ done bench 4 | "Noise floor characterization" section |
 | 7. Control feedthrough (CV-to-output bleed at no-signal) | open | — |
-| 8. Distortion null trim adjustment (R132) | open | — |
+| 8. ~~Distortion null trim adjustment~~ | withdrawn 2026-09-24 | the trim is in the parent's sidechain, see *Distortion trim (R232)* |
 
-**Items 7 and 8 remaining:**
+**Item 7 remaining:**
 
 - **Control feedthrough.** Input grounded, modulate CV with low-frequency sine (10 Hz, ~100 mV pp). Measure CV signal appearing at output. Quantifies how much CV bleeds into audio. Bench 4 already gives a related number (−50 dBc AM from 2.94 mVrms CV-line residual at typical signal levels) but a dedicated low-frequency CV modulation test would directly characterise the bleed transfer function at idle.
-- **Distortion null trim.** With moderate signal level (e.g., +10 dBu) and modest gain reduction (~10 dB), adjust R132 (distortion null trim, on parent or replicated externally) for minimum 2nd harmonic. Useful for the PCB design (whether to include the trim and how sensitive it is); not yet measured because the bench rig has no R132 trim network installed.
+- ~~Distortion null trim~~ — withdrawn: R232 belongs to the parent's sidechain detector, not to
+  the module's support circuit. See *Distortion trim (R232)*.
 
 ### Phase 2: visual + netlist extraction
 

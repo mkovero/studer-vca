@@ -131,31 +131,17 @@ PARTS = [
     ('TU1.2', TL072, 'TL072', 'cv', {'5': 'CV_SET', '6': 'CV_BUF', '7': 'CV_BUF'}),
     ('TJP2', HDR3, 'JP_CV', 'cv', {'1': 'CV_BUF', '2': 'CV_SRC', '3': 'CV_EXT'}),
     ('TJ5', TB2, 'CV EXT', 'cv', {'1': 'CV_EXT', '2': 'GND'}),
-    ('TR13', R, '10k', 'cv', {'1': 'CV_SRC', '2': 'CVR_A'}),      # parent-like node Z, null active
+    ('TR13', R, '10k', 'cv', {'1': 'CV_SRC', '2': 'CVR_A'}),      # parent-like CV node impedance
     ('TR14', R, '1k', 'cv', {'1': 'CV_SRC', '2': 'CVR_B'}),       # stiff, bench sessions 1-6
     ('TJP3', HDR3, 'JP_CVR', 'cv', {'1': 'CVR_A', '2': 'CV', '3': 'CVR_B'}),
     ('TR15', R, '10k', 'cv', {'1': 'CV', '2': 'GND'}),            # hardwired pulldown - see plan.md
-    ('TC10', C_DISC, '150n', 'cv', {'1': 'CVF_A', '2': 'GND'}),   # parent C209
+    ('TC10', C_DISC, '150n', 'cv', {'1': 'CVF_A', '2': 'GND'}),   # CV ripple filter
     ('TC11', C_FILM, '1u film', 'cv', {'1': 'CVF_B', '2': 'GND'}),
     ('TJP4', HDR3, 'JP_CVF', 'cv', {'1': 'CVF_A', '2': 'CV', '3': 'CVF_B'}),
 
     # ---- CV ADJ trim on pin 2 (parent R230 100k, R229 330k)
     ('TRV2', POT, '100k', 'cvadj', {'1': 'REF+', '2': 'CVADJ_W', '3': 'REF-'}),
     ('TR16', R, '330k', 'cvadj', {'1': 'CVADJ_W', '2': 'CV_ADJ'}),
-
-    # ---- distortion null (parent C208 R227 R228 R231 R232 R233), injects into the CV node
-    ('TC12', C_BP, '100u BP', 'null', {'1': 'AUDIO_OUT', '2': 'NULL_A'}),            # C208
-    ('TR17', R, '10k', 'null', {'1': 'NULL_A', '2': 'CV'}),                          # R227
-    ('TR18', R, '22k', 'null', {'1': 'REF-', '2': 'NULL_TOP'}),                      # R231
-    ('TRV3', POT, '10k', 'null', {'1': 'NULL_TOP', '2': 'NULL_W', '3': 'NULL_BOT'}), # R232
-    ('TR19', R, '680R', 'null', {'1': 'NULL_BOT', '2': 'GND'}),                      # R233
-    # R228 is 100k here, not the parent's 10k. Simulation (sim_testbed.py) showed the parent
-    # value puts a third 10k on the CV node from the wiper's low impedance: the buffer's share of
-    # pin 1 drops to 0.373, the pot's centre sits at -0.43 V instead of 0, and the trim's span
-    # reaches 653 mV at pin 1 - 6.3 dB of gain, so trimming distortion moves the level it is being
-    # measured at. At 100k the node is 10k||10k again, the divider is 0.5, and the trim spans about
-    # 1.3 dB. The audio feedforward through R227/C208 is untouched.
-    ('TR20', R, '100k', 'null', {'1': 'NULL_W', '2': 'CV'}),                         # R228
 
     # ---- signal input. JP_P3 open = pin 3 through 3k to ground (the Dual Limiter case);
     #      1-2 shorts that 3k to ground; 2-3 brings pin 3 out for differential drive.
@@ -178,7 +164,6 @@ BLOCKS = [('power', 'Power in, protection, rail sense, decoupling'),
           ('iv', 'I-to-V converter on pin 17'),
           ('cv', 'CV source, series R, pulldown, filter'),
           ('cvadj', 'CV ADJ trim'),
-          ('null', 'Distortion null'),
           ('input', 'Signal input'),
           ('test', 'Test loops')]
 

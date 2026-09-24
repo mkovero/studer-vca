@@ -3531,249 +3531,171 @@
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "c9f80ca4-0fb5-552b-b9f5-12c96bc17909")
 	)
-	(wire (pts (xy 30.48 267.97) (xy 30.48 270.51)) (stroke (width 0) (type default)) (uuid "45bcaa67-300e-5444-a590-943d54551bb3"))
-	(label "AUDIO_OUT"
-		(at 30.48 270.51 270)
-		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "5bfba36a-68e9-5e2d-a19a-99fa5c9792ca")
-	)
-	(wire (pts (xy 30.48 275.59) (xy 30.48 273.05)) (stroke (width 0) (type default)) (uuid "4331852e-fe10-59b2-819d-e7633016ef9a"))
-	(label "NULL_A"
-		(at 30.48 273.05 90)
-		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "7b71b94b-cfcf-5d7a-b98f-cf4eff0e1602")
-	)
-	(wire (pts (xy 55.88 267.97) (xy 55.88 270.51)) (stroke (width 0) (type default)) (uuid "30b2bd28-9ebe-5076-b39a-240067464381"))
-	(label "NULL_A"
-		(at 55.88 270.51 270)
-		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "b0c1ca3e-67c5-5ea1-b55a-4c124998f11e")
-	)
-	(wire (pts (xy 55.88 275.59) (xy 55.88 273.05)) (stroke (width 0) (type default)) (uuid "06f4d924-9c8f-5b65-a2aa-58e08107eb5c"))
-	(label "CV"
-		(at 55.88 273.05 90)
-		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "14e7cea5-cbe3-56a5-8395-e15f7d1712ca")
-	)
-	(wire (pts (xy 81.28 267.97) (xy 81.28 270.51)) (stroke (width 0) (type default)) (uuid "f9c4a9c5-b536-52be-abd4-8ef021db767a"))
-	(label "REF-"
-		(at 81.28 270.51 270)
-		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "9228dc65-1311-5193-b053-7e0d6a238e3b")
-	)
-	(wire (pts (xy 81.28 275.59) (xy 81.28 273.05)) (stroke (width 0) (type default)) (uuid "f49538ec-9fd4-524e-86c2-120382e15350"))
-	(label "NULL_TOP"
-		(at 81.28 273.05 90)
-		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "62f61303-557a-5146-8d23-d7cd5b005277")
-	)
-	(wire (pts (xy 106.68 267.97) (xy 106.68 270.51)) (stroke (width 0) (type default)) (uuid "7bbd1b83-dec2-5b66-9d0a-e5df1d405059"))
-	(label "NULL_TOP"
-		(at 106.68 270.51 270)
-		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "0d94c08e-e771-5b3b-b24b-f94dba3e2096")
-	)
-	(wire (pts (xy 110.49 271.78) (xy 113.03 271.78)) (stroke (width 0) (type default)) (uuid "f812ab4d-5e9a-511c-8a6f-ef08b09b1e45"))
-	(label "NULL_W"
-		(at 113.03 271.78 0)
-		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "1afaa0b6-010a-533e-894f-ba3ca71c36ca")
-	)
-	(wire (pts (xy 106.68 275.59) (xy 106.68 273.05)) (stroke (width 0) (type default)) (uuid "8dada56d-431b-5e67-9c00-fa5ffc6e716a"))
-	(label "NULL_BOT"
-		(at 106.68 273.05 90)
-		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "98baa905-8855-5d6c-992b-8c7b0675da2e")
-	)
-	(wire (pts (xy 132.08 267.97) (xy 132.08 270.51)) (stroke (width 0) (type default)) (uuid "392b8ac0-a884-5b35-ba23-5aabd8619917"))
-	(label "NULL_BOT"
-		(at 132.08 270.51 270)
-		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "a7f467ef-fd71-5273-915b-e2c7133241fb")
-	)
-	(wire (pts (xy 132.08 275.59) (xy 132.08 273.05)) (stroke (width 0) (type default)) (uuid "321c356c-a79b-5721-9917-9fa36fd4cd30"))
-	(label "GND"
-		(at 132.08 273.05 90)
-		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "131eda50-4ed3-5f5d-a2e1-f045e851291f")
-	)
-	(wire (pts (xy 157.48 267.97) (xy 157.48 270.51)) (stroke (width 0) (type default)) (uuid "fb76f117-0ddf-5f0b-925b-553bf14afa66"))
-	(label "NULL_W"
-		(at 157.48 270.51 270)
-		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "64aae2bc-2ca0-572f-bfe9-5fe504e77af7")
-	)
-	(wire (pts (xy 157.48 275.59) (xy 157.48 273.05)) (stroke (width 0) (type default)) (uuid "801c2f66-128d-5daa-85b6-9babedfd5461"))
-	(label "CV"
-		(at 157.48 273.05 90)
-		(effects (font (size 1.27 1.27)) (justify right bottom))
-		(uuid "9ddfa230-fffb-51ad-8cdb-4f173661ef84")
-	)
-	(wire (pts (xy 25.4 304.8) (xy 22.86 304.8)) (stroke (width 0) (type default)) (uuid "8cf13564-413d-50c4-b0a9-49cb85db2d0b"))
+	(wire (pts (xy 25.4 271.78) (xy 22.86 271.78)) (stroke (width 0) (type default)) (uuid "8cf13564-413d-50c4-b0a9-49cb85db2d0b"))
 	(label "IN_T"
-		(at 22.86 304.8 180)
+		(at 22.86 271.78 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "21ed17c2-8e36-5f9a-a790-24d1892d59a9")
 	)
-	(wire (pts (xy 25.4 307.34) (xy 22.86 307.34)) (stroke (width 0) (type default)) (uuid "13dc7e4b-a9ed-57d2-90ea-075e04ddfc95"))
+	(wire (pts (xy 25.4 274.32) (xy 22.86 274.32)) (stroke (width 0) (type default)) (uuid "13dc7e4b-a9ed-57d2-90ea-075e04ddfc95"))
 	(label "GND"
-		(at 22.86 307.34 180)
+		(at 22.86 274.32 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "6c96cb68-490e-5909-8324-7a72c7e6f225")
 	)
-	(wire (pts (xy 55.88 300.99) (xy 55.88 303.53)) (stroke (width 0) (type default)) (uuid "bf562b11-352e-5898-9e11-6ab2abf11a80"))
+	(wire (pts (xy 55.88 267.97) (xy 55.88 270.51)) (stroke (width 0) (type default)) (uuid "bf562b11-352e-5898-9e11-6ab2abf11a80"))
 	(label "IN_T"
-		(at 55.88 303.53 270)
+		(at 55.88 270.51 270)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "f2c2171f-0495-534a-a570-f3585b3866f5")
 	)
-	(wire (pts (xy 55.88 308.61) (xy 55.88 306.07)) (stroke (width 0) (type default)) (uuid "05b0a1a8-67e9-5c44-93a9-191b31ec9598"))
+	(wire (pts (xy 55.88 275.59) (xy 55.88 273.05)) (stroke (width 0) (type default)) (uuid "05b0a1a8-67e9-5c44-93a9-191b31ec9598"))
 	(label "IN-"
-		(at 55.88 306.07 90)
+		(at 55.88 273.05 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "c8deb325-86f3-5a4f-84ee-5857d0b2ee92")
 	)
-	(wire (pts (xy 81.28 300.99) (xy 81.28 303.53)) (stroke (width 0) (type default)) (uuid "4dd4c108-54ff-50b2-a990-c8b6f5b46b34"))
+	(wire (pts (xy 81.28 267.97) (xy 81.28 270.51)) (stroke (width 0) (type default)) (uuid "4dd4c108-54ff-50b2-a990-c8b6f5b46b34"))
 	(label "IN+"
-		(at 81.28 303.53 270)
+		(at 81.28 270.51 270)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "190eea22-4c62-5867-9ba9-a7bd47ad98ac")
 	)
-	(wire (pts (xy 81.28 308.61) (xy 81.28 306.07)) (stroke (width 0) (type default)) (uuid "71808a17-5175-50ae-a5b5-d02b9534a7ac"))
+	(wire (pts (xy 81.28 275.59) (xy 81.28 273.05)) (stroke (width 0) (type default)) (uuid "71808a17-5175-50ae-a5b5-d02b9534a7ac"))
 	(label "GND"
-		(at 81.28 306.07 90)
+		(at 81.28 273.05 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "91dfbab5-cd28-554b-806e-c805ae25ed14")
 	)
-	(wire (pts (xy 101.6 302.26) (xy 99.06 302.26)) (stroke (width 0) (type default)) (uuid "f0d61ebe-43d0-544b-aa56-3bffed2dc308"))
+	(wire (pts (xy 101.6 269.24) (xy 99.06 269.24)) (stroke (width 0) (type default)) (uuid "f0d61ebe-43d0-544b-aa56-3bffed2dc308"))
 	(label "GND"
-		(at 99.06 302.26 180)
+		(at 99.06 269.24 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "225ecdac-f3b2-57de-8f09-52643d6804e5")
 	)
-	(wire (pts (xy 101.6 304.8) (xy 99.06 304.8)) (stroke (width 0) (type default)) (uuid "25b46be4-f96b-5b97-82e1-815742f91681"))
+	(wire (pts (xy 101.6 271.78) (xy 99.06 271.78)) (stroke (width 0) (type default)) (uuid "25b46be4-f96b-5b97-82e1-815742f91681"))
 	(label "IN+"
-		(at 99.06 304.8 180)
+		(at 99.06 271.78 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "bc6c957c-ccb6-5028-8b27-4b8e090fd1de")
 	)
-	(wire (pts (xy 101.6 307.34) (xy 99.06 307.34)) (stroke (width 0) (type default)) (uuid "dd9d6d85-6056-5501-95da-21bbad9f2cdf"))
+	(wire (pts (xy 101.6 274.32) (xy 99.06 274.32)) (stroke (width 0) (type default)) (uuid "dd9d6d85-6056-5501-95da-21bbad9f2cdf"))
 	(label "IN2_T"
-		(at 99.06 307.34 180)
+		(at 99.06 274.32 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "5106bdda-45b3-5d76-a445-871a6ffb0fd5")
 	)
-	(wire (pts (xy 127 304.8) (xy 124.46 304.8)) (stroke (width 0) (type default)) (uuid "3db32fb3-ec0a-5414-97e3-eb055b83eaeb"))
+	(wire (pts (xy 127 271.78) (xy 124.46 271.78)) (stroke (width 0) (type default)) (uuid "3db32fb3-ec0a-5414-97e3-eb055b83eaeb"))
 	(label "IN2_T"
-		(at 124.46 304.8 180)
+		(at 124.46 271.78 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "b970bdd7-05c9-5490-b18a-7d3c5cf86363")
 	)
-	(wire (pts (xy 127 307.34) (xy 124.46 307.34)) (stroke (width 0) (type default)) (uuid "0a0f4c7b-0bd2-527a-b21d-6af7fc2f2dc9"))
+	(wire (pts (xy 127 274.32) (xy 124.46 274.32)) (stroke (width 0) (type default)) (uuid "0a0f4c7b-0bd2-527a-b21d-6af7fc2f2dc9"))
 	(label "GND"
-		(at 124.46 307.34 180)
+		(at 124.46 274.32 180)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "12a8d140-6b4a-538d-bbc5-346ed9bac191")
 	)
-	(wire (pts (xy 30.48 337.82) (xy 30.48 335.28)) (stroke (width 0) (type default)) (uuid "03299932-be0f-5cab-97b8-fe99fee0bee9"))
+	(wire (pts (xy 30.48 304.8) (xy 30.48 302.26)) (stroke (width 0) (type default)) (uuid "03299932-be0f-5cab-97b8-fe99fee0bee9"))
 	(label "CV"
-		(at 30.48 335.28 90)
+		(at 30.48 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "5450f2e5-ecee-5e49-9094-e52deb7d6a4e")
 	)
-	(wire (pts (xy 55.88 337.82) (xy 55.88 335.28)) (stroke (width 0) (type default)) (uuid "c9043926-f0fb-5da0-b9a1-9c4169c02e5b"))
+	(wire (pts (xy 55.88 304.8) (xy 55.88 302.26)) (stroke (width 0) (type default)) (uuid "c9043926-f0fb-5da0-b9a1-9c4169c02e5b"))
 	(label "CV_ADJ"
-		(at 55.88 335.28 90)
+		(at 55.88 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "46272a48-0a48-5e4d-a933-3b2926723e6a")
 	)
-	(wire (pts (xy 81.28 337.82) (xy 81.28 335.28)) (stroke (width 0) (type default)) (uuid "5f6f637d-f070-5637-b532-51aa8cf74d57"))
+	(wire (pts (xy 81.28 304.8) (xy 81.28 302.26)) (stroke (width 0) (type default)) (uuid "5f6f637d-f070-5637-b532-51aa8cf74d57"))
 	(label "IN+"
-		(at 81.28 335.28 90)
+		(at 81.28 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "cbd660b4-c188-52dd-ae9d-58c03cf242e3")
 	)
-	(wire (pts (xy 106.68 337.82) (xy 106.68 335.28)) (stroke (width 0) (type default)) (uuid "7470fba1-3e32-5f95-a6ab-bb36aa78ecb6"))
+	(wire (pts (xy 106.68 304.8) (xy 106.68 302.26)) (stroke (width 0) (type default)) (uuid "7470fba1-3e32-5f95-a6ab-bb36aa78ecb6"))
 	(label "IN-"
-		(at 106.68 335.28 90)
+		(at 106.68 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "d3973f71-6a3a-52a8-9f81-bcd2fe8a5b4b")
 	)
-	(wire (pts (xy 132.08 337.82) (xy 132.08 335.28)) (stroke (width 0) (type default)) (uuid "e144ef71-33bb-51df-ae15-164ca4af8cb0"))
+	(wire (pts (xy 132.08 304.8) (xy 132.08 302.26)) (stroke (width 0) (type default)) (uuid "e144ef71-33bb-51df-ae15-164ca4af8cb0"))
 	(label "BIAS_OUT"
-		(at 132.08 335.28 90)
+		(at 132.08 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "791e7078-41c6-50f1-9073-cf816db64827")
 	)
-	(wire (pts (xy 157.48 337.82) (xy 157.48 335.28)) (stroke (width 0) (type default)) (uuid "59f0965e-aa65-5076-81e9-991ddc2c0063"))
+	(wire (pts (xy 157.48 304.8) (xy 157.48 302.26)) (stroke (width 0) (type default)) (uuid "59f0965e-aa65-5076-81e9-991ddc2c0063"))
 	(label "BIAS_IN"
-		(at 157.48 335.28 90)
+		(at 157.48 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "80e02140-5b34-530c-b02a-620077b31d15")
 	)
-	(wire (pts (xy 182.88 337.82) (xy 182.88 335.28)) (stroke (width 0) (type default)) (uuid "0574e2f5-7672-5e9d-8ee0-1dc7509a7ce4"))
+	(wire (pts (xy 182.88 304.8) (xy 182.88 302.26)) (stroke (width 0) (type default)) (uuid "0574e2f5-7672-5e9d-8ee0-1dc7509a7ce4"))
 	(label "I_OUT"
-		(at 182.88 335.28 90)
+		(at 182.88 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "189c7b7a-7866-55e5-a391-9698d2c9d41a")
 	)
-	(wire (pts (xy 208.28 337.82) (xy 208.28 335.28)) (stroke (width 0) (type default)) (uuid "4f464e61-2db3-553b-9ab2-4d5630abc137"))
+	(wire (pts (xy 208.28 304.8) (xy 208.28 302.26)) (stroke (width 0) (type default)) (uuid "4f464e61-2db3-553b-9ab2-4d5630abc137"))
 	(label "REF+"
-		(at 208.28 335.28 90)
+		(at 208.28 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "b6a109ca-543a-5867-b5da-906f337669da")
 	)
-	(wire (pts (xy 233.68 337.82) (xy 233.68 335.28)) (stroke (width 0) (type default)) (uuid "85dbbbc1-52cb-5ab4-80c0-a8a09155052c"))
+	(wire (pts (xy 233.68 304.8) (xy 233.68 302.26)) (stroke (width 0) (type default)) (uuid "85dbbbc1-52cb-5ab4-80c0-a8a09155052c"))
 	(label "REF-"
-		(at 233.68 335.28 90)
+		(at 233.68 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "b57e5d0a-e9e2-5e0f-97a6-1b262a0bdb73")
 	)
-	(wire (pts (xy 259.08 337.82) (xy 259.08 335.28)) (stroke (width 0) (type default)) (uuid "3d665e65-4fb4-5a5c-a4d4-2b0888f9f018"))
+	(wire (pts (xy 259.08 304.8) (xy 259.08 302.26)) (stroke (width 0) (type default)) (uuid "3d665e65-4fb4-5a5c-a4d4-2b0888f9f018"))
 	(label "SRV_OUT"
-		(at 259.08 335.28 90)
+		(at 259.08 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "e1ebe02c-a4e8-5fb2-89a0-fc655f6acc67")
 	)
-	(wire (pts (xy 284.48 337.82) (xy 284.48 335.28)) (stroke (width 0) (type default)) (uuid "d96970df-8bb9-5d80-80fd-a88d45031a81"))
+	(wire (pts (xy 284.48 304.8) (xy 284.48 302.26)) (stroke (width 0) (type default)) (uuid "d96970df-8bb9-5d80-80fd-a88d45031a81"))
 	(label "AUDIO_OUT"
-		(at 284.48 335.28 90)
+		(at 284.48 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "c055815a-7a0d-50fe-94ae-917086294002")
 	)
-	(wire (pts (xy 309.88 337.82) (xy 309.88 335.28)) (stroke (width 0) (type default)) (uuid "bfb94fdf-4a0f-5db7-b518-aa45536deb39"))
+	(wire (pts (xy 309.88 304.8) (xy 309.88 302.26)) (stroke (width 0) (type default)) (uuid "bfb94fdf-4a0f-5db7-b518-aa45536deb39"))
 	(label "P15_B"
-		(at 309.88 335.28 90)
+		(at 309.88 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "1fc60205-7756-58c7-92c8-7d93dac30665")
 	)
-	(wire (pts (xy 335.28 337.82) (xy 335.28 335.28)) (stroke (width 0) (type default)) (uuid "3c817da0-cf73-5c44-ab0f-e2a788dafe0f"))
+	(wire (pts (xy 335.28 304.8) (xy 335.28 302.26)) (stroke (width 0) (type default)) (uuid "3c817da0-cf73-5c44-ab0f-e2a788dafe0f"))
 	(label "+15V"
-		(at 335.28 335.28 90)
+		(at 335.28 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "70af656c-83e1-5a9a-8ee0-6260b4d9363b")
 	)
-	(wire (pts (xy 360.68 337.82) (xy 360.68 335.28)) (stroke (width 0) (type default)) (uuid "8787d750-6b76-50ad-9232-c1918b0bbb01"))
+	(wire (pts (xy 360.68 304.8) (xy 360.68 302.26)) (stroke (width 0) (type default)) (uuid "8787d750-6b76-50ad-9232-c1918b0bbb01"))
 	(label "N15_B"
-		(at 360.68 335.28 90)
+		(at 360.68 302.26 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "34a695f3-cf83-5e7b-8f42-5e434d8619b5")
 	)
-	(wire (pts (xy 30.48 370.84) (xy 30.48 368.3)) (stroke (width 0) (type default)) (uuid "199058d8-751d-5fd6-be73-ab1e5fbed20c"))
+	(wire (pts (xy 30.48 337.82) (xy 30.48 335.28)) (stroke (width 0) (type default)) (uuid "199058d8-751d-5fd6-be73-ab1e5fbed20c"))
 	(label "-15V"
-		(at 30.48 368.3 90)
+		(at 30.48 335.28 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "e183f7c4-dd7c-5782-b5c8-1dcdcc23fce6")
 	)
-	(wire (pts (xy 55.88 370.84) (xy 55.88 368.3)) (stroke (width 0) (type default)) (uuid "ad390013-520f-56a6-a2c0-e3aade572fb0"))
+	(wire (pts (xy 55.88 337.82) (xy 55.88 335.28)) (stroke (width 0) (type default)) (uuid "ad390013-520f-56a6-a2c0-e3aade572fb0"))
 	(label "GND"
-		(at 55.88 368.3 90)
+		(at 55.88 335.28 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "1cf6a403-91b6-544b-b032-d5f2912aa2b3")
 	)
-	(wire (pts (xy 81.28 370.84) (xy 81.28 368.3)) (stroke (width 0) (type default)) (uuid "80bbeae9-1a42-52e7-bae2-cc5b1b6c4acc"))
+	(wire (pts (xy 81.28 337.82) (xy 81.28 335.28)) (stroke (width 0) (type default)) (uuid "80bbeae9-1a42-52e7-bae2-cc5b1b6c4acc"))
 	(label "GND"
-		(at 81.28 368.3 90)
+		(at 81.28 335.28 90)
 		(effects (font (size 1.27 1.27)) (justify right bottom))
 		(uuid "b837d8c2-7bbe-5252-9409-478ede13bdeb")
 	)
@@ -3807,20 +3729,15 @@
 		(effects (font (size 2 2) (bold yes)) (justify left bottom))
 		(uuid "5ce01f94-0536-5967-8561-dd721a741e55")
 	)
-	(text "Distortion null"
+	(text "Signal input"
 		(at 17.78 248.92 0)
 		(effects (font (size 2 2) (bold yes)) (justify left bottom))
 		(uuid "0edbf29d-7dd8-5b93-be3c-32c078b756f1")
 	)
-	(text "Signal input"
+	(text "Test loops"
 		(at 17.78 281.94 0)
 		(effects (font (size 2 2) (bold yes)) (justify left bottom))
 		(uuid "31382c95-6251-51f3-94db-958987bd9316")
-	)
-	(text "Test loops"
-		(at 17.78 314.96 0)
-		(effects (font (size 2 2) (bold yes)) (justify left bottom))
-		(uuid "02d526ea-cc20-5ad3-b35a-a11d78ccbb25")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
@@ -5932,7 +5849,7 @@
 		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TR16") (unit 1))))
 	)
 	(symbol
-		(lib_id "Device:C")
+		(lib_id "Connector_Generic:Conn_01x02")
 		(at 30.48 271.78 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5940,16 +5857,16 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8aeec860-bda7-5be2-976c-3a5b172eebf1")
-		(property "Reference" "TC12"
+		(uuid "c322e23b-97b9-512a-9a54-6104bbad182e")
+		(property "Reference" "TJ6"
 			(at 30.48 262.89 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100u BP"
+		(property "Value" "IN"
 			(at 30.48 280.67 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 30.48 271.78 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5962,12 +5879,12 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "7a5b544b-7d69-5c14-a62b-be28c9019a70")
+			(uuid "222427fa-d915-56bc-beb3-747b67da438c")
 		)
 		(pin "2"
-			(uuid "8348fdc0-3f34-510f-a4dd-f0823f4dc2ca")
+			(uuid "b7a952fd-856e-5896-b7ea-7884dbdb076d")
 		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TC12") (unit 1))))
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TJ6") (unit 1))))
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5978,12 +5895,12 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1132525b-9b11-5c34-bbe5-e93f06f24be7")
-		(property "Reference" "TR17"
+		(uuid "909cf596-00f1-5c28-86c6-3224d976d790")
+		(property "Reference" "TR21"
 			(at 55.88 262.89 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10k"
+		(property "Value" "3k"
 			(at 55.88 280.67 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6000,12 +5917,12 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "a5dcfdcb-f276-573d-b053-08958d122675")
+			(uuid "98b26173-75a5-5d0c-af6e-e5d3aa25066a")
 		)
 		(pin "2"
-			(uuid "aac9a116-81dd-59a6-be25-c02665305fb9")
+			(uuid "799a78d4-ca58-544b-8b72-ed5558936489")
 		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TR17") (unit 1))))
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TR21") (unit 1))))
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -6016,12 +5933,12 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9c77277a-70ef-5a53-a7d1-7b850114357e")
-		(property "Reference" "TR18"
+		(uuid "75c82003-73f9-5406-96d7-f6fcb184162e")
+		(property "Reference" "TR22"
 			(at 81.28 262.89 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "22k"
+		(property "Value" "3k"
 			(at 81.28 280.67 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6038,237 +5955,6 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "75aea8f5-40a4-56cd-a353-929cd3095742")
-		)
-		(pin "2"
-			(uuid "64a5bfb6-9499-54e5-9ef1-1faf437bb796")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TR18") (unit 1))))
-	)
-	(symbol
-		(lib_id "Device:R_Potentiometer_Trim")
-		(at 106.68 271.78 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d06db46a-63fc-59b7-b192-29e6179ee7d4")
-		(property "Reference" "TRV3"
-			(at 106.68 262.89 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "10k"
-			(at 106.68 280.67 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"
-			(at 106.68 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 106.68 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 106.68 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "64f4f20e-e745-56b5-87c8-dd38e16d1f28")
-		)
-		(pin "2"
-			(uuid "d3bdce7a-ab57-54ac-ad3a-0b8f1cd4d82c")
-		)
-		(pin "3"
-			(uuid "33c3a419-7902-5bb4-b06a-648f9ef71b0f")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TRV3") (unit 1))))
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 132.08 271.78 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e399cf5b-c340-594a-a2f6-9d3ea537d815")
-		(property "Reference" "TR19"
-			(at 132.08 262.89 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "680R"
-			(at 132.08 280.67 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-			(at 132.08 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 132.08 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 132.08 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "75fc7bce-5350-503c-be24-9261126ed2fe")
-		)
-		(pin "2"
-			(uuid "d7d42860-6cfc-5995-a3a9-3b9c5d327f14")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TR19") (unit 1))))
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 157.48 271.78 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "65e81860-0066-5a53-ad99-6fd68b8b853c")
-		(property "Reference" "TR20"
-			(at 157.48 262.89 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "100k"
-			(at 157.48 280.67 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-			(at 157.48 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 157.48 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 157.48 271.78 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "d71a7bf3-b84e-5930-a4ff-2ec6a95a1bf9")
-		)
-		(pin "2"
-			(uuid "9fb7ce8e-03ed-5795-af14-a2915cce348e")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TR20") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector_Generic:Conn_01x02")
-		(at 30.48 304.8 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c322e23b-97b9-512a-9a54-6104bbad182e")
-		(property "Reference" "TJ6"
-			(at 30.48 295.91 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "IN"
-			(at 30.48 313.69 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
-			(at 30.48 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 30.48 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 30.48 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "222427fa-d915-56bc-beb3-747b67da438c")
-		)
-		(pin "2"
-			(uuid "b7a952fd-856e-5896-b7ea-7884dbdb076d")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TJ6") (unit 1))))
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 55.88 304.8 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "909cf596-00f1-5c28-86c6-3224d976d790")
-		(property "Reference" "TR21"
-			(at 55.88 295.91 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "3k"
-			(at 55.88 313.69 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-			(at 55.88 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 55.88 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 55.88 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "98b26173-75a5-5d0c-af6e-e5d3aa25066a")
-		)
-		(pin "2"
-			(uuid "799a78d4-ca58-544b-8b72-ed5558936489")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TR21") (unit 1))))
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 81.28 304.8 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "75c82003-73f9-5406-96d7-f6fcb184162e")
-		(property "Reference" "TR22"
-			(at 81.28 295.91 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "3k"
-			(at 81.28 313.69 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-			(at 81.28 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 81.28 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 81.28 304.8 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
 			(uuid "9d9d1d17-0e00-5fbc-b437-1f6e97b0116c")
 		)
 		(pin "2"
@@ -6278,7 +5964,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
-		(at 106.68 304.8 0)
+		(at 106.68 271.78 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6287,23 +5973,23 @@
 		(dnp no)
 		(uuid "20813b46-8d2e-5105-98c1-c6034dece14d")
 		(property "Reference" "TJP5"
-			(at 106.68 295.91 0)
+			(at 106.68 262.89 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "JP_P3"
-			(at 106.68 313.69 0)
+			(at 106.68 280.67 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-			(at 106.68 304.8 0)
+			(at 106.68 271.78 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 106.68 304.8 0)
+			(at 106.68 271.78 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Description" ""
-			(at 106.68 304.8 0)
+			(at 106.68 271.78 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
@@ -6319,7 +6005,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 132.08 304.8 0)
+		(at 132.08 271.78 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6328,23 +6014,23 @@
 		(dnp no)
 		(uuid "819f6ce8-67e8-58ca-b785-4035ac35fe9c")
 		(property "Reference" "TJ7"
-			(at 132.08 295.91 0)
+			(at 132.08 262.89 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "IN+"
-			(at 132.08 313.69 0)
+			(at 132.08 280.67 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
-			(at 132.08 304.8 0)
+			(at 132.08 271.78 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 132.08 304.8 0)
+			(at 132.08 271.78 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Description" ""
-			(at 132.08 304.8 0)
+			(at 132.08 271.78 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
@@ -6357,7 +6043,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 30.48 337.82 0)
+		(at 30.48 304.8 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6366,10 +6052,500 @@
 		(dnp no)
 		(uuid "bee75946-676f-5a6c-9948-51a1e2c7e73c")
 		(property "Reference" "TTP1"
-			(at 30.48 328.93 0)
+			(at 30.48 295.91 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "CV"
+			(at 30.48 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 30.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 30.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 30.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "d93aa787-6eb2-5016-8b58-d4742327f478")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP1") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 55.88 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "94b33eb3-ba11-5fc5-8fef-1490da159c33")
+		(property "Reference" "TTP2"
+			(at 55.88 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "CV_ADJ"
+			(at 55.88 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 55.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 55.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 55.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "bdb77257-9903-5454-bd94-77d90b261dbc")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP2") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 81.28 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f32bb0da-455c-5bbf-8b0e-4fc66c2965be")
+		(property "Reference" "TTP3"
+			(at 81.28 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "IN+"
+			(at 81.28 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 81.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 81.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 81.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "d93f731a-a262-5024-832b-28e0c464b00d")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP3") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 106.68 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4e98ceb6-f483-5fa3-96bd-559aee9e78b7")
+		(property "Reference" "TTP4"
+			(at 106.68 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "IN-"
+			(at 106.68 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 106.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 106.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 106.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "906b973f-182d-5ad6-a949-69ad8d24dd05")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP4") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 132.08 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "72f7e236-4ff2-5a73-a70e-68e2a917d7b5")
+		(property "Reference" "TTP5"
+			(at 132.08 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "BIAS_OUT"
+			(at 132.08 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 132.08 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 132.08 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 132.08 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "e4a166f2-5935-569a-8f3d-0e0b9556fda5")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP5") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 157.48 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "344319e2-862c-5e38-909a-a93eb83cd092")
+		(property "Reference" "TTP6"
+			(at 157.48 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "BIAS_IN"
+			(at 157.48 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 157.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 157.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 157.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "daa43f28-5d0e-5f4c-98b2-916911f33043")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP6") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 182.88 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ded71d75-3433-5006-8367-0cd4aba1f72e")
+		(property "Reference" "TTP7"
+			(at 182.88 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "I_OUT"
+			(at 182.88 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 182.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 182.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 182.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "3de711a3-c17d-5ed5-adcd-964d6e7d762f")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP7") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 208.28 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "35b5825e-2001-5ac1-b794-bf60f505bab7")
+		(property "Reference" "TTP8"
+			(at 208.28 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "REF+"
+			(at 208.28 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 208.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 208.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 208.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "1c337069-5122-5d5b-a198-78bd24f5cb5f")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP8") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 233.68 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0b596c6b-b321-5ecf-977a-b919ceec2e38")
+		(property "Reference" "TTP9"
+			(at 233.68 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "REF-"
+			(at 233.68 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 233.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 233.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 233.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "4ef9333d-f094-5e26-9ddd-5806a0e46b0c")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP9") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 259.08 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2d0ad1e0-445c-5fae-8131-ca004f271643")
+		(property "Reference" "TTP10"
+			(at 259.08 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "SRV_OUT"
+			(at 259.08 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 259.08 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 259.08 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 259.08 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "9b3e8277-a3ba-56cc-90ec-3bba6b2410d2")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP10") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 284.48 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f7247b86-72ea-569d-a92d-3055e1d741cf")
+		(property "Reference" "TTP11"
+			(at 284.48 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "AUDIO_OUT"
+			(at 284.48 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 284.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 284.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 284.48 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "9abedb6b-cb2a-5f13-8651-204cf756ec9f")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP11") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 309.88 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3b234fc1-d5f8-51a6-a42a-3b5b857f5c84")
+		(property "Reference" "TTP12"
+			(at 309.88 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "P15_B"
+			(at 309.88 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 309.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 309.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 309.88 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "68ebffc6-f7e1-5e96-914e-71624bec5563")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP12") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 335.28 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ab692e93-e9fa-57b8-9503-60c08fe25841")
+		(property "Reference" "TTP13"
+			(at 335.28 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "+15V"
+			(at 335.28 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 335.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 335.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 335.28 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "2d664157-4233-5c75-936f-e41bca9cd5ea")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP13") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 360.68 304.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "272e0fd4-4e90-5f40-8d5d-3f8f53dbec45")
+		(property "Reference" "TTP14"
+			(at 360.68 295.91 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "N15_B"
+			(at 360.68 313.69 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+			(at 360.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 360.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" ""
+			(at 360.68 304.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1"
+			(uuid "b5b6b44f-4894-5f54-8ee9-847faad9700e")
+		)
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP14") (unit 1))))
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 30.48 337.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "eb56408d-d81c-5669-9e8c-21f4486830a0")
+		(property "Reference" "TTP15"
+			(at 30.48 328.93 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "-15V"
 			(at 30.48 346.71 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6386,9 +6562,9 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "d93aa787-6eb2-5016-8b58-d4742327f478")
+			(uuid "9b81f574-8cf6-50f1-aa22-112f1fa5ce8b")
 		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP1") (unit 1))))
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP15") (unit 1))))
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -6399,12 +6575,12 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "94b33eb3-ba11-5fc5-8fef-1490da159c33")
-		(property "Reference" "TTP2"
+		(uuid "0963654f-fa02-5b21-adaf-038c120bc365")
+		(property "Reference" "TTP16"
 			(at 55.88 328.93 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "CV_ADJ"
+		(property "Value" "GND"
 			(at 55.88 346.71 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6421,9 +6597,9 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "bdb77257-9903-5454-bd94-77d90b261dbc")
+			(uuid "3fe4b134-2eed-560a-afae-4f0342a70c9d")
 		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP2") (unit 1))))
+		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP16") (unit 1))))
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -6434,12 +6610,12 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f32bb0da-455c-5bbf-8b0e-4fc66c2965be")
-		(property "Reference" "TTP3"
+		(uuid "ea23f453-f930-547e-b092-9e55aa799586")
+		(property "Reference" "TTP17"
 			(at 81.28 328.93 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "IN+"
+		(property "Value" "GND"
 			(at 81.28 346.71 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6453,496 +6629,6 @@
 		)
 		(property "Description" ""
 			(at 81.28 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "d93f731a-a262-5024-832b-28e0c464b00d")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP3") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 106.68 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "4e98ceb6-f483-5fa3-96bd-559aee9e78b7")
-		(property "Reference" "TTP4"
-			(at 106.68 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "IN-"
-			(at 106.68 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 106.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 106.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 106.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "906b973f-182d-5ad6-a949-69ad8d24dd05")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP4") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 132.08 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "72f7e236-4ff2-5a73-a70e-68e2a917d7b5")
-		(property "Reference" "TTP5"
-			(at 132.08 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "BIAS_OUT"
-			(at 132.08 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 132.08 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 132.08 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 132.08 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "e4a166f2-5935-569a-8f3d-0e0b9556fda5")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP5") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 157.48 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "344319e2-862c-5e38-909a-a93eb83cd092")
-		(property "Reference" "TTP6"
-			(at 157.48 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "BIAS_IN"
-			(at 157.48 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 157.48 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 157.48 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 157.48 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "daa43f28-5d0e-5f4c-98b2-916911f33043")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP6") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 182.88 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ded71d75-3433-5006-8367-0cd4aba1f72e")
-		(property "Reference" "TTP7"
-			(at 182.88 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "I_OUT"
-			(at 182.88 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 182.88 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 182.88 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 182.88 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "3de711a3-c17d-5ed5-adcd-964d6e7d762f")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP7") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 208.28 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "35b5825e-2001-5ac1-b794-bf60f505bab7")
-		(property "Reference" "TTP8"
-			(at 208.28 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "REF+"
-			(at 208.28 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 208.28 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 208.28 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 208.28 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "1c337069-5122-5d5b-a198-78bd24f5cb5f")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP8") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 233.68 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0b596c6b-b321-5ecf-977a-b919ceec2e38")
-		(property "Reference" "TTP9"
-			(at 233.68 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "REF-"
-			(at 233.68 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 233.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 233.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 233.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "4ef9333d-f094-5e26-9ddd-5806a0e46b0c")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP9") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 259.08 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "2d0ad1e0-445c-5fae-8131-ca004f271643")
-		(property "Reference" "TTP10"
-			(at 259.08 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "SRV_OUT"
-			(at 259.08 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 259.08 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 259.08 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 259.08 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "9b3e8277-a3ba-56cc-90ec-3bba6b2410d2")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP10") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 284.48 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f7247b86-72ea-569d-a92d-3055e1d741cf")
-		(property "Reference" "TTP11"
-			(at 284.48 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "AUDIO_OUT"
-			(at 284.48 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 284.48 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 284.48 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 284.48 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "9abedb6b-cb2a-5f13-8651-204cf756ec9f")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP11") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 309.88 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "3b234fc1-d5f8-51a6-a42a-3b5b857f5c84")
-		(property "Reference" "TTP12"
-			(at 309.88 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "P15_B"
-			(at 309.88 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 309.88 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 309.88 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 309.88 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "68ebffc6-f7e1-5e96-914e-71624bec5563")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP12") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 335.28 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ab692e93-e9fa-57b8-9503-60c08fe25841")
-		(property "Reference" "TTP13"
-			(at 335.28 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "+15V"
-			(at 335.28 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 335.28 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 335.28 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 335.28 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "2d664157-4233-5c75-936f-e41bca9cd5ea")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP13") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 360.68 337.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "272e0fd4-4e90-5f40-8d5d-3f8f53dbec45")
-		(property "Reference" "TTP14"
-			(at 360.68 328.93 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "N15_B"
-			(at 360.68 346.71 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 360.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 360.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 360.68 337.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "b5b6b44f-4894-5f54-8ee9-847faad9700e")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP14") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 30.48 370.84 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "eb56408d-d81c-5669-9e8c-21f4486830a0")
-		(property "Reference" "TTP15"
-			(at 30.48 361.95 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "-15V"
-			(at 30.48 379.73 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 30.48 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 30.48 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 30.48 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "9b81f574-8cf6-50f1-aa22-112f1fa5ce8b")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP15") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 55.88 370.84 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0963654f-fa02-5b21-adaf-038c120bc365")
-		(property "Reference" "TTP16"
-			(at 55.88 361.95 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "GND"
-			(at 55.88 379.73 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 55.88 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 55.88 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 55.88 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1"
-			(uuid "3fe4b134-2eed-560a-afae-4f0342a70c9d")
-		)
-		(instances (project "studer-vca-testbed" (path "/56afbc0f-645a-5f36-871e-7097ebed8847" (reference "TTP16") (unit 1))))
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 81.28 370.84 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ea23f453-f930-547e-b092-9e55aa799586")
-		(property "Reference" "TTP17"
-			(at 81.28 361.95 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "GND"
-			(at 81.28 379.73 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-			(at 81.28 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 81.28 370.84 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" ""
-			(at 81.28 370.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"

@@ -8,16 +8,26 @@ Companion documents: [`../README.md`](../README.md) is the module — pin map, b
 external-circuit tables this plan is built from. [`../etofab.md`](../etofab.md) is the
 design-to-fab procedure. [`../state.md`](../state.md) is where the whole project stands.
 
-Decisions taken up front, so they are not re-opened by accident: **one socket**, **the
-distortion-null trim fitted**, **screw terminals**, **through-hole, hand-built, two layers**. The
-reasoning for each is below.
+Decisions taken up front, so they are not re-opened by accident: **one socket**, **the module
+alone — no part of the parent limiter's sidechain**, **screw terminals**, **through-hole,
+hand-built, two layers**. The reasoning for each is below.
+
+> **Revised 2026-09-24: the distortion-null network is gone.** The 2026-09-22 revision below read
+> the parent's C208/R227/R228/R232 as a passive network feeding output audio straight into pin 1.
+> At 400 dpi it is the limiter's own level detector: C208 couples the output into the D202/D203
+> rectifiers, the R227/R228 junction is a detector node, C209 is the detector's timing cap, and
+> pin 1 is driven by IC202.1 through D208 and R245 — no passive CV bus (README, *Distortion trim
+> (R232)*). Reproducing that means building a limiter sidechain onto the fixture. The testbed's
+> job is to compare modules — old and new — under one sane, repeatable configuration, so it
+> tests the module alone and the six null parts (`TC12`, `TR17`–`TR20`, `TRV3`) were removed.
 
 > **Revised 2026-09-22, after reading the parent schematic.** The first draft of this plan put an
 > inverting summing amp and a unity inverter ahead of pin 1, on the strength of a README note that
 > said a 500-series design "typically" uses one. The parent has no such thing: pin 1 sits on a
 > **passive high-impedance CV bus** and the null network injects into it through two 10 k
 > resistors. The amp is gone, the CV drive impedance is what now matters, and the README table has
-> been corrected.
+> been corrected. *(Superseded 2026-09-24, see above: the bus is not passive and the network is
+> the parent's sidechain.)*
 
 ## What it is
 
@@ -65,12 +75,11 @@ IN(term) ─3k─ pin4 ─┐                      pin17 ─┬─ NE5532 I-to-V
        pin3 ─3k─ GND│  [DUT]                      │  R216 3k3 ∥150p │
                     │  pin5 ─ servo ─ pin6        └─────────────────┘
                                                                     │
-     10k pot across 18/19 ─ CV buf ─10k─┬─ pin 1        C208 100µ ──┘
-                                         │  (internal 10k)      │
-                                    10k ─┴─ 150n               R227 10k
-                                    GND    GND                  │
-                          R232 wiper ─ R228 10k ────────────────┘
-                     (pin19 ─ R231 22k ─ R232 10k ─ R233 680 ─ GND)
+     10k pot across 18/19 ─ CV buf ─10k─┬─ pin 1
+                                         │  (internal 10k)
+                                    10k ─┴─ 150n
+                                    GND    GND
+     100k pot across 18/19 ─ 330k ─ pin 2 (CV ADJ, the 0 dB calibration)
 ```
 
 ### Bias servo (pins 5 → 6)
@@ -99,30 +108,27 @@ table and the 9.6 dB/V slope are written in.
 
 A 10 k multiturn pot straight across pins 18/19, wiper into a TL072 section B buffer, buffer
 output through **10 k** into pin 1. No end resistors on the pot: the ±9.92 V references span the
-pot, the 10 k series and the 10 k pulldown halve it, and pin 1 lands at ±3.9 V (simulated; the
-module's own internal 10 k takes the rest) — about 0.3 V per
-turn on a 25-turn Bourns 3296W, which is the whole useful CV range at a resolution a panel 10-turn
-would not beat. All three pots are the same 3296W part, so the fixture has one pot to stock.
+pot, the 10 k series and the 10 k pulldown halve it, and pin 1 spans ±4.9 V (simulated) — about
+0.2 V at pin 1 per turn on a 25-turn Bourns 3296W, which is the whole useful CV range at a
+resolution a panel 10-turn would not beat. Both pots are the same 3296W family, so the fixture has
+one pot type to stock.
 
-**The series resistor is 10 k and not 1 k on purpose.** It sets the CV node impedance to
-10 k ∥ 10 k = 5 k, which is the same order as the parent's passive bus (dominated by its R226 5k1
-branch and the module's own internal 10 k). The null network injects through 10 k + 10 k, so its
-authority depends entirely on that node being high-impedance — drive pin 1 from a stiff 1 k source
-and the trim does nothing.
+**The series resistor is 10 k by default.** The parent drives pin 1 through R245, also 10 k, so
+the module sees the same source impedance it sees in the Dual Limiter, and the 150 n filter below
+gets a 5 k node to work against.
 
-`JP_CVR` selects **10 k** (parent-like; the null trim works) or **1 k** (bench parity with sessions
-1–6, where the trim has almost no authority). Two modes, both legitimate, and it is worth knowing
-which one is in the socket.
+`JP_CVR` selects **10 k** (parent-like source impedance) or **1 k** (bench parity with sessions
+1–6). Record which one was fitted with every measurement.
 
 `JP_CV` selects the buffer or the external CV terminal as the source. External-direct through
 `JP_CVR` at 1 k is the sessions 1–6 topology exactly, so old data stays comparable whenever it
 needs to be.
 
-At pin 1, a jumper-selected capacitor to ground: **150 n** (the parent's C209), 1 µ, or open. The
-parent's own value is not a gentle filter — at 1 kHz 150 n is about 1 k against a 5 k node, so it
-shunts most of the injected audio copy as well. That is the parent's design and the default; the
-open position exists for measuring what it costs. Either way this is the answer to bench session
-4's finding that the CV supply's 2.94 mVrms of residual AC modulates gain at −50 dBc.
+At pin 1, a jumper-selected capacitor to ground: **150 n**, 1 µ, or open. It is a CV ripple
+filter, answering bench session 4's finding that the CV supply's 2.94 mVrms of residual AC
+modulates gain at −50 dBc: 150 n against the 5 k node is a 210 Hz corner. (It was once labelled
+the parent's C209. It is not — C209 is the parent detector's timing cap.) The open position exists
+for measuring what the filter buys.
 
 **The 10 k pulldown at pin 1 is hardwired, with no jumper to remove it.** Pin 1 left floating drove
 the output to 12.9 V and clipped the I-to-V converter against its rails. It also forms the divider
@@ -135,33 +141,14 @@ the same convention bench session 4 onward uses with a DMM.
 references drive it; no external precision regulator is needed, and the ~92 µA load does not pull
 them out of regulation. Set to mechanical centre for first power-up.
 
-### Distortion null trim
+### No distortion null
 
-Read off the parent directly (`../studer_component_1.915.700_info.pdf`, page 3, VCA 2 section) and
-built exactly as drawn, in the parent's own designators:
-
-- I-to-V output → `C208` **100 µ** → `R227` 10 k → CV node.
-- `R232` wiper → `R228` **100 k** → the same node. The parent uses 10 k; simulation
-  (`tools/sim_testbed.py`) showed that value puts a third 10 k on the CV node from the wiper's low
-  impedance, which drops the CV divider to 0.373, leaves the pot's centre at −0.43 V instead of 0,
-  and gives the trim 653 mV of span at pin 1 — 6.3 dB of gain, so trimming distortion moves the
-  level it is measured at. At 100 k the divider is 0.477, the centre is −0.077 V and the span is
-  132 mV, about 1.3 dB. The audio feedforward through `R227`/`C208` is untouched.
-- `R232` 10 k multiturn, with `R231` 22 k from pin 19 to end A and `R233` 680 R from end B to
-  ground — so the wiper delivers a small negative DC.
-
-`C208` is specified 100 µ 16 V electrolytic in the parent and sits with ~0 V DC on both terminals;
-use a **bipolar** 100 µ here, since a fixture should not carry a polarised part across a node that
-never develops a polarity.
-
-So the trim is a *DC symmetry adjustment* while `R227` sets a *fixed* audio feedforward — not, as
-the earlier README table implied, a scaling of the injected copy. That also explains why it needs
-per-unit calibration: log-core matching varies between modules and over time. `R232` stays a
-service-accessible multiturn, never a fixed divider. Calibrate with a clean 1 kHz tone at about
-0 dBu out, CV set for ~10 dB of gain reduction, adjusting for minimum second harmonic.
-
-Fitted rather than left as unstuffed footprints, because the bench THD figures (0.025–0.033 % at
-unity) are untrimmed and the parent's trim is worth roughly an order of magnitude.
+The parent's R232 "distortion trim" belongs to its sidechain detector (see the 2026-09-24 note at
+the top and README, *Distortion trim (R232)*), so it has no place on a module fixture. Distortion
+is measured with the module on its own: CV ADJ set for 0 dB at CV 0 V, then THD and the
+harmonic breakdown compared between modules at the same CV, level and jumper settings.
+`tools/harmonics.py` gives the simulated reference for that comparison, for the original and the
+SMD build.
 
 ### Signal input
 
@@ -188,8 +175,8 @@ applied, and on this board that is a clip-on rather than a rework.
 | Jumper | Positions | Default |
 |---|---|---|
 | `JP_CV` | Onboard buffer / external terminal | Buffer |
-| `JP_CVR` | 10 k (parent-like, null active) / 1 k (bench parity) | 10 k |
-| `JP_CVF` | 150 n (parent C209) / 1 µ / open | 150 n |
+| `JP_CVR` | 10 k (parent-like source impedance) / 1 k (bench parity) | 10 k |
+| `JP_CVF` | 150 n / 1 µ / open (CV ripple filter) | 150 n |
 | `JP_P3` | GND direct / 3 k to GND / terminal (+IN) | 3 k to GND |
 | `JP_RF` | 3k3 / 3k0 (bench parity) | 3k3 |
 
@@ -199,10 +186,12 @@ Five screw terminals: PWR (3-way), IN, +IN, OUT, CV EXT.
 
 ## Build order
 
-1. ~~Confirm the null-network topology against the parent PDF, page 3.~~ **Done 2026-09-22** — it
-   is a passive bus, `C208` is 100 µ, and there is no summing amp. Plan and README both corrected.
+1. ~~Confirm the null-network topology against the parent PDF, page 3.~~ **Done 2026-09-22**,
+   **reversed 2026-09-24** — the network is the parent's sidechain detector, not a CV-bus null,
+   and it was removed from the fixture.
 2. ~~Schematic in the KiCad GUI, hand-drawn.~~ **Done 2026-09-22** — `tools/sch_gen.py` generates
-   `studer-vca-testbed.kicad_sch` from net tables: 78 parts, 82 symbols, 43 nets, byte-reproducible,
+   `studer-vca-testbed.kicad_sch` from net tables: 72 parts, 76 symbols, 39 nets (after the
+   2026-09-24 removal), byte-reproducible,
    ERC clean apart from the usual kicad-cli library-table warnings. The tables *are* the schematic —
    every pin names its net, the generator draws a stub and a label, and there are no drawn wires to
    drift out of step. It verifies itself by exporting a netlist with kicad-cli and comparing KiCad's
@@ -210,7 +199,8 @@ Five screw terminals: PWR (3-way), IN, +IN, OUT, CV EXT.
    `../etofab.md` §1 still holds — edit the tables, never the sheet.
 3. ~~Place and route by hand.~~ **Done 2026-09-22** — `tools/make_pcb.py` builds
    `studer-vca-testbed.kicad_pcb`: 120 × 100 mm (100 × 80 did not hold 57 packed parts), two
-   layers, GND pours both sides, 75 footprints, 42 nets routed by KiCadRoutingTools,
+   layers, GND pours both sides, 75 footprints (69 parts + 6 mounting holes after the 2026-09-24
+   removal), 39 nets routed by KiCadRoutingTools,
    **0 unconnected and 0 DRC violations**. `route_until_clean` is the gate: it re-routes from the
    placed board until an attempt scores 0 violations and 0 unconnected, and fails loudly rather
    than writing a board with DRC items. Placement is declarative: the parts whose position
@@ -219,7 +209,7 @@ Five screw terminals: PWR (3-way), IN, +IN, OUT, CV EXT.
    packed into their block's rectangle. Three placement checks are fatal: courtyard overlap, the
    1 mm edge margin, and the band the standing module covers.
 4. ~~Fab outputs.~~ **Done 2026-09-22** — `python3 tools/fab.py --project testbed` writes
-   `testbed/production/`: gerbers + drill (835 PTH, 6 NPTH), the zip, `render.png`,
+   `testbed/production/`: gerbers + drill (921 PTH, 6 NPTH, 2026-09-24), the zip, `render.png`,
    `bom_manual.csv` and `kit.csv` sized for 2 boards. Outline verified at 120.00 × 100.00 mm with
    the origin at bottom-left. No CPL and no JLC BOM: the board is through-hole and built by hand,
    and an empty assembly BOM beside a full manual one exists only to be uploaded by mistake.
@@ -238,6 +228,6 @@ summing amp dropped a whole package. The spare NE5532 section is parked as a gro
 rather than used to buffer the output: every extra active stage lands in the THD and noise figures,
 and the parent drives its output straight off the I-to-V converter.
 
-About 22 resistors, about 12 capacitors — including 10 µ and 1 µ film for the servo and a bipolar
-100 µ for `C208` — three Bourns 3296W multiturn pots (100 k for CV ADJ, 10 k for CV, 10 k for the null), two 6-way turned-pin sockets, five screw terminals, about 15 test loops, two Schottkys,
+About 18 resistors, about 11 capacitors — including 10 µ and 1 µ film for the servo — two Bourns
+3296W multiturn pots (100 k for CV ADJ, 10 k for CV), two 6-way turned-pin sockets, five screw terminals, about 15 test loops, two Schottkys,
 two PTCs, two LEDs, one 1N4148.
