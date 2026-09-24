@@ -15,10 +15,10 @@ module: it does not reproduce the TO-92 78L62 series regulator, and no deck here
 difference between `orig` and `smd` as original-vs-reproduction overstates it by that much.
 
   orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
-  smd   - SMD build as assigned: Q1/Q3 BC847B, Q2 BC857B (the core's bias replica, same die
-          family as the core - see README, *Core bias is a replica*), Q12/Q13 BC817-40,
-          BCM847BS/BCM857BS (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
-          TL072, R9 = 22M
+  smd   - SMD build as assigned: core pairs and the Q1/Q3 + Q2 bias replica on BCM56DS /
+          BCM53DS, Nexperia's own subcircuit models (README, *Core bias is a replica* and
+          *The core becomes BCM56DS*), Q12/Q13 BC817-40, NJM4580 (RC4559 macro-model, none
+          public), TL072, R9 = 22M. C3 is 1 nF in every build: it is on the schematic.
   opa   - smd build with U2 = OPA1642, everything else as drawn. Matches the
           TL072 build at every CV; see README.md, open question 4. Its op point must be
           read from a settled transient: ngspice cannot solve the DC operating
@@ -50,7 +50,12 @@ FETCH = {
     'rc4559.mod': f'{KSL}/Manufacturer/Texas%20Instruments/rc4559.mod',
     'tl072.mod': f'{KSL}/Manufacturer/Texas%20Instruments/tl072.mod',
     'opa1642.zip': 'https://www.ti.com/lit/zip/sbom627',
+    # Nexperia's own models of the matched pairs: subcircuits (split-area transistor, quasi-
+    # saturation resistor, B-C diode), so their instances are X lines - see SUBCKT
+    'BCM56DS.txt': 'https://assets.nexperia.com/documents/spice-model/BCM56DS.txt',
+    'BCM53DS.txt': 'https://assets.nexperia.com/documents/spice-model/BCM53DS.txt',
 }
+SUBCKT = {'BCM56DS', 'BCM53DS'}        # models that are .SUBCKT C B E, not .model
 # core rows (user, from the potted module): Q4/Q8 BC337, Q5/Q9 BC327, Q6/Q10 BC337, Q7/Q11 BC327
 ORIG_Q = {'Q1': 'BC337-40', 'Q2': 'BC327-40', 'Q3': 'BC337-40', 'Q4': 'BC337-40', 'Q5': 'BC327-40',
           'Q6': 'BC337-40', 'Q7': 'BC327-40', 'Q8': 'BC337-40', 'Q9': 'BC327-40', 'Q10': 'BC337-40',
@@ -59,8 +64,7 @@ BUILDS = {
     'orig': dict(q=lambda orig, val: ORIG_Q[orig],
                  opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='21.5M'),
     'smd': dict(q=lambda orig, val: {'BC817-40': 'BC817-40', 'BC807-40': 'BC807-40',
-                                     'BC847B': 'BC847B', 'BC857B': 'BC857B',
-                                     'BCM847BS': 'BC847B', 'BCM857BS': 'BC857B'}[val],
+                                     'BCM56DS': 'BCM56DS', 'BCM53DS': 'BCM53DS'}[val],
                 opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='22M'),
 }
 BUILDS['opa'] = dict(BUILDS['smd'], opamp={'U1': 'RC4559', 'U2': 'OPA164x', 'U3': 'RC4559'})
@@ -139,9 +143,12 @@ def module_deck(build):
             for p, (n, f) in P.items():
                 m = re.match(r'([CBE])(\d?)', f); units[m.group(2)][m.group(1)] = (n, p)
             for u, t in units.items():
+                if all(n.startswith('n_unconnected') for n, _p in t.values()):
+                    continue            # an unused half of a dual (Q2 unit B): nothing to simulate
                 orig = alias.get((ref, t['C'][1]), (ref, t['C'][1]))[0]
                 model = B['q'](orig, val)
-                L.append(f'Q{orig}_{ref}{u} {t["C"][0]} {t["B"][0]} {t["E"][0]} {model}')
+                x = 'X' if model in SUBCKT else ''
+                L.append(f'{x}Q{orig}_{ref}{u} {t["C"][0]} {t["B"][0]} {t["E"][0]} {model}')
         elif ref in ('U1', 'U2', 'U3'):
             m = B['opamp'][ref]; n = lambda p: P[p][0]
             L.append(f'X{ref}A {n("3")} {n("2")} {n("8")} {n("4")} {n("1")} {m}')
@@ -155,6 +162,8 @@ def module_deck(build):
 
 
 HEADER = f'''.include {MODELS}/bjt_used.lib
+.include {MODELS}/BCM56DS.txt
+.include {MODELS}/BCM53DS.txt
 .include {MODELS}/rc4559.mod
 .include {MODELS}/tl072.mod
 .include {MODELS}/OPA164x.LIB

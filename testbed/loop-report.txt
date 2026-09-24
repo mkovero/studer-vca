@@ -1,0 +1,54 @@
+U2B loop gain, Middlebrook double injection at U2B output (testbed/tools/loop_gain.py)
+Margins are for comparing builds: see the module docstring.
+
+smd build, C3 = as drawn
+  gain  Vin DC    T(1 kHz)   crossover    phase margin   gain margin
+   -20  +0.00     79.1 dB    0.74 MHz      35.3 deg     12.3 dB
+   -20  +3.46     80.7 dB    0.88 MHz      35.8 deg     12.1 dB
+   -20  -3.46     80.8 dB    0.87 MHz      35.8 deg     13.1 dB
+    +0  +0.00     72.6 dB    0.42 MHz      37.6 deg     17.4 dB
+    +0  +3.46     76.0 dB    0.58 MHz      43.7 deg     18.6 dB
+    +0  -3.46     76.1 dB    0.57 MHz      40.9 deg     19.7 dB
+   +10  +0.00     66.9 dB    0.27 MHz      35.2 deg     23.9 dB
+   +10  +3.46     69.6 dB    0.34 MHz      43.2 deg     26.8 dB
+   +10  -3.46     70.2 dB    0.35 MHz      40.7 deg     28.8 dB
+  worst phase margin 35.2 deg
+
+orig build, C3 = as drawn
+  gain  Vin DC    T(1 kHz)   crossover    phase margin   gain margin
+   -20  +0.00     78.8 dB    0.74 MHz      41.0 deg     14.1 dB
+   -20  +3.46     80.9 dB    0.90 MHz      40.6 deg     14.7 dB
+   -20  -3.46     80.9 dB    0.89 MHz      40.1 deg     14.8 dB
+    +0  +0.00     72.1 dB    0.41 MHz      41.5 deg     20.0 dB
+    +0  +3.46     76.2 dB    0.59 MHz      46.9 deg     20.2 dB
+    +0  -3.46     76.2 dB    0.58 MHz      43.1 deg     21.7 dB
+   +10  +0.00     66.4 dB    0.26 MHz      37.3 deg     26.5 dB
+   +10  +3.46     67.9 dB    0.34 MHz      48.2 deg     28.5 dB
+   +10  -3.46     70.1 dB    0.35 MHz      41.6 deg     30.7 dB
+  worst phase margin 37.3 deg
+
+smd build, C3 = 220p
+  gain  Vin DC    T(1 kHz)   crossover    phase margin   gain margin
+   -20  +0.00     79.1 dB    1.01 MHz      -2.3 deg     -2.5 dB
+   -20  +3.46     80.8 dB    1.14 MHz      -0.4 deg     -0.6 dB
+   -20  -3.46     80.8 dB    1.13 MHz       0.1 deg     -0.4 dB
+    +0  +0.00     72.6 dB    0.68 MHz       2.7 deg      2.1 dB
+    +0  +3.46     76.0 dB    0.87 MHz       8.1 deg      7.4 dB
+    +0  -3.46     76.1 dB    0.84 MHz       5.6 deg      6.2 dB
+   +10  +0.00     66.9 dB    0.48 MHz       9.5 deg      8.7 dB
+   +10  +3.46     69.6 dB    0.59 MHz      16.0 deg     19.4 dB
+   +10  -3.46     70.3 dB    0.59 MHz      13.0 deg     21.1 dB
+  worst phase margin -2.3 deg
+
+smd build, C3 = 470p
+  gain  Vin DC    T(1 kHz)   crossover    phase margin   gain margin
+   -20  +0.00     79.1 dB    0.83 MHz      18.3 deg      9.4 dB
+   -20  +3.46     80.8 dB    0.96 MHz      20.0 deg      9.1 dB
+   -20  -3.46     80.8 dB    0.95 MHz      20.0 deg     10.2 dB
+    +0  +0.00     72.6 dB    0.52 MHz      19.8 deg     14.4 dB
+    +0  +3.46     76.0 dB    0.68 MHz      26.4 deg     15.8 dB
+    +0  -3.46     76.1 dB    0.67 MHz      23.5 deg     16.8 dB
+   +10  +0.00     66.9 dB    0.36 MHz      21.1 deg     20.9 dB
+   +10  +3.46     69.6 dB    0.44 MHz      28.4 deg     24.8 dB
+   +10  -3.46     70.3 dB    0.44 MHz      25.5 deg     27.0 dB
+  worst phase margin 18.3 deg

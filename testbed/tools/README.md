@@ -8,7 +8,8 @@ it, and neither file is ever hand-edited.
 | `sch_gen.py` | Net tables → `studer-vca-testbed.kicad_sch`. Verifies itself against kicad-cli's netlist before writing |
 | `make_pcb.py` | Schematic → `studer-vca-testbed.kicad_pcb`. Placement, outline, pours; `--route` also routes with KiCadRoutingTools |
 | `sim_testbed.py` | The fixture's net tables + the module model → ngspice → `../sim-report.txt` |
-| `harmonics.py` | Transient + FFT of the module in the fixture: THD and H2–H7 against gain and level, for the `orig` and `smd` builds → `../harmonics-report.txt`. The simulated reference when comparing modules |
+| `harmonics.py` | Transient + FFT of the module in the fixture: THD and H2–H7 against gain and level, for the `orig` and `smd` builds, plus hot input (+2 and +10 dBu) under gain reduction → `../harmonics-report.txt`. The simulated reference when comparing modules |
+| `loop_gain.py` | U2B's loop gain by Middlebrook double injection at CV −20/0/+10 dB and ±3.46 V held at the input → `../loop-report.txt`; `loop_gain.py 220p 470p` adds C3 variants. Margins are for comparing builds (see its docstring) |
 | `../../tools/fab.py --project testbed` | Gerbers, drill, render, manual BOM and `kit.csv` into `../production/` |
 
 ```

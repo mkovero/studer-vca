@@ -29,6 +29,7 @@ TITLE = 'Studer 1.911.290.81 VCA'
 
 # ---------------------------------------------------------------- new parts
 KICAD_SYMS = '/usr/share/kicad/symbols'
+PROJECT_LIB = 'studer-vca'     # studer-vca.kicad_sym: symbols KiCad does not ship (tools/bcm56_convert.py)
 
 # Decoupling: 100 nF X7R 0805 per op-amp supply pin (JLC basic C49678). UUIDs are fixed so
 # re-runs keep the same symbol identity (symbol, pin 1, pin 2).
@@ -139,6 +140,7 @@ PARTS_0603 = {
     # checked on JLC (YAGEO, 50 V X7R, basic - the only basic 0402 is 16 V, which these rails would
     # sit right on top of).
     '220pF C0G': ('C106210', 'CC0603JRNPO9BN221'),
+    '1nF C0G': ('C106246', 'CC0603JRNPO9BN102'),
     '100nF X7R': ('C14663', 'CC0603KRX7R9BB104'),
     # the last three 0805s, sourced 2026-09-22 so the board is one size throughout. Both are
     # extended stock rather than basic. The 22 M is thick film where the rest of the board is thin
@@ -164,22 +166,30 @@ KEEP_0805 = {}   # ref -> (footprint, LCSC, MPN)
 # sheets were first drawn. R40 goes 3.6 k -> 1.2 k because its resistance is now built from R40,
 # R52 and R53 in series (see BUILD): same 3.6 k, a third of the dissipation each. Applied before
 # repackage(), so the new value picks up its own LCSC number from PARTS_0603.
-RETUNE = {'R40': '1.2k'}
+# C3 220 p -> 1 n (2026-09-24): with the BCM56DS/BCM53DS core the U2B loop simulates at -2.3 deg phase
+# margin with 220 p (it oscillates at CV -20 dB), 18 deg at 470 p and 35 deg at 1 n - the fitted
+# BCM847BS build's figure. Flat to 20 kHz; +0.38 dB at 100 kHz. README, *The core becomes BCM56DS*.
+RETUNE = {'R40': '1.2k', 'C3': '1nF C0G'}
 
-# Q1-Q3 are the core's bias replica (2026-09-24). Q1 (NPN) and Q2 (PNP) set the core rails -
-# (CORE_TOP - CORE_BOT)/2 = Vbe(Q1) + Veb(Q2), Q3 regulating - and each core half is one NPN plus
-# one PNP junction, so the core idles at Q1's current scaled by sqrt(Is_core_npn Is_core_pnp /
-# Is_Q1 Is_Q2). The original used BC337/BC327 for all of them, a ratio of 1 and ~48 uA per core
-# device. BC817-40/BC807-40 here against BCM847BS/BCM857BS cores made it 0.17: the core idled at
-# ~8.6 uA and THD simulated 2-2.4x the original's. They must be the same die family as the core
-# pairs. Same SOT-23 footprint and B-E-C pinout, so only the part changes. README, *Core bias is a
-# replica*.
-_BC847B = ('BC847B', 'C57668', 'BC847B,215', 'https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf',
-           'NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)')
-_BC857B = ('BC857B', 'C59205', 'BC857B,215', 'https://assets.nexperia.com/documents/data-sheet/BC857_SER.pdf',
-           'PNP transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM857BS core pairs)')
-RESOURCE_FIELDS = ('Value', 'LCSC', 'MPN', 'Datasheet', 'Description')
-RESOURCE = {'Q1': _BC847B, 'Q2': _BC857B, 'Q3': _BC847B}   # ref -> RESOURCE_FIELDS
+# The core and its bias replica are BCM56DS / BCM53DS (2026-09-24). Q1 (NPN) and Q2 (PNP) set the
+# core rails - (CORE_TOP - CORE_BOT)/2 = Vbe(Q1) + Veb(Q2), Q3 regulating - and each core half is one
+# NPN plus one PNP junction across the same voltage, so the core idles at Q1's current scaled by
+# sqrt(Is_core_npn Is_core_pnp / Is_Q1 Is_Q2): the replica has to be the core's own die family, or
+# the core starves (8.6 uA against ~48 when BC817/BC807 biased a BCM847BS core). Q3 is unit B of Q1's
+# package and Q2 has a BCM53DS to itself, its unit B unused. The large 1 A die keeps the log law
+# straight at signal current: H3 under gain reduction -82..-87 dBc against -58 for the BCM847BS
+# pairs. Pinout is SOT-457 (1 B1, 2 B2, 3 C2, 4 E2, 5 E1, 6 C1), drawn by studer-vca.kicad_sym.
+# README, *Core bias is a replica* and *The core becomes BCM56DS*.
+_SOT457 = 'Package_TO_SOT_SMD:SOT-23-6'
+_BCM56DS = (_SOT457, 'BCM56DS', '', 'BCM56DSX',
+            'https://assets.nexperia.com/documents/data-sheet/BCM56DS.pdf',
+            'Matched double NPN transistor, 80 V, 1 A, SOT-457 (TSOP6)')
+_BCM53DS = (_SOT457, 'BCM53DS', 'C549553', 'BCM53DSX',
+            'https://assets.nexperia.com/documents/data-sheet/BCM53DS.pdf',
+            'Matched double PNP transistor, 80 V, 1 A, SOT-457 (TSOP6)')
+RESOURCE_FIELDS = ('Footprint', 'Value', 'LCSC', 'MPN', 'Datasheet', 'Description')
+RESOURCE = {'Q1': _BCM56DS, 'Q4': _BCM56DS, 'Q6': _BCM56DS,     # ref -> RESOURCE_FIELDS
+            'Q2': _BCM53DS, 'Q5': _BCM53DS, 'Q7': _BCM53DS}
 
 
 def set_prop(block, name, value):
@@ -239,9 +249,11 @@ def kicad_lib_symbol(lib_id):
     """Pull a library symbol out of KiCad's own .kicad_sym, indented for a sheet's lib_symbols.
     Returns (block text, pin table in Sheet.lib's shape)."""
     lib, name = lib_id.split(':')
-    text = open(os.path.join(KICAD_SYMS, lib + '.kicad_sym')).read()
+    path = (os.path.join(HERE, lib + '.kicad_sym') if lib == PROJECT_LIB
+            else os.path.join(KICAD_SYMS, lib + '.kicad_sym'))
+    text = open(path).read()
     i = text.find(f'\t(symbol "{name}"\n')
-    if i < 0: raise SystemExit(f'{lib_id}: not found in {KICAD_SYMS}')
+    if i < 0: raise SystemExit(f'{lib_id}: not found in {path}')
     j = text.find('\n\t(symbol "', i + 4)
     block = text[i:j if j > 0 else text.rindex('\n)')]
     block = block.replace(f'\t(symbol "{name}"\n', f'\t(symbol "{lib_id}"\n', 1)
@@ -300,10 +312,11 @@ B = dict(
         ('R12', 1, 20, 74, 0, None, 'L'), ('C3', 1, 20, 82, 0, None, 'L'),
         ('U2', 2, 36, 72, 0, None, 'U'),
         ('R10', 1, 46, 50, 180, None, 'R'), ('R11', 1, 46, 94, 180, None, 'R'),
-        ('Q3', 1, 62, 72, 0, 'y', 'L'), ('R13', 1, 68, 80, 0, None, 'R'),
+        ('Q1', 2, 62, 72, 0, 'y', 'L'), ('R13', 1, 68, 80, 0, None, 'R'),
         ('R8', 1, 84, 90, 90, None, 'U'), ('C2', 1, 90, 96, 180, None, 'L'), ('R9', 1, 96, 96, 0, None, 'R'),
         ('U2', 1, 108, 88, 0, 'x', 'D'), ('R7', 1, 118, 80, 180, None, 'R'),
         ('Q1', 1, 128, 52, 0, 'y', 'L'), ('Q2', 1, 128, 64, 180, None, 'L'),
+        ('Q2', 2, 164, 72, 0, None, 'R'),     # BCM53DS unit B: unused, pins no-connected
         ('R14', 1, 138, 50, 180, None, 'R'), ('R15', 1, 138, 76, 180, None, 'R'),
         ('R50', 1, 146, 34, 0, None, 'R'),
         ('U2', 3, 30, 108, 0, None, 'R'),
@@ -315,20 +328,21 @@ B = dict(
         ['U2.7', (46, 72)], [(44, 72), (44, 66)],
         [(46, 40), 'R10.2'], ['R10.1', 'R11.2'], ['R11.1', (46, 104)],
         [(46, 40), (152, 40)], [(46, 104), (152, 104)],
-        ['Q3.3', (60, 40)], ['Q3.2', (60, 104)],
-        ['Q3.1', (126, 72), 'Q2.3'], [(68, 72), 'R13.1'], ['R13.2', (68, 104)],
+        ['Q1.3', (60, 40)], ['Q1.4', (60, 104)],
+        ['Q1.2', (126, 72), 'Q2.6'], [(68, 72), 'R13.1'], ['R13.2', (68, 104)],
         [(80, 90), 'R8.1'], ['R8.2', 'U2.3'], [(90, 90), 'C2.2'], ['C2.1', (90, 104)],
         [(96, 90), 'R9.1'], ['R9.2', (96, 104)],
         ['U2.2', (100, 86), (100, 82), (116, 82), (116, 88)], ['U2.1', (118, 88), 'R7.1'],
         ['R7.2', (118, 72)],
-        ['Q1.2', 'Q2.2'], ['Q1.1', (132, 40)],
+        ['Q1.5', 'Q2.5'], ['Q1.1', (132, 40)],
         ['R14.2', (138, 40)], ['R14.1', 'R15.2'], ['Q2.1', (138, 64)], ['R15.1', (138, 104)],
         ['R50.2', (146, 40)],
     ],
     labels=[('IN+', (14, 70), 'L'), ('IN-', (14, 88), 'L'), ('BIAS OUT', (44, 66), 'U'),
             ('BIAS IN', (80, 90), 'L'), ('REF+', 'R50.1', 'U'),
             ('CORE_TOP', (152, 40), 'R'), ('CORE_BOT', (152, 104), 'R')],
-    power=[('+15V', 'Q1.3'), ('+15V', 'U2.8'), ('-15V', 'U2.4'),
+    noconnect=['Q2.2', 'Q2.3', 'Q2.4'],
+    power=[('+15V', 'Q1.6'), ('+15V', 'U2.8'), ('-15V', 'U2.4'),
            ('+15V', 'C6.1'), ('GND', 'C6.2'), ('GND', 'C7.1', 'U'), ('-15V', 'C7.2')],
 )
 
@@ -361,22 +375,22 @@ C = dict(
     wires=[
         [(52, 28), (140, 28)], [(52, 106), (180, 106)],
         # column A
-        [(60, 28), 'R16.2'], ['R16.1', 'Q4.6'], ['Q4.1', 'Q5.1'], ['Q5.6', 'Q6.6'], [(60, 65), (52, 65)],
-        ['Q6.1', 'Q7.1'], ['Q7.6', 'R25.1'], ['R25.2', (60, 106)],
+        [(60, 28), 'R16.2'], ['R16.1', 'Q4.6'], ['Q4.5', 'Q5.5'], ['Q5.6', 'Q6.6'], [(60, 65), (52, 65)],
+        ['Q6.5', 'Q7.5'], ['Q7.6', 'R25.1'], ['R25.2', (60, 106)],
         # column B
         [(140, 28), 'R26.1'], ['R26.2', 'Q4.3'], ['Q4.4', 'Q5.4'], ['Q5.3', 'Q6.3'], [(140, 65), (132, 65)],
         ['Q6.4', 'Q7.4'], ['Q7.3', 'R35.1'], ['R35.2', (140, 106)],
         # top
-        [(72, 28), 'R17.1'], ['R17.2', (72, 48)], ['Q4.2', 'R18.2'], ['R18.1', (116, 48), (116, 42), (140, 42)],
-        [(60, 40), 'R28.1'], ['R28.2', (122, 40), (122, 48), 'Q4.5'],
+        [(72, 28), 'R17.1'], ['R17.2', (72, 48)], ['Q4.1', 'R18.2'], ['R18.1', (116, 48), (116, 42), (140, 42)],
+        [(60, 40), 'R28.1'], ['R28.2', (122, 40), (122, 48), 'Q4.2'],
         [(128, 28), 'R27.1'], ['R27.2', (128, 48)],
         # bottom
-        ['R24.2', (72, 106)], ['R24.1', (72, 82)], ['Q7.2', 'R23.1'], ['R23.2', (116, 82), (116, 88), (140, 88)],
-        [(60, 90), 'R33.1'], ['R33.2', (122, 90), (122, 82), 'Q7.5'],
+        ['R24.2', (72, 106)], ['R24.1', (72, 82)], ['Q7.1', 'R23.1'], ['R23.2', (116, 82), (116, 88), (140, 88)],
+        [(60, 90), 'R33.1'], ['R33.2', (122, 90), (122, 82), 'Q7.2'],
         ['R34.2', (128, 106)], ['R34.1', (128, 82)],
         # Q5B / Q6B bases
-        ['Q5.5', (158, 58), 'R30.1'], [(150, 58), 'R29.2'],
-        ['Q6.5', (158, 72), 'R31.2'], [(150, 72), 'R32.2'],
+        ['Q5.2', (158, 58), 'R30.1'], [(150, 58), 'R29.2'],
+        ['Q6.2', (158, 72), 'R31.2'], [(150, 72), 'R32.2'],
         ['R29.1', 'R32.1'], [(150, 65), (180, 65)],
         ['R37.2', (166, 65)], ['R36.2', 'R37.1'],
         [(180, 65), 'R38.2'], ['R38.1', 'R39.2'], ['R39.1', (180, 106)],
@@ -386,7 +400,7 @@ C = dict(
     ],
     labels=[('CORE_TOP', (52, 28), 'L'), ('CORE_BOT', (52, 106), 'L'),
             ('IN-', (52, 65), 'L'), ('OUT', (132, 65), 'L'),
-            ('CV_POS', 'Q5.2', 'R'), ('CV_NEG', 'Q6.2', 'R'),
+            ('CV_POS', 'Q5.1', 'R'), ('CV_NEG', 'Q6.1', 'R'),
             ('CV_NEG', 'R30.2', 'U'), ('CV_POS', 'R31.1', 'D'), ('REF+', 'R36.1', 'U'),
             ('~CORE_BIAS', (168, 65), 'R'), ('REF-', (188, 76), 'R')],
     power=[],
@@ -468,7 +482,7 @@ def field_spots(lib_id, x, y, rot, mirror, side, pins):
         d = 1.27 if lib_id == 'Device:R' else 2.3
         if side == 'U': return (X, Y - d - 2.8), (X, Y - d - 0.8), 90, None
         return (X, Y + d + 0.8), (X, Y + d + 2.8), 90, None
-    if lib_id.startswith('Transistor_BJT'):
+    if lib_id.startswith('Transistor_BJT') or lib_id in ('studer-vca:BCM56DS', 'studer-vca:BCM53DS'):
         if side in ('R', 'L'):
             dx = 4.6 if side == 'R' else -4.6
             return (X + dx, Y - 1.27), (X + dx, Y + 1.27), 0, 'left' if side == 'R' else 'right'
@@ -670,6 +684,9 @@ def main():
         for a, b in segs:
             body.append(f'\t(wire (pts (xy {mm(a[0] * U)} {mm(a[1] * U)}) (xy {mm(b[0] * U)} {mm(b[1] * U)})) '
                         f'(stroke (width 0) (type default)) (uuid "{uid()}"))')
+        for p in L.get('noconnect', ()):      # 'REF.PIN' of pins deliberately left open
+            q = pt(p)
+            body.append(f'\t(no_connect (at {mm(q[0] * U)} {mm(q[1] * U)}) (uuid "{uid()}"))')
         body += lab_txt
         body += out_syms
         name, comment = SHEETS[f]

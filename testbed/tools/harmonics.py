@@ -8,7 +8,7 @@ H2..H7 relative to the fundamental and THD, so the question is not just "how muc
 
 Configurations:
 
-  build   the module model: 'orig' (BC337/BC327 core) or 'smd' (BCM847BS/BCM857BS pairs)
+  build   the module model: 'orig' (BC337/BC327 core) or 'smd' (BCM56DS/BCM53DS pairs, Nexperia models)
   mm      a deliberate Vbe offset in mV on one core device (Q4, NPN), standing in for the
           NPN/PNP mismatch of a real hand-matched core. The model's core devices are identical,
           so without this the only even-order source is the circuit around them.
@@ -40,7 +40,9 @@ CYCLES = 20
 # +0.31 dB at the centre, about -98 dB per unit of wiper). The measured gain is what gets reported.
 GAINS = {-20: 0.708, -10: 0.605, 0: 0.503, 10: 0.401}
 LEVELS = (0.03, 0.1, 0.3)          # Vrms at the IN terminal
-CORE_DEVICE = 'QQ4_'               # module_deck names core devices Q<orig>_<ref><unit>
+# where a limiter works: hot input, gain reduced. H3 here is what the core's die size decides.
+HOT = [(0, 1.0), (-10, 1.0), (-10, 2.45), (-20, 1.0), (-20, 2.45)]
+CORE_DEVICE = ('QQ4_', 'XQQ4_')    # module_deck: Q<orig>_<ref><unit>, X-prefixed for subcircuit models
 
 
 def deck(cv_wiper, level, build='smd', mm=0.0, adj=0.5):
@@ -140,6 +142,12 @@ def main():
     per = len(GAINS) * len(LEVELS)
     for i, (title, _) in enumerate(configs):
         out += table(rows[i * per:(i + 1) * per], title)
+    hot = [dict(target=g, cv_wiper=GAINS[g], level=lv, build=b, mm=0.0) for b in ('smd', 'orig') for g, lv in HOT]
+    with ProcessPoolExecutor(a.jobs) as ex:
+        hrows = list(ex.map(run, hot))
+    for b, title in (('smd', 'Hot input under gain reduction - smd build'),
+                     ('orig', 'Hot input under gain reduction - orig build')):
+        out += table([r for r in hrows if r['build'] == b], title + ' (1.0 V = +2.2 dBu, 2.45 V = +10 dBu)')
     open(REPORT, 'w').write('\n'.join(out))
     print('\n'.join(out))
 

@@ -1,2 +1,3 @@
 Designator,Value,MPN,Footprint,Note
 J1,Studer edge 1-6/17-22,,Studer_Edge_12of22_P2.54mm,"module pins 1-6, 17-22 on 2.54 mm; plain 2.54 mm header pins soldered through the pads and pointing down, as the original - right-angle pins work too"
+"Q1,Q4,Q6",BCM56DS,BCM56DSX,SOT-23-6,"bias replica, unit A (was Q1 on the original board),bias replica, unit B (was Q3 on the original board),matched pair, unit A (was Q4 on the original board),matched pair, unit A (was Q6); core rows BC337/BC327/BC337/BC327 -> Q6 NPN (BC337),matched pair, unit B (was Q10); core rows BC337/BC327/BC337/BC327 -> Q10 NPN (BC337),matched pair, unit B (was Q8 on the original board)"

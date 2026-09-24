@@ -59,15 +59,16 @@ Data files:
 | `kicad_net.py` | KiCad s-expression netlist reader; shortens sheet-prefixed net names (`/A-section "…"/CV` → `A/CV`); applies `ref_alias.csv` |
 | `sch_model.py` | Schematic model: s-expression parse with text spans, pin tip positions (rotation, then mirror — KiCad order), wire/label/power connectivity. `check()` compares with kicad-cli; `PWR_FLAG` is not a net name |
 | `sch_apply.py` | Brings the sheets in line with `overlay/pcb_netlist.json`: local → global labels, mirrors 3-pin symbols whose pins 1/3 are swapped, cuts wrong wire branches, joins nets with global labels (one unique name per net), removes power symbols its cuts orphaned; verifies with kicad-cli. Refuses to edit if its model disagrees with kicad-cli |
-| `sch_redraw.py` | Redraws the four sub-sheets by function from layout tables (grid coordinates, pin-to-pin wires, global labels, power symbols); keeps every symbol block (UUID, fields, footprint, LCSC). Refuses diagonal wires and pins lying inside wires. Verify afterwards: kicad-cli netlist pin groups vs the previous one, ERC, PCB schematic parity |
+| `sch_redraw.py` | Redraws the four sub-sheets by function from layout tables (grid coordinates, pin-to-pin wires, global labels, power symbols); keeps every symbol block (UUID, fields, footprint, LCSC), then re-applies `RETUNE`, `REPACKAGE` and `RESOURCE` (core and replica part fields) and draws `noconnect` markers; symbols from the project library `studer-vca.kicad_sym` are looked up there. Refuses diagonal wires and pins lying inside wires. Verify afterwards: kicad-cli netlist pin groups vs the previous one, ERC, PCB schematic parity |
 | `assign_parts.py` | **One-shot** (already applied; it converts BC337/BC327 symbols, so don't re-run on the current sheets): footprints, LCSC/MPN fields, dual matched pairs, BC817/807, `ref_alias.csv`, project edge-connector footprint |
+| `bcm56_convert.py` | **One-shot** (applied 2026-09-24; refuses to run twice): writes `studer-vca.kicad_sym` (BCM56DS/BCM53DS, SOT-457 pinout) and `sym-lib-table`, moves Q1–Q7 onto them (Q3 becomes Q1 unit B, Q2 unit B added unused) and renumbers `ref_alias.csv` to match |
 | `jlc_bom.py` | `production/bom_jlc.csv` (JLC format) and `bom_manual.csv` (parts without LCSC number) |
 
 ### Simulation (`sim/`)
 
 | Script | What it does |
 |---|---|
-| `gen_spice.py` | Netlist → ngspice deck in two builds: `orig` (BC337-40/BC327-40, RC4559, TL072, R9 21.5 M) and `smd` (Q1/Q3 BC847B and Q2 BC857B - the core's bias replica - Q12/Q13 BC817-40, BC847B/BC857B for the matched duals, RC4559 model for NJM4580, TL072, R9 22 M); adds the README bench rig (±15 V, 3 k input network, CV source + 10 k pulldown, 10 k on pin 2, I-to-V 3 k‖150 p, bias servo). Fetches vendor models into `overlay/sim/models` (not committed) |
+| `gen_spice.py` | Netlist → ngspice deck in two builds: `orig` (BC337-40/BC327-40, RC4559, TL072, R9 21.5 M) and `smd` (core and bias replica on BCM56DS/BCM53DS via Nexperia's subcircuit models - X instances, fetched with the rest; an unused dual half is skipped - Q12/Q13 BC817-40, RC4559 model for NJM4580, TL072, R9 22 M); adds the README bench rig (±15 V, 3 k input network, CV source + 10 k pulldown, 10 k on pin 2, I-to-V 3 k‖150 p, bias servo). Fetches vendor models into `overlay/sim/models` (not committed) |
 | `run_sim.py` | DC fingerprint, servo DC and a CV sweep vs the bench data → `overlay/sim/report.txt` |
 
 Model caveats (see the Gotchas below): the TI RC4559/TL072 macro-models return op-amp output current to

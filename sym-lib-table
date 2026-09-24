@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "studer-vca")(type "KiCad")(uri "${KIPRJMOD}/studer-vca.kicad_sym")(options "")(descr "project symbols"))
+)

@@ -573,470 +573,6 @@
 			)
 			(embedded_fonts no)
 		)
-			(symbol "Transistor_BJT:BC807"
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "Q"
-				(at 5.08 1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "BC807"
-				(at 5.08 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-				(at 5.08 -1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BC808-D.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Description" "0.8A Ic, 45V Vce, PNP Transistor, SOT-23"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Device" "PNP"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Pins" "1=B 2=E 3=C"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "PNP Transistor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "BC807_0_1"
-				(polyline
-					(pts
-						(xy -2.54 0) (xy 0.635 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.905) (xy 0.635 -1.905)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 0.635) (xy 2.54 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 -0.635) (xy 2.54 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 1.27 0)
-					(radius 2.8194)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.286 -1.778) (xy 1.778 -2.286) (xy 1.27 -1.27) (xy 2.286 -1.778)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-			)
-			(symbol "BC807_1_1"
-				(pin input line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 -5.08 90)
-					(length 2.54)
-					(name "E"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 5.08 270)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-			(symbol "Transistor_BJT:BC817"
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "Q"
-				(at 5.08 1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "BC817"
-				(at 5.08 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-				(at 5.08 -1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BC818-D.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Description" "0.8A Ic, 45V Vce, NPN Transistor, SOT-23"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Device" "NPN"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Pins" "1=B 2=E 3=C"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "NPN Transistor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "BC817_0_1"
-				(polyline
-					(pts
-						(xy -2.54 0) (xy 0.635 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.905) (xy 0.635 -1.905)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 1.27 0)
-					(radius 2.8194)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "BC817_1_1"
-				(polyline
-					(pts
-						(xy 0.635 0.635) (xy 2.54 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 -0.635) (xy 2.54 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(pin input line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 -5.08 90)
-					(length 2.54)
-					(name "E"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 5.08 270)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "power:+15V"
 			(power global)
 			(pin_numbers
@@ -1406,72 +942,621 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "studer-vca:BCM53DS"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BCM53DS"
+				(at 5.08 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCM53DS.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Matched double PNP transistor, 80 V, 1 A, SOT-457 (TSOP6)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "matched pair transistor dual"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BCM53DS_0_1"
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 -1.778) (xy 1.778 -2.286) (xy 1.27 -1.27) (xy 2.286 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "BCM53DS_1_1"
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "BCM53DS_2_1"
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "studer-vca:BCM56DS"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BCM56DS"
+				(at 5.08 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCM56DS.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Matched double NPN transistor, 80 V, 1 A, SOT-457 (TSOP6)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "matched pair transistor dual"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BCM56DS_0_1"
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "BCM56DS_1_1"
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "BCM56DS_2_1"
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
-	(junction (at 40.64 88.9) (diameter 0) (color 0 0 0 0) (uuid "bd666ea1-1a04-42f7-8f06-f7232a971809"))
-	(junction (at 40.64 111.76) (diameter 0) (color 0 0 0 0) (uuid "c3a6fe40-a97e-48f7-8be0-656324c7a560"))
-	(junction (at 71.12 91.44) (diameter 0) (color 0 0 0 0) (uuid "9b6b8f13-e35c-4d92-948a-5fb6c6563c56"))
-	(junction (at 73.66 91.44) (diameter 0) (color 0 0 0 0) (uuid "91134125-ab49-42d0-a2f7-e9af012706b4"))
-	(junction (at 91.44 50.8) (diameter 0) (color 0 0 0 0) (uuid "436882c5-4794-4c98-8301-75e8877701c8"))
-	(junction (at 91.44 132.08) (diameter 0) (color 0 0 0 0) (uuid "7b52572e-06bb-45a5-93cd-5e9d2c1d5985"))
-	(junction (at 101.6 91.44) (diameter 0) (color 0 0 0 0) (uuid "35920fe4-a3b3-4658-a400-d9180d800a69"))
-	(junction (at 101.6 132.08) (diameter 0) (color 0 0 0 0) (uuid "f9d03130-9387-402c-a4cc-9a358b451ef8"))
-	(junction (at 129.54 114.3) (diameter 0) (color 0 0 0 0) (uuid "52da5833-6279-4de4-a50c-d8ed137008cd"))
-	(junction (at 129.54 132.08) (diameter 0) (color 0 0 0 0) (uuid "5a271221-cc71-4251-a641-0f80f2ade898"))
-	(junction (at 137.16 114.3) (diameter 0) (color 0 0 0 0) (uuid "56cd4a83-0c02-4f6b-87e8-0b70dad878c4"))
-	(junction (at 137.16 132.08) (diameter 0) (color 0 0 0 0) (uuid "989323d8-aac3-4fed-8c4b-76930240406d"))
-	(junction (at 162.56 111.76) (diameter 0) (color 0 0 0 0) (uuid "d44e5e07-dc3d-4746-b014-91183fa2fd2f"))
-	(junction (at 165.1 91.44) (diameter 0) (color 0 0 0 0) (uuid "9a4bcef8-0b04-4807-a763-7442b2a0eb78"))
-	(junction (at 182.88 50.8) (diameter 0) (color 0 0 0 0) (uuid "fc21f408-b3e3-45bb-85f6-f6164e85f9b5"))
-	(junction (at 190.5 50.8) (diameter 0) (color 0 0 0 0) (uuid "c4459fe4-8fb0-42ce-996f-409a161bf8e4"))
-	(junction (at 190.5 81.28) (diameter 0) (color 0 0 0 0) (uuid "a174e05f-4bc3-47c3-a90b-66761ebdefe6"))
-	(junction (at 190.5 132.08) (diameter 0) (color 0 0 0 0) (uuid "25616bc8-15a1-42dc-a796-898fe38bb74e"))
-	(junction (at 200.66 50.8) (diameter 0) (color 0 0 0 0) (uuid "51af9ca4-e5c9-4337-82f7-c978c23544a6"))
-	(wire (pts (xy 33.02 88.9) (xy 53.34 88.9)) (stroke (width 0) (type default)) (uuid "863a66fd-b61c-4f01-a44e-9b0be04909d3"))
-	(wire (pts (xy 40.64 88.9) (xy 40.64 90.17)) (stroke (width 0) (type default)) (uuid "08904e68-8388-4c59-95fb-98220ee80bf3"))
-	(wire (pts (xy 40.64 97.79) (xy 40.64 100.33)) (stroke (width 0) (type default)) (uuid "62d9fe77-457d-449a-a73d-def78f25f0d9"))
-	(wire (pts (xy 33.02 111.76) (xy 48.26 111.76)) (stroke (width 0) (type default)) (uuid "8e90c8e7-7d08-4356-a6c2-0bfaaa6790b8"))
-	(wire (pts (xy 48.26 111.76) (xy 48.26 93.98)) (stroke (width 0) (type default)) (uuid "b7bc74bd-64bf-4a59-845a-ee4984d4f115"))
-	(wire (pts (xy 48.26 93.98) (xy 53.34 93.98)) (stroke (width 0) (type default)) (uuid "ea7c2599-617c-45aa-ac7e-d86879d56210"))
-	(wire (pts (xy 40.64 107.95) (xy 40.64 111.76)) (stroke (width 0) (type default)) (uuid "d65cfe00-c392-458d-97a5-a54e6e45baeb"))
-	(wire (pts (xy 68.58 91.44) (xy 73.66 91.44)) (stroke (width 0) (type default)) (uuid "a0b8b6a1-b3b5-493b-a52a-b39386391f99"))
-	(wire (pts (xy 71.12 91.44) (xy 71.12 83.82)) (stroke (width 0) (type default)) (uuid "0904f092-cd2a-431f-9421-4c799348b41d"))
-	(wire (pts (xy 73.66 50.8) (xy 73.66 59.69)) (stroke (width 0) (type default)) (uuid "de32a8d5-f843-4fbf-8019-1ff64326c9f0"))
-	(wire (pts (xy 73.66 67.31) (xy 73.66 115.57)) (stroke (width 0) (type default)) (uuid "ec424f52-a37f-44be-a58e-f071f4430151"))
-	(wire (pts (xy 73.66 123.19) (xy 73.66 132.08)) (stroke (width 0) (type default)) (uuid "a81305c1-8a3f-4171-8ca4-bd1ba3ee1d4c"))
-	(wire (pts (xy 73.66 50.8) (xy 208.28 50.8)) (stroke (width 0) (type default)) (uuid "49352a05-39b6-48bf-8d0d-fd65aaa01cd0"))
-	(wire (pts (xy 73.66 132.08) (xy 208.28 132.08)) (stroke (width 0) (type default)) (uuid "5925fe22-e9ec-42ad-9008-6eed2647eb26"))
-	(wire (pts (xy 91.44 86.36) (xy 91.44 50.8)) (stroke (width 0) (type default)) (uuid "f74ebc85-7235-47a3-854c-b1615b1c6fc6"))
-	(wire (pts (xy 91.44 96.52) (xy 91.44 132.08)) (stroke (width 0) (type default)) (uuid "758ddfa1-e8fa-4bda-b3f4-870f9973f0d4"))
-	(wire (pts (xy 99.06 91.44) (xy 175.26 91.44)) (stroke (width 0) (type default)) (uuid "706db612-ad39-4285-999b-4faef1a11f13"))
-	(wire (pts (xy 175.26 91.44) (xy 175.26 86.36)) (stroke (width 0) (type default)) (uuid "efeb477e-fdf0-4848-8976-41a520bf7fff"))
-	(wire (pts (xy 101.6 91.44) (xy 101.6 97.79)) (stroke (width 0) (type default)) (uuid "76dfa32a-8660-42df-abda-11c7b7f5c236"))
-	(wire (pts (xy 101.6 105.41) (xy 101.6 132.08)) (stroke (width 0) (type default)) (uuid "8f1b7cc6-bde4-483a-a030-1e72d1d56fec"))
-	(wire (pts (xy 116.84 114.3) (xy 118.11 114.3)) (stroke (width 0) (type default)) (uuid "9f9d648b-522d-44cf-bc46-031e0b5bf5d2"))
-	(wire (pts (xy 125.73 114.3) (xy 144.78 114.3)) (stroke (width 0) (type default)) (uuid "9093d087-255f-42f2-9e09-ca84b08f68f7"))
-	(wire (pts (xy 129.54 114.3) (xy 129.54 118.11)) (stroke (width 0) (type default)) (uuid "83119ea2-9bfb-4c44-ad7b-6332ca8db008"))
-	(wire (pts (xy 129.54 125.73) (xy 129.54 132.08)) (stroke (width 0) (type default)) (uuid "2b6e752e-4546-477b-b5c7-52901a5235fa"))
-	(wire (pts (xy 137.16 114.3) (xy 137.16 118.11)) (stroke (width 0) (type default)) (uuid "b167259e-ff65-4665-8580-8077b3024c74"))
-	(wire (pts (xy 137.16 125.73) (xy 137.16 132.08)) (stroke (width 0) (type default)) (uuid "d8ecb7c6-681f-40f0-ad32-ac8fb416f86e"))
-	(wire (pts (xy 144.78 109.22) (xy 142.24 109.22)) (stroke (width 0) (type default)) (uuid "7c5f3afb-3ccb-4b86-8c77-20996b1c194c"))
-	(wire (pts (xy 142.24 109.22) (xy 142.24 104.14)) (stroke (width 0) (type default)) (uuid "087f28f5-296c-424f-bf18-248e55acdca8"))
-	(wire (pts (xy 142.24 104.14) (xy 162.56 104.14)) (stroke (width 0) (type default)) (uuid "679d7180-eea2-4e2c-ad08-b2ba24901888"))
-	(wire (pts (xy 162.56 104.14) (xy 162.56 111.76)) (stroke (width 0) (type default)) (uuid "675af638-c65d-448c-ad7e-8d101be27c15"))
-	(wire (pts (xy 160.02 111.76) (xy 165.1 111.76)) (stroke (width 0) (type default)) (uuid "6d8972e3-a4da-4f1e-8e05-df346e595e3a"))
-	(wire (pts (xy 165.1 111.76) (xy 165.1 105.41)) (stroke (width 0) (type default)) (uuid "cf6f83e8-958b-44db-8ec4-d3b99d89c2ca"))
-	(wire (pts (xy 165.1 97.79) (xy 165.1 91.44)) (stroke (width 0) (type default)) (uuid "2695244b-fd4a-4611-91ff-48a8585853c8"))
-	(wire (pts (xy 175.26 71.12) (xy 175.26 76.2)) (stroke (width 0) (type default)) (uuid "660bd624-d57b-493e-ac9d-81968519836e"))
-	(wire (pts (xy 182.88 66.04) (xy 182.88 50.8)) (stroke (width 0) (type default)) (uuid "b8e99fec-abcf-451e-a4bf-e54b90ab8e7c"))
-	(wire (pts (xy 190.5 59.69) (xy 190.5 50.8)) (stroke (width 0) (type default)) (uuid "b3ee4cf1-d125-43c3-8c94-1f47c65521b8"))
-	(wire (pts (xy 190.5 67.31) (xy 190.5 92.71)) (stroke (width 0) (type default)) (uuid "c7bba67e-cd5d-491b-8d95-8970a7a3e681"))
-	(wire (pts (xy 182.88 81.28) (xy 190.5 81.28)) (stroke (width 0) (type default)) (uuid "aa9df642-44d6-432e-9b79-ca8a14c6dcef"))
-	(wire (pts (xy 190.5 100.33) (xy 190.5 132.08)) (stroke (width 0) (type default)) (uuid "8d424dc9-b925-48e2-a5f3-b65077f28c92"))
-	(wire (pts (xy 200.66 46.99) (xy 200.66 50.8)) (stroke (width 0) (type default)) (uuid "7d2089af-1074-4373-a33a-d002c0d42e4b"))
+	(junction (at 40.64 88.9) (diameter 0) (color 0 0 0 0) (uuid "d206ebbd-e64a-4050-9f78-241420d0e8e8"))
+	(junction (at 40.64 111.76) (diameter 0) (color 0 0 0 0) (uuid "1806c0d3-7f83-4e40-87e8-c7ebd317a49a"))
+	(junction (at 71.12 91.44) (diameter 0) (color 0 0 0 0) (uuid "b29393c4-830a-41b8-8104-8811ac8c3060"))
+	(junction (at 73.66 91.44) (diameter 0) (color 0 0 0 0) (uuid "f5e4c68d-0725-4387-8ead-11dff206e809"))
+	(junction (at 91.44 50.8) (diameter 0) (color 0 0 0 0) (uuid "4168193b-1780-4e03-b0b2-6d31e00437e4"))
+	(junction (at 91.44 132.08) (diameter 0) (color 0 0 0 0) (uuid "fd90c2ca-3145-4018-8dfc-18b3e8ded20c"))
+	(junction (at 101.6 91.44) (diameter 0) (color 0 0 0 0) (uuid "a2df22c7-2b43-4c35-9beb-852845c0b5c0"))
+	(junction (at 101.6 132.08) (diameter 0) (color 0 0 0 0) (uuid "2e91c7e2-adfd-44c3-95ad-bb2002f73e4f"))
+	(junction (at 129.54 114.3) (diameter 0) (color 0 0 0 0) (uuid "b2ddd0e5-8a4d-4b26-a63a-a96fe0629c51"))
+	(junction (at 129.54 132.08) (diameter 0) (color 0 0 0 0) (uuid "0d113c27-6937-4f50-9072-349e28a27342"))
+	(junction (at 137.16 114.3) (diameter 0) (color 0 0 0 0) (uuid "726320e2-6914-4495-ae65-b5e9f7f0d3e3"))
+	(junction (at 137.16 132.08) (diameter 0) (color 0 0 0 0) (uuid "a6918884-0b08-478c-a78b-9070138f74fc"))
+	(junction (at 162.56 111.76) (diameter 0) (color 0 0 0 0) (uuid "ec905f44-36bc-4c5d-acbb-5882bdce7856"))
+	(junction (at 165.1 91.44) (diameter 0) (color 0 0 0 0) (uuid "449239cf-cb73-47d1-97d6-83c5acff06bd"))
+	(junction (at 182.88 50.8) (diameter 0) (color 0 0 0 0) (uuid "6627a9a6-5fc1-45ea-81e9-52fd5ddb732c"))
+	(junction (at 190.5 50.8) (diameter 0) (color 0 0 0 0) (uuid "2b120640-e7b3-406b-ac7a-c8d2c943d14e"))
+	(junction (at 190.5 81.28) (diameter 0) (color 0 0 0 0) (uuid "6d768a34-a697-4908-90a9-ef6b16ed5e3e"))
+	(junction (at 190.5 132.08) (diameter 0) (color 0 0 0 0) (uuid "a60e9f94-d04b-4b34-968d-eb5d54af8811"))
+	(junction (at 200.66 50.8) (diameter 0) (color 0 0 0 0) (uuid "aa29f94b-94da-4835-9b80-f74024bca2d8"))
+	(wire (pts (xy 33.02 88.9) (xy 53.34 88.9)) (stroke (width 0) (type default)) (uuid "7d71ff40-1f0e-4437-a7a4-ceee27734c61"))
+	(wire (pts (xy 40.64 88.9) (xy 40.64 90.17)) (stroke (width 0) (type default)) (uuid "22f14002-d305-4fb1-b84b-0359e560290a"))
+	(wire (pts (xy 40.64 97.79) (xy 40.64 100.33)) (stroke (width 0) (type default)) (uuid "3f37c009-d0de-4449-b4b6-3754b1aa5e70"))
+	(wire (pts (xy 33.02 111.76) (xy 48.26 111.76)) (stroke (width 0) (type default)) (uuid "9fe1b972-6d4d-4651-be8a-94b88698ccca"))
+	(wire (pts (xy 48.26 111.76) (xy 48.26 93.98)) (stroke (width 0) (type default)) (uuid "d538708e-66e8-4d2f-b03e-799f128f3d04"))
+	(wire (pts (xy 48.26 93.98) (xy 53.34 93.98)) (stroke (width 0) (type default)) (uuid "d693f0eb-793e-4693-9967-536c3f63005b"))
+	(wire (pts (xy 40.64 107.95) (xy 40.64 111.76)) (stroke (width 0) (type default)) (uuid "1c318a1d-3112-4b43-94a1-f4e28582619b"))
+	(wire (pts (xy 68.58 91.44) (xy 73.66 91.44)) (stroke (width 0) (type default)) (uuid "5af6e04c-4f1a-4797-a81a-26274ddd57fe"))
+	(wire (pts (xy 71.12 91.44) (xy 71.12 83.82)) (stroke (width 0) (type default)) (uuid "8b214993-4914-4d71-a289-ad096ca8a56a"))
+	(wire (pts (xy 73.66 50.8) (xy 73.66 59.69)) (stroke (width 0) (type default)) (uuid "59b7214a-029f-4e67-a6fe-b1eb36d036d2"))
+	(wire (pts (xy 73.66 67.31) (xy 73.66 115.57)) (stroke (width 0) (type default)) (uuid "670a945f-1868-4bc5-bf76-71621aaadb43"))
+	(wire (pts (xy 73.66 123.19) (xy 73.66 132.08)) (stroke (width 0) (type default)) (uuid "b5bed55c-9679-446c-8d37-b8492355440c"))
+	(wire (pts (xy 73.66 50.8) (xy 208.28 50.8)) (stroke (width 0) (type default)) (uuid "16c29a21-d575-4e8d-ad76-4a8c066b7788"))
+	(wire (pts (xy 73.66 132.08) (xy 208.28 132.08)) (stroke (width 0) (type default)) (uuid "9fd5e942-80f0-41e1-b0da-85fd00bf1f89"))
+	(wire (pts (xy 91.44 86.36) (xy 91.44 50.8)) (stroke (width 0) (type default)) (uuid "41eb9861-2f4f-4f67-a454-23a6ef0f283a"))
+	(wire (pts (xy 91.44 96.52) (xy 91.44 132.08)) (stroke (width 0) (type default)) (uuid "beef8693-bee8-4f5d-a109-37803909d213"))
+	(wire (pts (xy 99.06 91.44) (xy 175.26 91.44)) (stroke (width 0) (type default)) (uuid "38afb1a3-6072-4cfb-9805-ee2926dba4ef"))
+	(wire (pts (xy 175.26 91.44) (xy 175.26 86.36)) (stroke (width 0) (type default)) (uuid "45a68712-1cdc-4a6d-8e3c-3dbeac3cc310"))
+	(wire (pts (xy 101.6 91.44) (xy 101.6 97.79)) (stroke (width 0) (type default)) (uuid "11d1636e-4b98-48a4-bd19-54ba92494944"))
+	(wire (pts (xy 101.6 105.41) (xy 101.6 132.08)) (stroke (width 0) (type default)) (uuid "3f9b20fe-5214-4bc0-9653-6d2f6da0d302"))
+	(wire (pts (xy 116.84 114.3) (xy 118.11 114.3)) (stroke (width 0) (type default)) (uuid "8675aedd-e6af-420a-9087-04dabdf986bd"))
+	(wire (pts (xy 125.73 114.3) (xy 144.78 114.3)) (stroke (width 0) (type default)) (uuid "75171816-d875-437a-9047-71eb1f7279dc"))
+	(wire (pts (xy 129.54 114.3) (xy 129.54 118.11)) (stroke (width 0) (type default)) (uuid "cda8c870-1963-4fc4-840b-4f4caf01464e"))
+	(wire (pts (xy 129.54 125.73) (xy 129.54 132.08)) (stroke (width 0) (type default)) (uuid "b34a6a0a-2e21-46ff-96a0-0306992b5198"))
+	(wire (pts (xy 137.16 114.3) (xy 137.16 118.11)) (stroke (width 0) (type default)) (uuid "dc7af542-4ec8-4273-ae70-4d5061f6c3af"))
+	(wire (pts (xy 137.16 125.73) (xy 137.16 132.08)) (stroke (width 0) (type default)) (uuid "da6463e6-f6ba-47c5-ad9e-1bf771cbb17b"))
+	(wire (pts (xy 144.78 109.22) (xy 142.24 109.22)) (stroke (width 0) (type default)) (uuid "6490e962-793f-4f40-8663-4316edaeacbf"))
+	(wire (pts (xy 142.24 109.22) (xy 142.24 104.14)) (stroke (width 0) (type default)) (uuid "dc791cea-146a-4f83-810c-f225b2da4082"))
+	(wire (pts (xy 142.24 104.14) (xy 162.56 104.14)) (stroke (width 0) (type default)) (uuid "d9c1aae8-5e36-46c6-81c0-ef4b8a71ab07"))
+	(wire (pts (xy 162.56 104.14) (xy 162.56 111.76)) (stroke (width 0) (type default)) (uuid "b5d79cb0-bb8a-4252-a4f1-9a79da3afeb9"))
+	(wire (pts (xy 160.02 111.76) (xy 165.1 111.76)) (stroke (width 0) (type default)) (uuid "01bc44ed-9962-425d-85ab-a56d9a4e1da5"))
+	(wire (pts (xy 165.1 111.76) (xy 165.1 105.41)) (stroke (width 0) (type default)) (uuid "6c95f2df-bc3d-409a-a7cc-48bd4642d656"))
+	(wire (pts (xy 165.1 97.79) (xy 165.1 91.44)) (stroke (width 0) (type default)) (uuid "542e0c2c-8e63-47b5-9262-73f79f0d2392"))
+	(wire (pts (xy 175.26 71.12) (xy 175.26 76.2)) (stroke (width 0) (type default)) (uuid "c51f71e4-cd26-4d3d-a316-f4846bd312e3"))
+	(wire (pts (xy 182.88 66.04) (xy 182.88 50.8)) (stroke (width 0) (type default)) (uuid "9cfdbb3b-e5d0-4699-85c1-769f39ba45cf"))
+	(wire (pts (xy 190.5 59.69) (xy 190.5 50.8)) (stroke (width 0) (type default)) (uuid "275a0532-8ac0-41ae-92bb-d1c5a8a7120b"))
+	(wire (pts (xy 190.5 67.31) (xy 190.5 92.71)) (stroke (width 0) (type default)) (uuid "f84200aa-6a93-4ad1-8bd2-54a2a12873dc"))
+	(wire (pts (xy 182.88 81.28) (xy 190.5 81.28)) (stroke (width 0) (type default)) (uuid "8a091dc3-97a4-489e-bc34-81fc2644478e"))
+	(wire (pts (xy 190.5 100.33) (xy 190.5 132.08)) (stroke (width 0) (type default)) (uuid "d1709c0e-040d-40d3-9ef5-6d53df21e5ba"))
+	(wire (pts (xy 200.66 46.99) (xy 200.66 50.8)) (stroke (width 0) (type default)) (uuid "2a38b48a-723d-4427-ac92-ee0f36bc2762"))
+	(no_connect (at 218.44 91.44) (uuid "1983ce31-6c2e-476d-9e76-100cf1f72a8c"))
+	(no_connect (at 226.06 86.36) (uuid "49c11aa8-1bf9-47dd-8e19-171d0fbe3338"))
+	(no_connect (at 226.06 96.52) (uuid "d67ba84b-04a0-467d-b981-38cf4f8aaf21"))
 	(global_label "IN+"
 		(shape passive)
 		(at 33.02 88.9 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "c5a71c85-7228-4a58-9d44-8d62ba88f345")
+		(uuid "241ed7b7-e82b-4c73-b5d7-e9dbcfc95732")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 88.9 0) (effects (font (size 1.27 1.27)) (justify right) (hide yes)))
 	)
 	(global_label "IN-"
@@ -1479,7 +1564,7 @@
 		(at 33.02 111.76 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "5c349e62-c1c1-4621-8010-932f79acf108")
+		(uuid "e817c648-865f-433c-ac28-ea0b2d9c8fb6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 33.02 111.76 0) (effects (font (size 1.27 1.27)) (justify right) (hide yes)))
 	)
 	(global_label "BIAS OUT"
@@ -1487,7 +1572,7 @@
 		(at 71.12 83.82 90)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "8701cad5-f8b6-43d0-b696-7add5dc5e769")
+		(uuid "7bd66a7d-859f-4644-9404-af3b7a7498ac")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 71.12 83.82 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 	)
 	(global_label "BIAS IN"
@@ -1495,7 +1580,7 @@
 		(at 116.84 114.3 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "f18638d9-aa2d-462d-b2f5-7b29d632e5c2")
+		(uuid "2fe7fd71-fcea-44c5-b49f-fcf80392aa60")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 116.84 114.3 0) (effects (font (size 1.27 1.27)) (justify right) (hide yes)))
 	)
 	(global_label "REF+"
@@ -1503,7 +1588,7 @@
 		(at 200.66 39.37 90)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "a158e184-de1d-4802-af5c-884d71370a44")
+		(uuid "d89de3a6-6c79-49bf-a074-1c3ff7a2167b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 39.37 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 	)
 	(global_label "CORE_TOP"
@@ -1511,7 +1596,7 @@
 		(at 208.28 50.8 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "691ab118-7e93-4e21-8488-8cc496e096f6")
+		(uuid "45256ffa-c2fa-4064-b0fe-492733cb9a86")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 50.8 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 	)
 	(global_label "CORE_BOT"
@@ -1519,7 +1604,7 @@
 		(at 208.28 132.08 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "ecf39be5-5787-4d4b-9e80-b0ada3783789")
+		(uuid "795c060e-bce1-4ee5-a99d-4cea891ae321")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 132.08 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 	)
 	(symbol
@@ -1606,7 +1691,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify right))
 		)
-		(property "Value" "220pF C0G"
+		(property "Value" "1nF C0G"
 			(at 37.84 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1619,12 +1704,12 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C106210"
+		(property "LCSC" "C106246"
 			(at 40.64 104.14 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "CC0603JRNPO9BN221"
+		(property "MPN" "CC0603JRNPO9BN102"
 			(at 40.64 104.14 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
@@ -1871,10 +1956,10 @@
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "R11") (unit 1))))
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC817")
+		(lib_id "studer-vca:BCM56DS")
 		(at 93.98 91.44 0)
 		(mirror y)
-		(unit 1)
+		(unit 2)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1882,59 +1967,64 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "49685a11-4c36-4948-9111-ba695ecce3cf")
-		(property "Reference" "Q3"
+		(property "Reference" "Q1"
 			(at 89.38 90.17 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "BC847B"
+		(property "Value" "BCM56DS"
 			(at 89.38 92.71 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C57668"
+		(property "LCSC" ""
 			(at 93.98 91.44 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BC847B,215"
+		(property "MPN" "BCM56DSX"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf"
-			(at 93.98 91.44 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" "NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCM56DS.pdf"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "2"
+		(property "Description" "Matched double NPN transistor, 80 V, 1 A, SOT-457 (TSOP6)"
+			(at 93.98 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "bias replica, unit B (was Q3 on the original board)"
+			(at 93.98 91.44 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "4"
 			(uuid "aa061c4a-34be-44db-be3b-a4f1421e43ca")
 		)
-		(pin "1"
+		(pin "2"
 			(uuid "87a157cb-357f-4a28-960f-5f98e5df0fde")
 		)
 		(pin "3"
 			(uuid "d12b952e-f57e-46be-ab0b-5d6ba5440f77")
 		)
-		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "Q3") (unit 1))))
+		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "Q1") (unit 2))))
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -2353,7 +2443,7 @@
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "R7") (unit 1))))
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC817")
+		(lib_id "studer-vca:BCM56DS")
 		(at 177.8 66.04 0)
 		(mirror y)
 		(unit 1)
@@ -2370,56 +2460,61 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "BC847B"
+		(property "Value" "BCM56DS"
 			(at 173.2 67.31 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
 			(at 177.8 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C57668"
+		(property "LCSC" ""
 			(at 177.8 66.04 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BC847B,215"
+		(property "MPN" "BCM56DSX"
 			(at 177.8 66.04 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf"
-			(at 177.8 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" "NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCM56DS.pdf"
 			(at 177.8 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "2"
+		(property "Description" "Matched double NPN transistor, 80 V, 1 A, SOT-457 (TSOP6)"
+			(at 177.8 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "bias replica, unit A (was Q1 on the original board)"
+			(at 177.8 66.04 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "5"
 			(uuid "9b8eb848-c3f3-4e2c-96ba-a4205f634c57")
 		)
 		(pin "1"
 			(uuid "2a8fab40-ad11-4234-9508-c3169d12f857")
 		)
-		(pin "3"
+		(pin "6"
 			(uuid "b6b7137f-5495-4c3b-b40e-132b81bad3a1")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "Q1") (unit 1))))
 	)
 	(symbol
-		(lib_id "Transistor_BJT:BC807")
+		(lib_id "studer-vca:BCM53DS")
 		(at 177.8 81.28 180)
 		(unit 1)
 		(body_style 1)
@@ -2435,53 +2530,128 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "BC857B"
+		(property "Value" "BCM53DS"
 			(at 173.2 82.55 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C59205"
+		(property "LCSC" "C549553"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BC857B,215"
+		(property "MPN" "BCM53DSX"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC857_SER.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCM53DS.pdf"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "PNP transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM857BS core pairs)"
+		(property "Description" "Matched double PNP transistor, 80 V, 1 A, SOT-457 (TSOP6)"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "bias replica, unit A (was Q2 on the original board); unit B unused"
+			(at 177.8 81.28 0)
+			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
 			(uuid "15db4431-abb7-41b0-9827-ba385d20fe4b")
 		)
-		(pin "3"
+		(pin "6"
 			(uuid "7615351d-1a05-48bf-991d-4598af33b17a")
 		)
-		(pin "2"
+		(pin "5"
 			(uuid "49088b02-f8d9-4058-b611-447af0c36c1e")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "Q2") (unit 1))))
+	)
+		(symbol
+		(lib_id "studer-vca:BCM53DS")
+		(at 223.52 91.44 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fd55fd78-a215-5fec-a964-dadeead960f4")
+		(property "Reference" "Q2"
+			(at 228.12 90.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Value" "BCM53DS"
+			(at 228.12 92.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(at 223.52 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C549553"
+			(at 223.52 91.44 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "BCM53DSX"
+			(at 223.52 91.44 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BCM53DS.pdf"
+			(at 223.52 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Description" "Matched double PNP transistor, 80 V, 1 A, SOT-457 (TSOP6)"
+			(at 223.52 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "bias replica package, unit B: unused"
+			(at 223.52 91.44 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "2"
+			(uuid "97c5610f-8d68-5834-b324-d23cafe54489")
+		)
+		(pin "3"
+			(uuid "823cadeb-45d1-58bc-bbd6-b3da532bc14f")
+		)
+		(pin "4"
+			(uuid "c9a67854-14f2-5a91-9f8f-5b093a42eb62")
+		)
+		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "Q2") (unit 2))))
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -2911,7 +3081,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "38d2f8bb-4cc8-4078-9aa9-3bdf1cc6c4f8")
+		(uuid "d679e5c9-fe7d-47b0-91fb-c1ccf9f5acbe")
 		(property "Reference" "#PWR0113"
 			(at 175.26 60.96 0)
 			(hide yes)
@@ -2947,7 +3117,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "6824b9a1-ef7f-4c15-b2e9-a68c2a828bc3")
+			(uuid "385febf7-da06-4a18-aa20-832aff445012")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "#PWR0113") (unit 1))))
 	)
@@ -2961,7 +3131,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "0e549ef2-3c84-487f-8e18-eb7e7df330d1")
+		(uuid "9dce5788-7db6-49d8-961b-8d0b01649ccd")
 		(property "Reference" "#PWR0114"
 			(at 50.8 129.54 0)
 			(hide yes)
@@ -2997,7 +3167,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "da0a0a71-54ec-4f27-9cad-3c612f36073a")
+			(uuid "aeab0553-e384-49a1-96bd-9b11fb6f2480")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "#PWR0114") (unit 1))))
 	)
@@ -3011,7 +3181,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f022fe85-a89e-428e-aeb0-5e2a042dda5a")
+		(uuid "b46c4569-2582-48f0-8f42-95bef79310f1")
 		(property "Reference" "#PWR0115"
 			(at 50.8 144.78 0)
 			(hide yes)
@@ -3047,7 +3217,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "9ee14dc8-e367-4a51-b443-ed59ecf6bcd7")
+			(uuid "cd28423d-fd18-40f7-8dbc-d5c03513dc68")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "#PWR0115") (unit 1))))
 	)
@@ -3061,7 +3231,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "d7472408-3d5e-47b8-af58-8eb9f9c58c0d")
+		(uuid "bd7cc3cb-402d-4701-a015-d5a74ce7a23e")
 		(property "Reference" "#PWR0116"
 			(at 66.04 125.73 0)
 			(hide yes)
@@ -3097,7 +3267,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "d304ef4b-c7c7-436f-9be4-a46fe5d98de4")
+			(uuid "55bea4cb-639a-4ccd-b452-c992339b32d0")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "#PWR0116") (unit 1))))
 	)
@@ -3111,7 +3281,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8853ffb1-9a50-4923-9c71-b5439431f313")
+		(uuid "35709a36-db79-40cb-acb2-6b9c0abe9756")
 		(property "Reference" "#PWR0117"
 			(at 66.04 133.35 0)
 			(hide yes)
@@ -3147,7 +3317,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "a752c937-8d4e-46e5-80c8-2b96db3a72fe")
+			(uuid "745777b5-b0d8-4a92-8805-cbff47a882f6")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "#PWR0117") (unit 1))))
 	)
@@ -3161,7 +3331,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "8db9fa21-87a9-49ea-8b32-825f809c9f40")
+		(uuid "a9cc5618-c5eb-4450-beef-e76597a835c6")
 		(property "Reference" "#PWR0118"
 			(at 66.04 147.32 0)
 			(hide yes)
@@ -3197,7 +3367,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "2c712006-0554-4cd5-a3b6-52d44bcafffa")
+			(uuid "8f921a38-9bae-42c1-be11-8a24d86451ce")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "#PWR0118") (unit 1))))
 	)
@@ -3211,7 +3381,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ce174d48-0534-4c1c-918d-4df52cf42667")
+		(uuid "bfebf3c2-5112-402b-be7b-8ecf4173804c")
 		(property "Reference" "#PWR0119"
 			(at 66.04 154.94 0)
 			(hide yes)
@@ -3247,7 +3417,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(pin "1"
-			(uuid "5f82bbaf-b9b0-4199-90f5-d69b92a21709")
+			(uuid "63675472-c20a-4a73-b814-5bd95ef0555d")
 		)
 		(instances (project "studer-vca" (path "/ad9f2f12-9ee0-4ffe-afeb-c9a64e6fe024/7ecb03f5-a9f3-4ae6-b4b8-c9ac14952b0a" (reference "#PWR0119") (unit 1))))
 	)

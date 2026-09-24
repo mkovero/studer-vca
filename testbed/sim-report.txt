@@ -6,14 +6,14 @@ tools/sim/gen_spice.py for why temperature dominates those two figures.
 rails and DC operating point (module in the socket, servo closed, CV pot centred)
   +15 V rail at the module   +14.589 V   (terminal 15.000, less Schottky + PTC + 1R)
   -15 V rail at the module   -14.587 V
-  pin 5 BIAS OUT             -0.0697 V   (bench -0.096, sim rig -0.064)
-  pin 6 BIAS IN              -0.0311 V   (bench -0.333, sim rig -0.020)
+  pin 5 BIAS OUT             -0.0789 V   (bench -0.096, sim rig -0.064)
+  pin 6 BIAS IN              -0.0306 V   (bench -0.333, sim rig -0.020)
   pin 18 REF+                +9.742 V   (bench +9.87 warm, nominal build is higher)
   pin 19 REF-                -9.743 V
   pin 1 CV                   +0.0001 V   (pot centred: expect ~0)
   CV buffer output           -0.0002 V
-  output terminal DC         +0.0013 V
-  supply current             77.67 mA / 78.60 mA
+  output terminal DC         +0.0016 V
+  supply current             77.69 mA / 78.60 mA
 
 Fixture power budget (branch currents at the DC operating point)
   TD3 green LED                  5.46 mA
@@ -21,8 +21,8 @@ Fixture power budget (branch currents at the DC operating point)
   TRV1 CV pot across REF±        1.95 mA
   TRV2 CV ADJ pot                0.19 mA
   named branches                13.06 mA
-  total from the +15 V terminal  77.67 mA
-  rest: module + op-amps        64.61 mA
+  total from the +15 V terminal  77.69 mA
+  rest: module + op-amps        64.63 mA
   the module model alone draws 42.6 mA; bench measures ~23 mA per rail, so a real
   board should sit well under the 100 mA per rail the power-up procedure calls for
 
@@ -38,12 +38,14 @@ CV chain: pot -> buffer -> 10 k -> pin 1, against the 10 k pulldown
 CV law through the fixture (1 kHz, IN terminal to OUT terminal)
   wiper   pin 1 V    gain dB   slope dB/V
   0.20     +2.923     +29.57   
-  0.35     +1.461     +14.95      10.00
+  0.35     +1.461     +14.94      10.01
   0.50     +0.000      +0.31      10.02
-  0.65     -1.461     -14.34      10.02
-  0.80     -2.923     -28.96      10.00
+  0.65     -1.461     -14.33      10.02
+  0.80     -2.920     -28.93      10.01
   bench: 9.6 dB/V at pin 1 (README, CV-to-gain transfer function)
 
-Solved only with rshunt=1e8 (see RSHUNT_RETRY): 1 run(s)
+Solved only with rshunt=1e8 (see RSHUNT_RETRY): 3 run(s)
   op: t_cv_buf, v(n_cv)
+  op: v(n_cv)
+  ac lin 1 1k 1k: vm(t_in_t), vm(t_out_t)
 

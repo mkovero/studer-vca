@@ -77,17 +77,18 @@ KEEP_STUBS = os.environ.get('KEEP_STUBS', '1') == '1'
 ORDERING = os.environ.get('ORDERING', '')       # router net ordering; '' = its default (mps)
 POWER = {'GND', '+15V', '-15V'}
 # routed first on a clear board: audio summing nodes, the long pin-6 run, and every net of
-# the translinear core (matched pairs Q4-Q7, SOT-363 at 0.65 mm pitch)
+# the translinear core (matched pairs Q4-Q7, SOT-457 at 0.95 mm pitch)
 PRIORITY = ['IN-', 'OUT', 'BIAS IN']
 CORE = ['Q4', 'Q5', 'Q6', 'Q7']
 # thermal cluster: 2x2 common-centroid block at the core's original centre, NPN pairs
 # (Q4, Q6) on one diagonal, PNP pairs (Q5, Q7) on the other; top half above bottom half
 CLUSTER = {'Q4': (-1, -1), 'Q5': (1, -1), 'Q7': (-1, 1), 'Q6': (1, 1)}
-# mm between package centres. Also the via-room knob for the core: the four SOT-363 carry every
-# net that failed to route in the 2026-09-22 GAP=0.15 run, and at 4.0 mm their courtyards leave
-# about 1.4 mm between packages for a 0.6 mm via plus clearance. Widening trades a little thermal
-# coupling for room; the common-centroid arrangement is unaffected.
-CLUSTER_PITCH = float(os.environ.get('CLUSTER_PITCH', 4.0))
+# mm between package centres. Also the via-room knob for the core: the four packages carry every
+# net that failed to route in the 2026-09-22 GAP=0.15 run. SOT-363 sat at 4.0 mm, leaving
+# 1.1-1.6 mm between 2.9 x 2.4 mm courtyards for a 0.6 mm via plus clearance. The BCM56DS/BCM53DS
+# core (2026-09-24) is SOT-457, 4.1 x 3.5 mm, and 5.2 mm keeps the same gaps. Widening trades a
+# little thermal coupling for room; the common-centroid arrangement is unaffected.
+CLUSTER_PITCH = float(os.environ.get('CLUSTER_PITCH', 5.2))
 CLUSTER_KEEPOUT = None       # no-tracks area under the block (mm margin); None = off, it
                              # congested the bottom layer and the thermal gain is marginal
 # Locking stage 1 was tried and is much worse: freerouting cannot move the locked tracks and
@@ -116,7 +117,11 @@ NUDGE = {}
 #
 # The cost is a ~6 mm run from R52 up to R40. It is a DC supply feed to a shunt reference, not the
 # REF node, so length there buys much less trouble than a displaced op-amp.
-PLACE = {'R51': (49.86, 6.63, 0),
+# Q1 is a BCM56DS holding the bias replica's two NPNs, Q1 and Q3 of the original board (Q3 is its
+# unit B). Placed from the holes it would sit at the centroid of Q1 and Q3 - on top of Q2, which
+# stands between them - so it takes Q1's own spot; Q2 keeps its own, and Q3's is left free.
+PLACE = {'Q1': (21.11, 4.96, 0),
+         'R51': (49.86, 6.63, 0),
          'R52': (49.90, 12.35, 0), 'R53': (52.50, 11.80, 90)}
 AUTO = set()
 # Nothing is anchored any more. U4 used to be: it was the one TO-92, hand-soldered, and it kept
@@ -462,7 +467,12 @@ def snap_axes(board, tol=SNAP_TOL):
     """Pull parts that nearly share an x (or y) onto the average of the group."""
     moved = 0
     for axis in (0, 1):
-        fps = [f for f in board.GetFootprints() if f.GetReference() != 'J1']
+        # Not snapped: the core block, which is rigid - snapping one of its rows onto a neighbour's
+        # line breaks the common centroid - and the decoupling caps, which belong to their op-amp.
+        # legalize() holds a cap fixed, so a cap snapped into its op-amp's courtyard moves the
+        # op-amp instead: C5 took U1 21 mm across the board when the SOT-457 Q2 bridged two lines.
+        fps = [f for f in board.GetFootprints()
+               if f.GetReference() != 'J1' and f.GetReference() not in CLUSTER and f.GetReference() not in DECOUPLE]
         key = lambda f: pcbnew.ToMM(f.GetPosition().x if axis == 0 else f.GetPosition().y)
         groups, cur = [], []
         for f in sorted(fps, key=key):
