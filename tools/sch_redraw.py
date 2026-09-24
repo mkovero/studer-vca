@@ -166,6 +166,21 @@ KEEP_0805 = {}   # ref -> (footprint, LCSC, MPN)
 # repackage(), so the new value picks up its own LCSC number from PARTS_0603.
 RETUNE = {'R40': '1.2k'}
 
+# Q1-Q3 are the core's bias replica (2026-09-24). Q1 (NPN) and Q2 (PNP) set the core rails -
+# (CORE_TOP - CORE_BOT)/2 = Vbe(Q1) + Veb(Q2), Q3 regulating - and each core half is one NPN plus
+# one PNP junction, so the core idles at Q1's current scaled by sqrt(Is_core_npn Is_core_pnp /
+# Is_Q1 Is_Q2). The original used BC337/BC327 for all of them, a ratio of 1 and ~48 uA per core
+# device. BC817-40/BC807-40 here against BCM847BS/BCM857BS cores made it 0.17: the core idled at
+# ~8.6 uA and THD simulated 2-2.4x the original's. They must be the same die family as the core
+# pairs. Same SOT-23 footprint and B-E-C pinout, so only the part changes. README, *Core bias is a
+# replica*.
+_BC847B = ('BC847B', 'C57668', 'BC847B,215', 'https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf',
+           'NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)')
+_BC857B = ('BC857B', 'C59205', 'BC857B,215', 'https://assets.nexperia.com/documents/data-sheet/BC857_SER.pdf',
+           'PNP transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM857BS core pairs)')
+RESOURCE_FIELDS = ('Value', 'LCSC', 'MPN', 'Datasheet', 'Description')
+RESOURCE = {'Q1': _BC847B, 'Q2': _BC857B, 'Q3': _BC847B}   # ref -> RESOURCE_FIELDS
+
 
 def set_prop(block, name, value):
     return re.sub(rf'(\(property "{name}" )"[^"]*"', lambda m: m.group(1) + f'"{value}"', block, count=1)
@@ -568,6 +583,9 @@ def main():
             s, txt = blocks[(ref, unit)]
             if ref in RETUNE: txt = set_prop(txt, 'Value', RETUNE[ref])
             txt = repackage(txt, ref)
+            if ref in RESOURCE:
+                for name, v in zip(RESOURCE_FIELDS, RESOURCE[ref]):
+                    txt = set_prop(txt, name, v)
             used.add((ref, unit))
             pl = pin_list(s['lib_id'], unit, x, y, rot, mir)
             for n, p, _ in pl: pins[f'{ref}.{n}'] = p

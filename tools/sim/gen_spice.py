@@ -15,8 +15,9 @@ module: it does not reproduce the TO-92 78L62 series regulator, and no deck here
 difference between `orig` and `smd` as original-vs-reproduction overstates it by that much.
 
   orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
-  smd   - SMD build as assigned: BC817-40/BC807-40, BCM847BS/BCM857BS
-          (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
+  smd   - SMD build as assigned: Q1/Q3 BC847B, Q2 BC857B (the core's bias replica, same die
+          family as the core - see README, *Core bias is a replica*), Q12/Q13 BC817-40,
+          BCM847BS/BCM857BS (BC847B/BC857B dies), NJM4580 (RC4559 macro-model, none public),
           TL072, R9 = 22M
   opa   - smd build with U2 = OPA1642, everything else as drawn. Matches the
           TL072 build at every CV; see README.md, open question 4. Its op point must be
@@ -58,6 +59,7 @@ BUILDS = {
     'orig': dict(q=lambda orig, val: ORIG_Q[orig],
                  opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='21.5M'),
     'smd': dict(q=lambda orig, val: {'BC817-40': 'BC817-40', 'BC807-40': 'BC807-40',
+                                     'BC847B': 'BC847B', 'BC857B': 'BC857B',
                                      'BCM847BS': 'BC847B', 'BCM857BS': 'BC857B'}[val],
                 opamp={'U1': 'RC4559', 'U2': 'TL072', 'U3': 'RC4559'}, r9='22M'),
 }

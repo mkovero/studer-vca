@@ -6,13 +6,13 @@ tools/sim/gen_spice.py for why temperature dominates those two figures.
 rails and DC operating point (module in the socket, servo closed, CV pot centred)
   +15 V rail at the module   +14.589 V   (terminal 15.000, less Schottky + PTC + 1R)
   -15 V rail at the module   -14.587 V
-  pin 5 BIAS OUT             -0.0644 V   (bench -0.096, sim rig -0.064)
-  pin 6 BIAS IN              -0.0286 V   (bench -0.333, sim rig -0.020)
+  pin 5 BIAS OUT             -0.0697 V   (bench -0.096, sim rig -0.064)
+  pin 6 BIAS IN              -0.0311 V   (bench -0.333, sim rig -0.020)
   pin 18 REF+                +9.742 V   (bench +9.87 warm, nominal build is higher)
   pin 19 REF-                -9.743 V
   pin 1 CV                   +0.0001 V   (pot centred: expect ~0)
   CV buffer output           -0.0002 V
-  output terminal DC         +0.0001 V
+  output terminal DC         +0.0013 V
   supply current             77.67 mA / 78.60 mA
 
 Fixture power budget (branch currents at the DC operating point)
@@ -37,14 +37,13 @@ CV chain: pot -> buffer -> 10 k -> pin 1, against the 10 k pulldown
 
 CV law through the fixture (1 kHz, IN terminal to OUT terminal)
   wiper   pin 1 V    gain dB   slope dB/V
-  0.20     +2.923     +29.66   
-  0.35     +1.461     +14.98      10.04
-  0.50     +0.000      +0.31      10.04
-  0.65     -1.461     -14.37      10.04
-  0.80     -2.920     -29.05      10.06
+  0.20     +2.923     +29.57   
+  0.35     +1.461     +14.95      10.00
+  0.50     +0.000      +0.31      10.02
+  0.65     -1.461     -14.34      10.02
+  0.80     -2.923     -28.96      10.00
   bench: 9.6 dB/V at pin 1 (README, CV-to-gain transfer function)
 
-Solved only with rshunt=1e8 (see RSHUNT_RETRY): 2 run(s)
+Solved only with rshunt=1e8 (see RSHUNT_RETRY): 1 run(s)
   op: t_cv_buf, v(n_cv)
-  op: v(n_cv)
 

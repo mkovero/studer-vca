@@ -67,7 +67,7 @@ Data files:
 
 | Script | What it does |
 |---|---|
-| `gen_spice.py` | Netlist → ngspice deck in two builds: `orig` (BC337-40/BC327-40, RC4559, TL072, R9 21.5 M) and `smd` (BC817-40/BC807-40, BC847B/BC857B for the matched duals, RC4559 model for NJM4580, TL072, R9 22 M); adds the README bench rig (±15 V, 3 k input network, CV source + 10 k pulldown, 10 k on pin 2, I-to-V 3 k‖150 p, bias servo). Fetches vendor models into `overlay/sim/models` (not committed) |
+| `gen_spice.py` | Netlist → ngspice deck in two builds: `orig` (BC337-40/BC327-40, RC4559, TL072, R9 21.5 M) and `smd` (Q1/Q3 BC847B and Q2 BC857B - the core's bias replica - Q12/Q13 BC817-40, BC847B/BC857B for the matched duals, RC4559 model for NJM4580, TL072, R9 22 M); adds the README bench rig (±15 V, 3 k input network, CV source + 10 k pulldown, 10 k on pin 2, I-to-V 3 k‖150 p, bias servo). Fetches vendor models into `overlay/sim/models` (not committed) |
 | `run_sim.py` | DC fingerprint, servo DC and a CV sweep vs the bench data → `overlay/sim/report.txt` |
 
 Model caveats (see the Gotchas below): the TI RC4559/TL072 macro-models return op-amp output current to

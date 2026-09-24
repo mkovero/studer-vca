@@ -469,7 +469,7 @@
 				)
 			)
 		)
-		(property "Value" "BC807-40"
+		(property "Value" "BC857B"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(uuid "cbbad78f-e061-5686-93c1-9115fc2a0439")
@@ -480,7 +480,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC807_SER.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC857_SER.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -491,7 +491,7 @@
 				)
 			)
 		)
-		(property "Description" "PNP transistor, 500 mA, 45 V, SOT-23 (BC327 SMD equivalent)"
+		(property "Description" "PNP transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM857BS core pairs)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -514,7 +514,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C57316"
+		(property "LCSC" "C59205"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -526,7 +526,7 @@
 				)
 			)
 		)
-		(property "MPN" "BC807-40,215"
+		(property "MPN" "BC857B,215"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5976,7 +5976,7 @@
 				)
 			)
 		)
-		(property "Value" "BC817-40"
+		(property "Value" "BC847B"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(uuid "ab035d6c-9e7f-5372-a3f1-a0330f742e01")
@@ -5987,7 +5987,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC817_SER.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5998,7 +5998,7 @@
 				)
 			)
 		)
-		(property "Description" "NPN transistor, 500 mA, 45 V, SOT-23 (BC337 SMD equivalent)"
+		(property "Description" "NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6021,7 +6021,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C52801"
+		(property "LCSC" "C57668"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6033,7 +6033,7 @@
 				)
 			)
 		)
-		(property "MPN" "BC817-40,215"
+		(property "MPN" "BC847B,215"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7082,7 +7082,7 @@
 				)
 			)
 		)
-		(property "Value" "BC817-40"
+		(property "Value" "BC847B"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(uuid "38a2f7e3-528d-5e43-999e-0079cbf14a17")
@@ -7093,7 +7093,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC817_SER.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7104,7 +7104,7 @@
 				)
 			)
 		)
-		(property "Description" "NPN transistor, 500 mA, 45 V, SOT-23 (BC337 SMD equivalent)"
+		(property "Description" "NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7127,7 +7127,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C52801"
+		(property "LCSC" "C57668"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7139,7 +7139,7 @@
 				)
 			)
 		)
-		(property "MPN" "BC817-40,215"
+		(property "MPN" "BC847B,215"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

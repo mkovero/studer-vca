@@ -1888,7 +1888,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "BC817-40"
+		(property "Value" "BC847B"
 			(at 89.38 92.71 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1901,24 +1901,24 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C52801"
+		(property "LCSC" "C57668"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BC817-40,215"
+		(property "MPN" "BC847B,215"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC817_SER.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "NPN transistor, 500 mA, 45 V, SOT-23 (BC337 SMD equivalent)"
+		(property "Description" "NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -2370,7 +2370,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "BC817-40"
+		(property "Value" "BC847B"
 			(at 173.2 67.31 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2383,24 +2383,24 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C52801"
+		(property "LCSC" "C57668"
 			(at 177.8 66.04 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BC817-40,215"
+		(property "MPN" "BC847B,215"
 			(at 177.8 66.04 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC817_SER.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC847_SER.pdf"
 			(at 177.8 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "NPN transistor, 500 mA, 45 V, SOT-23 (BC337 SMD equivalent)"
+		(property "Description" "NPN transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM847BS core pairs)"
 			(at 177.8 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -2435,7 +2435,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "BC807-40"
+		(property "Value" "BC857B"
 			(at 173.2 82.55 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2448,24 +2448,24 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C57316"
+		(property "LCSC" "C59205"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BC807-40,215"
+		(property "MPN" "BC857B,215"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC807_SER.pdf"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BC857_SER.pdf"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "PNP transistor, 500 mA, 45 V, SOT-23 (BC327 SMD equivalent)"
+		(property "Description" "PNP transistor, 100 mA, 45 V, SOT-23 (same die family as the BCM857BS core pairs)"
 			(at 177.8 81.28 0)
 			(hide yes)
 			(show_name no)
