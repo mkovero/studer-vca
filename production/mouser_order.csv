@@ -1,0 +1,76 @@
+Mfr Part Number,Manufacturer,Quantity,Description,Customer Part Number,Note
+CC0603KRX7R9BB104,YAGEO,50,VCA module 100nF X7R C,C4 C5 C6 C7 C8 C9,
+CC0603JRNPO9BN103,YAGEO,20,VCA module 10nF C0G C,C1 C2,
+CC0603JRNPO9BN102,YAGEO,10,VCA module 1nF C0G C,C3,
+NJM4580E-TE1,Nisshinbo,20,VCA module NJM4580E SOIC-8,U1 U3,
+TL072CDT,STMicroelectronics,10,VCA module TL072 SOIC-8,U2,
+"BC817-40,215",Nexperia,20,VCA module BC817-40 SOT-23,Q12 Q13,
+TL432BIDBZR,Texas Instruments,10,VCA module CJ431 SOT-23,U4,CJ431 not at Mouser. TL432 = same SOT-23 order 1 REF 2 K 3 A as CJ431 - CHECK TI pin table before fitting (TL431 DBZ is different!)
+BCM53DSX,Nexperia,20,VCA module BCM53DS SOT-23-6,Q2 Q5 Q7,
+BCM56DSX,Nexperia,20,VCA module BCM56DS SOT-23-6,Q1 Q4 Q6,SOURCE ME at LCSC; Mouser only
+RT0603BRD071K2L,YAGEO,50,VCA module 1.2k R,R10 R11 R40 R52 R53,Viking ARG03 at LCSC; YAGEO RT same spec
+RT0603BRD071K5L,YAGEO,20,VCA module 1.5k R,R39 R50,
+RT0603BRD071K8L,YAGEO,20,VCA module 1.8k R,R36 R46,
+RT0603BRD0710RL,YAGEO,20,VCA module 10R R,R23 R28,
+RT0603BRD0710KL,YAGEO,25,VCA module 10k R,R4 R44 R47 R48,
+AT0603BRD0714K7L,YAGEO,10,VCA module 14.7k R,R51,R51; was out of stock at LCSC 2026-09-23
+RT0603BRD0718RL,YAGEO,20,VCA module 18R R,R18 R33,
+RT0603BRD071ML,YAGEO,20,VCA module 1M R,R2 R8,"Viking ARG03 at LCSC; YAGEO RT same spec - check RT reaches 1M, else Susumu RG1608P-105-B-T5"
+RT0603BRD071RL,YAGEO,25,VCA module 1R R,R16 R25 R26 R35,
+RT0603BRD072K2L,YAGEO,20,VCA module 2.2k R,R19 R22,
+RT0603BRD0720RL,YAGEO,20,VCA module 20R R,R30 R31,
+RT0603BRD0720KL,YAGEO,25,VCA module 20k R,R5 R6 R29 R32,
+RC0603JR-0722ML,YAGEO,10,VCA module 22M R,R9,"R9 servo DC feedback, value not critical (orig 21.5M, repo already +2.4%). Thick film 5%; if BOM tool finds no match pick any 0603 22M thick film"
+RT0603BRD0722KL,YAGEO,10,VCA module 22k R,R1,
+RT0603BRD073K3L,YAGEO,20,VCA module 3.3k R,R14 R15,
+RT0603BRD073K6L,YAGEO,10,VCA module 3.6k R,R41,LCSC-only make; YAGEO RT same spec
+RT0603BRD074K7L,YAGEO,10,VCA module 4.7k R,R7,
+RT0603BRD0747KL,YAGEO,10,VCA module 47k R,R3,
+RT0603BRB07560RL,YAGEO,10,VCA module 560R R,R12,
+RT0603BRD0756KL,YAGEO,10,VCA module 56k R,R42,
+RT0603BRD076K2L,YAGEO,10,VCA module 6.2k R,R13,Viking AR03 at LCSC; YAGEO RT same spec
+RT0603BRD076K81L,YAGEO,10,VCA module 6.81k R,R37,
+RT0603BRD07620RL,YAGEO,10,VCA module 620R R,R45,
+RT0603BRD0768RL,YAGEO,20,VCA module 68R R,R20 R21,LCSC-only make; YAGEO RT same spec
+RT0603BRD07750RL,YAGEO,10,VCA module 750R R,R49,LCSC-only make; YAGEO RT same spec
+ERA-3VEB82R0V,Panasonic,25,VCA module 82R R,R17 R24 R27 R34,
+RT0603BRD079K31L,YAGEO,10,VCA module 9.31k R,R38,
+RT0603BRD07910RL,YAGEO,10,VCA module 910R R,R43,
+61304011121,Wurth Elektronik,2,"VCA module J1: 1x40 2.54mm header strip, break to 2x6 per board (60 pins for 5)",J1,"plain header pins soldered through pads, pointing down"
+EEU-FR1H470,Panasonic,5,"Testbed 47u electrolytic, 6.3mm, 2.5mm pitch (50V, 25V needed)",TC1 TC2,check body is 6.3mm dia
+FG28X7R1H104KNT06,TDK,10,Testbed 100n X7R radial 5mm pitch,TC3-TC6,
+FG28X7R1H154KNT06,TDK,3,Testbed 150n X7R radial 5mm pitch,TC10,verify value exists in FG28; any 150n 50V radial 5mm
+FG28C0G1H151JNT06,TDK,3,Testbed 150p C0G radial 5mm pitch,TC9,
+MKS4C051004J,WIMA,2,Testbed 10u 63V film 15mm pitch 18x9mm,TC7,repo MPN is short form; take Mouser WIMA MKS4 10uF 63V 15mm (18x9x16) match
+MKS2C041001C00KSSD,WIMA,5,Testbed 1u 63V film 5mm pitch,TC8 TC11,body may be 4.5mm wide vs 3.5mm land - fits holes
+1N5819RLG,onsemi,5,Testbed Schottky DO-41,TD1 TD2,
+1N4148TR,onsemi,5,Testbed 1N4148 DO-35,TD5,
+WP710A10GD,Kingbright,3,Testbed 3mm green LED,TD3,
+WP710A10ID,Kingbright,3,Testbed 3mm red LED,TD4,
+MF-R010,Bourns,4,Testbed PTC fuse 100mA hold,TF1 TF2,
+NE5532P,Texas Instruments,3,Testbed NE5532 DIP-8,TU2,
+TL072CP,Texas Instruments,3,Testbed TL072 DIP-8,TU1,
+3296W-1-103LF,Bourns,2,Testbed 10k 3296W trimmer,TRV1,
+3296W-1-104LF,Bourns,2,Testbed 100k 3296W trimmer,TRV2,
+MFR-25FBF52-1R,YAGEO,5,Testbed 1R 1% 0207 axial,TR1 TR2,if no match: any 1R 1% 0207 metal film
+MFR-25FBF52-2K2,YAGEO,5,Testbed 2k2 1% axial,TR3 TR4,
+MFR-25FBF52-10K,YAGEO,10,Testbed 10k 1% axial,TR5 TR6 TR13 TR15,
+MFR-25FBF52-33K,YAGEO,5,Testbed 33k 1% axial,TR7 TR11,
+MFR-25FBF52-4K7,YAGEO,3,Testbed 4k7 1% axial,TR8,
+MFR-25FBF52-680K,YAGEO,3,Testbed 680k 1% axial,TR9,
+MFR-25FBF52-3K3,YAGEO,3,Testbed 3k3 1% axial,TR10,
+MFR-25FBF52-47R,YAGEO,3,Testbed 47R 1% axial,TR12,
+MFR-25FBF52-1K,YAGEO,3,Testbed 1k 1% axial,TR14,
+MFR-25FBF52-330K,YAGEO,3,Testbed 330k 1% axial,TR16,
+MFR-25FBF52-3K,YAGEO,5,Testbed 3k 1% axial,TR21 TR22,
+1715721,Phoenix Contact,8,"Testbed MKDS 1,5/2-5,08 terminal block",TJ4-TJ7,
+1715734,Phoenix Contact,2,"Testbed MKDS 1,5/3-5,08 terminal block",TJ1,
+SSW-106-01-T-S,Samtec,5,Testbed 1x6 2.54mm socket for module,TJ2 TJ3,takes the module's square header pins
+61300211121,Wurth Elektronik,2,Testbed 1x2 header,TJP1,
+61300311121,Wurth Elektronik,8,Testbed 1x3 header,TJP2-TJP5,
+60900213421,Wurth Elektronik,12,Testbed jumper shunts 2.54mm,TJP1-TJP5,not in repo BOM - headers need shunts
+5000,Keystone,5,Testbed test point red,"TTP13 TTP12 (+15V, P15_B)",1.02mm lead in 1.0mm hole - snug
+5003,Keystone,5,Testbed test point orange,"TTP15 TTP14 (-15V, N15_B)",
+5001,Keystone,5,Testbed test point black,TTP16 TTP17 (GND),
+5002,Keystone,25,Testbed test point white,TTP1-TTP11 (signals),
+TS391AX50,Chip Quik,1,"Solder paste Sn63/Pb37 no-clean T4, 50 g jar, thermally stable","stencil, VCA module","T4 for 0.65 mm pitch through 0.12 mm stencil; no fridge needed. Alt if missing: SMD291AX50T4 (same alloy/T4, refrigerate). Still wash flux - R9 22M / R8 1M"
