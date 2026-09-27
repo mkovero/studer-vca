@@ -41,7 +41,7 @@ per-part fee that dominates a run this small.
 
 **Parts**
 - **Mouser order list: `production/mouser_order.csv`** (2026-09-27) — module + testbed + solder paste
-  (Chip Quik TS391AX50, Sn63/Pb37 T4), for Mouser's BOM tool. LCSC-only parts swapped: U4 CJ431 →
+  (Chip Quik TS391AX, 15 g syringe, Sn63/Pb37 T4); sized for 5 modules + 1 testbed, testbed wires go straight in (no terminal blocks), for Mouser's BOM tool. LCSC-only parts swapped: U4 CJ431 →
   TI TL432BIDBZR (check pin table), R9 → YAGEO RC0603JR-0722ML, Viking/PTFR 0.1 % → YAGEO RT
   (2026-09-27, after the BOM tool: R51 → Panasonic ERA-3AEB, R2/R8/R12/R37 → Vishay TNPW…BEEN, same 0.1 % / 25 ppm;
   10 n C0G → Murata; Keystone test points need Mouser P/N 534-xxxx or the tool matches Adafruit - add them by hand;
