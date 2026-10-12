@@ -8,7 +8,7 @@ TL072CDT,STMicroelectronics,10,VCA module TL072 SOIC-8,U2,
 TL432BIDBZR,Texas Instruments,10,VCA module CJ431 SOT-23,U4,CJ431 not at Mouser. TL432 = same SOT-23 order 1 REF 2 K 3 A as CJ431 - CHECK TI pin table before fitting (TL431 DBZ is different!)
 BCM53DSX,Nexperia,18,VCA module BCM53DS SOT-23-6,Q2 Q5 Q7,
 BCM56DSX,Nexperia,18,VCA module BCM56DS SOT-23-6,Q1 Q4 Q6,SOURCE ME at LCSC; Mouser only
-RT0603BRD071K2L,YAGEO,30,VCA module 1.2k R,R10 R11 R40 R52 R53,Viking ARG03 at LCSC; YAGEO RT same spec
+RT0603BRD071K2L,YAGEO,40,VCA module 1.2k R,R10 R11 R40 R52 R53,Viking ARG03 at LCSC; YAGEO RT same spec
 RT0603BRD071K5L,YAGEO,20,VCA module 1.5k R,R39 R50,
 ERA-3AEB182V,Panasonic,20,VCA module 1.8k R,R36 R46,RT0603BRD071K8L backordered 2026-10-12; same spec 0.1 %/25 ppm thin film
 RT0603BRD0710RL,YAGEO,20,VCA module 10R R,R23 R28,
