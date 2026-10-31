@@ -16,7 +16,7 @@ tables. A mismatch is a hard failure: the sheet is not written twice, so a bad r
 previous sheet in place.
 
 Fixture designators carry a T prefix (TR1, TC1, TU1) so nothing collides with the parent Dual
-Limiter's 200-series references, which README.md's tables use throughout. Where a part reproduces
+Limiter's 200-series references, which docs/external-circuit.md's tables use throughout. Where a part reproduces
 a parent component, the parent's designator is in the comment beside it.
 
 Layout and reasoning: ../plan.md. Parent schematic: ../../studer_component_1.915.700_info.pdf p.3.

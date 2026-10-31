@@ -4,8 +4,8 @@ How a design gets from a schematic to boards you can order, as practised on this
 written as a procedure, with the rules that were learned by getting them wrong; the worked numbers
 are from the Studer VCA reproduction, and the reasoning transfers.
 
-The three companion documents: [`README.md`](README.md) is the module itself — bench data, design
-decisions, open questions. [`tools/README.md`](tools/README.md) is the toolchain and its gotchas.
+The three companion documents: [`README.md`](README.md) is the module itself — status and results, with bench data,
+design decisions and open questions under [`docs/`](docs/). [`tools/README.md`](tools/README.md) is the toolchain and its gotchas.
 [`state.md`](state.md) is where the project stands today. This file is the *method*.
 
 Everything regenerates. No stage is a hand edit that a later stage would overwrite.

@@ -1,0 +1,44 @@
+SMD board #1, testbed defaults (JP_CVR 10k, JP_CVF 150n, JP_P3 open, JP_RF off), JP_CV on EXT, AD2 W2 on CV EXT
+ad2_sweep.py, 2026-10-31
+pass 1: gain law, 100 mVrms in
+  W2 -5.0 V  pin1~-2.50 V  gain  -24.81 dB  out     5.8 mV
+  W2 -4.5 V  pin1~-2.25 V  gain  -22.36 dB  out     7.6 mV
+  W2 -4.0 V  pin1~-2.00 V  gain  -19.90 dB  out    10.1 mV
+  W2 -3.5 V  pin1~-1.75 V  gain  -17.41 dB  out    13.5 mV
+  W2 -3.0 V  pin1~-1.50 V  gain  -14.90 dB  out    18.0 mV
+  W2 -2.5 V  pin1~-1.25 V  gain  -12.40 dB  out    24.0 mV
+  W2 -2.0 V  pin1~-1.00 V  gain   -9.91 dB  out    31.9 mV
+  W2 -1.5 V  pin1~-0.75 V  gain   -7.43 dB  out    42.5 mV
+  W2 -1.0 V  pin1~-0.50 V  gain   -4.93 dB  out    56.7 mV
+  W2 -0.5 V  pin1~-0.25 V  gain   -2.45 dB  out    75.4 mV
+  W2 +0.0 V  pin1~+0.00 V  gain   +0.03 dB  out   100.4 mV
+  W2 +0.5 V  pin1~+0.25 V  gain   +2.52 dB  out   133.7 mV
+  W2 +1.0 V  pin1~+0.50 V  gain   +5.01 dB  out   178.0 mV
+  W2 +1.5 V  pin1~+0.75 V  gain   +7.49 dB  out   236.8 mV
+  W2 +2.0 V  pin1~+1.00 V  gain   +9.97 dB  out   315.2 mV
+  W2 +2.5 V  pin1~+1.25 V  gain  +12.45 dB  out   419.5 mV
+  W2 +3.0 V  pin1~+1.50 V  gain  +14.94 dB  out   558.7 mV
+  W2 +3.5 V  pin1~+1.75 V  gain  +17.42 dB  out   743.6 mV
+  W2 +4.0 V  pin1~+2.00 V  gain  +19.91 dB  out   990.4 mV
+  W2 +4.5 V  pin1~+2.25 V  gain  +22.42 dB  out  1321.8 mV
+  W2 +5.0 V  pin1~+2.50 V  gain  +24.93 dB  out  1765.0 mV
+pass 2: THD, input set for >=0.3 Vrms out (max 1 Vrms in)
+  pin1~-2.0 V gain -19.85 dB in 1.000 out 0.102 Vrms | THD out 0.0677% (in 0.0440%) H2..H5 [-64.6, -76.4, -71.8, -79.4]
+  pin1~-1.5 V gain -14.88 dB in 1.000 out 0.180 Vrms | THD out 0.0724% (in 0.0424%) H2..H5 [-63.3, -80.7, -75.7, -77.2]
+  pin1~-1.0 V gain  -9.90 dB in 0.940 out 0.300 Vrms | THD out 0.0902% (in 0.0395%) H2..H5 [-61.1, -75.0, -83.9, -88.6]
+  pin1~-0.5 V gain  -4.93 dB in 0.529 out 0.300 Vrms | THD out 0.0823% (in 0.0306%) H2..H5 [-62.0, -78.2, -81.4, -80.8]
+  pin1~+0.0 V gain  +0.02 dB in 0.299 out 0.300 Vrms | THD out 0.1032% (in 0.0288%) H2..H5 [-59.9, -75.9, -80.4, -83.0]
+  pin1~+0.5 V gain  +4.97 dB in 0.169 out 0.299 Vrms | THD out 0.1050% (in 0.0430%) H2..H5 [-59.8, -76.1, -77.5, -77.8]
+  pin1~+1.0 V gain  +9.92 dB in 0.100 out 0.313 Vrms | THD out 0.0931% (in 0.0674%) H2..H5 [-61.7, -71.6, -72.8, -74.2]
+  pin1~+1.5 V gain +14.87 dB in 0.100 out 0.554 Vrms | THD out 0.0890% (in 0.0602%) H2..H5 [-61.8, -73.1, -75.5, -74.9]
+  pin1~+2.0 V gain +19.84 dB in 0.100 out 0.982 Vrms | THD out 0.0936% (in 0.0665%) H2..H5 [-61.5, -72.0, -73.1, -75.1]
+
+Level sweep, CV 0 V (pot, JP_CV on buffer), ad2thd.py --avg 8
+  in Vrms  out THD   H2..H6 dBc
+  0.030   0.2016%   [-59.3, -59.8, -60.8, -63.0, -63.1]   AD2 floor (in 0.229 %)
+  0.100   0.0976%   [-61.7, -70.2, -72.0, -71.4, -73.8]
+  0.300   0.1147%   [-58.9, -76.8, -81.6, -80.9, -84.0]
+  0.500   0.1139%   [-59.0, -77.1, -81.3, -86.1, -88.1]
+  1.000   0.1400%   [-57.2, -72.8, -90.6, -92.3, -89.5]
+  1.501   0.1425%   [-57.0, -82.9, -84.9, -82.6, -90.1]
+  >= 2.0  AD2 input clips on its 5 V range

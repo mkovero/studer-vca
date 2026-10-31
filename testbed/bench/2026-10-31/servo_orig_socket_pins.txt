@@ -1,0 +1,27 @@
+original module on its own pins (contact suspect). "in A CV": AD2 W1 peak volts, W2 volts. SRV_OUT (TTP10) and BIAS_IN (TTP6) on the Siglent, DC-coupled;
+OUT line from ad2thd.py. The first row (no signal) has no meaningful gain/THD. A row without SRV_OUT/BIAS_IN lines lost its scope read.
+
+in 0 0
+  SRV_OUT  DC   +260.4 mV  min   +224.0 max   +304.0  1k    0.1 mVpk  2k    0.1 mVpk
+  BIAS_IN  DC    -15.5 mV  min   -144.0 max   +104.0  1k    0.0 mVpk  2k    0.0 mVpk
+  OUT gain -0.25 dB dc -12.0 mV THD 143.573% H2 -0.5
+in 0.1414 0
+  SRV_OUT  DC   +269.8 mV  min   -232.0 max   +776.0  1k  471.1 mVpk  2k    3.3 mVpk
+  BIAS_IN  DC    -15.9 mV  min   -144.0 max   +104.0  1k    0.0 mVpk  2k    0.0 mVpk
+  OUT gain +0.62 dB dc -15.3 mV THD 1.639% H2 -35.7
+in 0.4243 0
+  SRV_OUT  DC   +223.5 mV  min   -752.0 max   +992.0  1k  919.3 mVpk  2k   66.6 mVpk
+  BIAS_IN  DC    -47.7 mV  min   -176.0 max    +72.0  1k    0.1 mVpk  2k    0.0 mVpk
+  OUT gain +0.65 dB dc -50.6 mV THD 1.921% H2 -34.3
+in 1.414 0
+  SRV_OUT  DC    +60.2 mV  min  -1000.0 max   +992.0  1k 1231.9 mVpk  2k  115.6 mVpk
+  BIAS_IN  DC    -24.8 mV  min   -152.0 max    +96.0  1k    0.0 mVpk  2k    0.0 mVpk
+  OUT gain +0.71 dB dc -231.8 mV THD 1.765% H2 -35.1
+in 0.1414 -3
+  SRV_OUT  DC   +308.5 mV  min    +40.0 max   +592.0  1k  232.3 mVpk  2k    5.7 mVpk
+  BIAS_IN  DC    -15.1 mV  min   -144.0 max    +96.0  1k    0.0 mVpk  2k    0.0 mVpk
+  OUT gain -14.34 dB dc -7.4 mV THD 0.786% H2 -42.3
+in 0.1414 3
+  SRV_OUT  DC   +246.3 mV  min   -736.0 max   +992.0  1k  914.0 mVpk  2k   84.1 mVpk
+  BIAS_IN  DC    -80.3 mV  min   -208.0 max    +64.0  1k    0.0 mVpk  2k    0.0 mVpk
+  OUT gain +15.58 dB dc -77.5 mV THD 1.660% H2 -35.6

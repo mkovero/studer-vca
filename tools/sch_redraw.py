@@ -168,7 +168,7 @@ KEEP_0805 = {}   # ref -> (footprint, LCSC, MPN)
 # repackage(), so the new value picks up its own LCSC number from PARTS_0603.
 # C3 220 p -> 1 n (2026-09-24): with the BCM56DS/BCM53DS core the U2B loop simulates at -2.3 deg phase
 # margin with 220 p (it oscillates at CV -20 dB), 18 deg at 470 p and 35 deg at 1 n - the fitted
-# BCM847BS build's figure. Flat to 20 kHz; +0.38 dB at 100 kHz. README, *The core becomes BCM56DS*.
+# BCM847BS build's figure. Flat to 20 kHz; +0.38 dB at 100 kHz. docs/design.md, *The core becomes BCM56DS*.
 RETUNE = {'R40': '1.2k', 'C3': '1nF C0G'}
 
 # The core and its bias replica are BCM56DS / BCM53DS (2026-09-24). Q1 (NPN) and Q2 (PNP) set the
@@ -179,7 +179,7 @@ RETUNE = {'R40': '1.2k', 'C3': '1nF C0G'}
 # package and Q2 has a BCM53DS to itself, its unit B unused. The large 1 A die keeps the log law
 # straight at signal current: H3 under gain reduction -82..-87 dBc against -58 for the BCM847BS
 # pairs. Pinout is SOT-457 (1 B1, 2 B2, 3 C2, 4 E2, 5 E1, 6 C1), drawn by studer-vca.kicad_sym.
-# README, *Core bias is a replica* and *The core becomes BCM56DS*.
+# docs/design.md, *Core bias is a replica* and *The core becomes BCM56DS*.
 _SOT457 = 'Package_TO_SOT_SMD:SOT-23-6'
 _BCM56DS = (_SOT457, 'BCM56DS', '', 'BCM56DSX',
             'https://assets.nexperia.com/documents/data-sheet/BCM56DS.pdf',

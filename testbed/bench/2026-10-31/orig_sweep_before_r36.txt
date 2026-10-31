@@ -1,0 +1,32 @@
+pass 1: gain law, 100 mVrms in
+  W2 -5.0 V  pin1~-2.50 V  gain  -21.29 dB  out     8.6 mV
+  W2 -4.5 V  pin1~-2.25 V  gain  -21.76 dB  out     8.2 mV
+  W2 -4.0 V  pin1~-2.00 V  gain  -18.06 dB  out    12.5 mV
+  W2 -3.5 V  pin1~-1.75 V  gain  -16.79 dB  out    14.5 mV
+  W2 -3.0 V  pin1~-1.50 V  gain  -12.61 dB  out    23.4 mV
+  W2 -2.5 V  pin1~-1.25 V  gain  -12.34 dB  out    24.1 mV
+  W2 -2.0 V  pin1~-1.00 V  gain   -9.96 dB  out    31.8 mV
+  W2 -1.5 V  pin1~-0.75 V  gain   -7.28 dB  out    43.3 mV
+  W2 -1.0 V  pin1~-0.50 V  gain   -4.51 dB  out    59.5 mV
+  W2 -0.5 V  pin1~-0.25 V  gain   -1.89 dB  out    80.4 mV
+  W2 +0.0 V  pin1~+0.00 V  gain   +0.61 dB  out   107.2 mV
+  W2 +0.5 V  pin1~+0.25 V  gain   +3.10 dB  out   142.9 mV
+  W2 +1.0 V  pin1~+0.50 V  gain   +5.59 dB  out   190.3 mV
+  W2 +1.5 V  pin1~+0.75 V  gain   +8.08 dB  out   253.4 mV
+  W2 +2.0 V  pin1~+1.00 V  gain  +10.56 dB  out   337.5 mV
+  W2 +2.5 V  pin1~+1.25 V  gain  +13.05 dB  out   449.5 mV
+  W2 +3.0 V  pin1~+1.50 V  gain  +15.55 dB  out   599.1 mV
+  W2 +3.5 V  pin1~+1.75 V  gain  +18.04 dB  out   798.1 mV
+  W2 +4.0 V  pin1~+2.00 V  gain  +20.54 dB  out  1063.7 mV
+  W2 +4.5 V  pin1~+2.25 V  gain  +23.04 dB  out  1420.0 mV
+  W2 +5.0 V  pin1~+2.50 V  gain  +24.72 dB  out  1722.3 mV
+pass 2: THD, input set for >=0.3 Vrms out (max 1 Vrms in)
+  pin1~-2.0 V gain -19.09 dB in 1.000 out 0.111 Vrms | THD out 1.0893% (in 0.0429%) H2..H5 [-39.3, -76.3, -75.2, -77.0]
+  pin1~-1.5 V gain -14.14 dB in 1.000 out 0.196 Vrms | THD out 1.2177% (in 0.0451%) H2..H5 [-38.3, -75.9, -78.0, -86.0]
+  pin1~-1.0 V gain  -9.18 dB in 0.944 out 0.328 Vrms | THD out 1.3687% (in 0.0396%) H2..H5 [-37.3, -75.3, -81.1, -87.7]
+  pin1~-0.5 V gain  -4.26 dB in 0.504 out 0.309 Vrms | THD out 1.3834% (in 0.0306%) H2..H5 [-37.2, -82.8, -77.6, -82.0]
+  pin1~+0.0 V gain  +0.69 dB in 0.280 out 0.303 Vrms | THD out 1.3122% (in 0.0239%) H2..H5 [-37.6, -78.5, -73.6, -81.1]
+  pin1~+0.5 V gain  +5.64 dB in 0.158 out 0.302 Vrms | THD out 1.2115% (in 0.0480%) H2..H5 [-38.3, -76.3, -73.2, -78.4]
+  pin1~+1.0 V gain +10.60 dB in 0.100 out 0.339 Vrms | THD out 1.1085% (in 0.0684%) H2..H5 [-39.1, -71.8, -73.5, -73.9]
+  pin1~+1.5 V gain +15.58 dB in 0.100 out 0.601 Vrms | THD out 1.0351% (in 0.0631%) H2..H5 [-39.7, -72.3, -73.2, -73.5]
+  pin1~+2.0 V gain +20.56 dB in 0.100 out 1.067 Vrms | THD out 0.8998% (in 0.0661%) H2..H5 [-40.9, -71.8, -72.5, -74.9]

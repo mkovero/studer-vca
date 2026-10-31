@@ -5,7 +5,7 @@ Temperature matters more than anything else here: REF+- moves ~39 mV/degC (0.4 %
 the Q12/Q13 current source is Vbe-referenced and nothing compensates it. ngspice solves at 27 degC
 by default, while the module self-heats to roughly 45-50 degC (0.7 W in a small potted package) -
 which is the whole of what used to look like a reference discrepancy. Add `.options temp=45` to
-compare against a warm module; the bench figures in README were taken warm.
+compare against a warm module; the bench figures in docs/ were taken warm.
 
 
 Both builds are the *current* schematic. They differ only in the models listed below - every deck
@@ -16,17 +16,17 @@ difference between `orig` and `smd` as original-vs-reproduction overstates it by
 
   orig  - original parts: BC337-40/BC327-40, RC4559, TL072, R9 = 21.5M
   smd   - SMD build as assigned: core pairs and the Q1/Q3 + Q2 bias replica on BCM56DS /
-          BCM53DS, Nexperia's own subcircuit models (README, *Core bias is a replica* and
+          BCM53DS, Nexperia's own subcircuit models (docs/design.md, *Core bias is a replica* and
           *The core becomes BCM56DS*), Q12/Q13 BC817-40, NJM4580 (RC4559 macro-model, none
           public), TL072, R9 = 22M. C3 is 1 nF in every build: it is on the schematic.
   opa   - smd build with U2 = OPA1642, everything else as drawn. Matches the
-          TL072 build at every CV; see README.md, open question 4. Its op point must be
+          TL072 build at every CV; see docs/reconstruction.md, open question 4. Its op point must be
           read from a settled transient: ngspice cannot solve the DC operating
           point with TI's OPA164x macro-model in U2B (gmin/source stepping all
           fail, and the transient-op fallback stops long before R9*C2 = 0.22 s
           and the servo's 10u/1u have settled, which looks like a dead CV law).
 
-around the README bench rig: +-15 V, pin 3 -> 3k -> GND, pin 4 -> 3k -> source,
+around the bench-1–6 rig (docs/bench-original.md): +-15 V, pin 3 -> 3k -> GND, pin 4 -> 3k -> source,
 pin 1 = CV source with 10k pulldown, pin 2 -> 10k -> GND, pin 17 -> inverting
 I-to-V (3k || 150p), bias servo on pins 5/6 (C203 10u, 4.3x TL072, 1N4148,
 R214 4.7k, C204 1u, R215 680k).

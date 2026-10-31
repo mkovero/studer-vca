@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from gen_spice import SIMDIR, BUILDS, bench, fetch_models
 
 # The 'opa' build (U2 = OPA1642) has no solvable DC operating point in ngspice, and the silent
-# transient-op fallback misreports every op-based figure below - see README.md, open question 4. Measure it
+# transient-op fallback misreports every op-based figure below - see docs/reconstruction.md, open question 4. Measure it
 # with a settled transient instead (tran 5u 2.5s, read the last 2 ms); it matches 'smd' at every CV.
 BUILDS = {b: v for b, v in BUILDS.items() if b != 'opa'}
 

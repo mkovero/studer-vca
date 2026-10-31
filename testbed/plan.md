@@ -4,7 +4,7 @@ A bench fixture that receives one 1.911.290.81 VCA submodule on its edge pins an
 piece of external circuitry the module needs to run and be measured. It replaces the perfboard rig
 used in bench sessions 1–7.
 
-Companion documents: [`../README.md`](../README.md) is the module — pin map, bench data, the
+Companion documents: [`../README.md`](../README.md) is the module — pin map and status; the
 external-circuit tables this plan is built from. [`../etofab.md`](../etofab.md) is the
 design-to-fab procedure. [`../state.md`](../state.md) is where the whole project stands.
 
@@ -16,7 +16,7 @@ hand-built, two layers**. The reasoning for each is below.
 > the parent's C208/R227/R228/R232 as a passive network feeding output audio straight into pin 1.
 > At 400 dpi it is the limiter's own level detector: C208 couples the output into the D202/D203
 > rectifiers, the R227/R228 junction is a detector node, C209 is the detector's timing cap, and
-> pin 1 is driven by IC202.1 through D208 and R245 — no passive CV bus (README, *Distortion trim
+> pin 1 is driven by IC202.1 through D208 and R245 — no passive CV bus (docs/external-circuit.md, *Distortion trim
 > (R232)*). Reproducing that means building a limiter sidechain onto the fixture. The testbed's
 > job is to compare modules — old and new — under one sane, repeatable configuration, so it
 > tests the module alone and the six null parts (`TC12`, `TR17`–`TR20`, `TRV3`) were removed.
@@ -84,7 +84,7 @@ IN(term) ─3k─ pin4 ─┐                      pin17 ─┬─ NE5532 I-to-V
 
 ### Bias servo (pins 5 → 6)
 
-Mandatory — without it the log core's bias is undefined. Parent values, from README *Bias servo
+Mandatory — without it the log core's bias is undefined. Parent values, from docs/external-circuit.md *Bias servo
 loop*: TL072 section A, `C203` 10 µ film (WIMA MKS4C051004J, 18 × 9 mm on a 15 mm pitch — 10 µ film does not come smaller), `R211`/`R213` 10 k, `R212` 33 k (gain 1 + 33k/10k =
 4.3×), `D201` 1N4148 cathode at the op-amp, `R214` 4k7, `C204` 1 µ film, `R215` 680 k. Attack
 4.7 ms, recovery 680 ms.
@@ -144,7 +144,7 @@ them out of regulation. Set to mechanical centre for first power-up.
 ### No distortion null
 
 The parent's R232 "distortion trim" belongs to its sidechain detector (see the 2026-09-24 note at
-the top and README, *Distortion trim (R232)*), so it has no place on a module fixture. Distortion
+the top and docs/external-circuit.md, *Distortion trim (R232)*), so it has no place on a module fixture. Distortion
 is measured with the module on its own: CV ADJ set for 0 dB at CV 0 V, then THD and the
 harmonic breakdown compared between modules at the same CV, level and jumper settings.
 `tools/harmonics.py` gives the simulated reference for that comparison, for the original and the

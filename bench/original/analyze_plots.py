@@ -5,10 +5,10 @@
 """
 Plot the bench session datasets for the Studer 1.911.290.81 VCA.
 
-Run from the working directory:
-    uv run analyze_plots.py
+Run from anywhere (reads and writes next to this script):
+    uv run bench/original/analyze_plots.py
 
-Reads every plot_*.csv, cv*.csv, and level-*.csv in the cwd. Writes four PNGs:
+Reads every plot_*.csv, cv*.csv, and level-*.csv in this directory. Writes four PNGs:
 
     fig_freq_response.png  - bench 3 freq sweeps overlaid by CV
     fig_cv_vs_gain.png     - bench 2 (DC) + bench 5 (AC stitched) on one axis

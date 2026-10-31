@@ -6,14 +6,14 @@ Choices (stock/basic status checked against JLC's catalogue, Sept 2026):
               noise and voltage coefficient, tight tempco for the core
   C1, C2      10 nF C0G 0805 (originals were film caps)
   C3          220 pF C0G 0805 (compensation; unchanged if U2 is swapped for an
-              OPA1642 - see README.md, open question 4)
+              OPA1642 - see docs/reconstruction.md, open question 4)
   C4-C9       100 nF X7R 0805 decoupling, one per op-amp supply pin (JLC basic)
   core        Q4/Q8, Q6/Q10 -> BCM847BS matched NPN pairs; Q5/Q9, Q7/Q11 ->
               BCM857BS matched PNP pairs (SOT-363): mirror-image devices of the
               translinear core share a die, replacing the hand-matched potted set
   Q1,Q3,Q12,Q13  BC817-40, Q2 BC807-40 (SOT-23; BC337/BC327 equivalents)
   U1, U3      NJM4580E: JRC's successor to the 4559 (no 4559 at JLC)
-  U2          TL072CDT (original part; kept until BIAS OUT/THD are understood - README.md, open question 4)
+  U2          TL072CDT (original part; kept until BIAS OUT/THD are understood - docs/reconstruction.md, open question 4)
   U4          CJ431 SOT-23 shunt reference (was LM78L62ACZ TO-92); R51/R47 set the voltage
   J1          project footprint: 22-position 2.54 mm edge row, pins 1-6 and
               17-22 fitted (the Studer module pin-out)

@@ -4,7 +4,7 @@
 The core pairs were BCM847BS / BCM857BS (SOT-363, pinout E1 B1 C2 E2 B2 C1) and the bias replica
 Q1/Q2/Q3 single SOT-23 BC847B/BC857B. The small BC847/857 die bends the log law at signal current
 (H3 -58 dBc under gain reduction against ~-82 for the original); the 1 A BCM56DS/BCM53DS die does
-not. The replica has to follow the core's die family (README, *Core bias is a replica*), so Q1 and
+not. The replica has to follow the core's die family (docs/design.md, *Core bias is a replica*), so Q1 and
 Q3 share one BCM56DS (Q3 becomes Q1 unit B) and Q2 takes a BCM53DS to itself, unit B unused.
 
 What it does, once, on the current sheets:

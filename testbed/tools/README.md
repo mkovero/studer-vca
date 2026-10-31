@@ -10,6 +10,9 @@ it, and neither file is ever hand-edited.
 | `sim_testbed.py` | The fixture's net tables + the module model → ngspice → `../sim-report.txt` |
 | `harmonics.py` | Transient + FFT of the module in the fixture: THD and H2–H7 against gain and level, for the `orig` and `smd` builds, plus hot input (+2 and +10 dBu) under gain reduction → `../harmonics-report.txt`. The simulated reference when comparing modules |
 | `loop_gain.py` | U2B's loop gain by Middlebrook double injection at CV −20/0/+10 dB and ±3.46 V held at the input → `../loop-report.txt`; `loop_gain.py 220p 470p` adds C3 variants. Margins are for comparing builds (see its docstring) |
+| `ad2thd.py` | Analog Discovery 2 (libdwf): W1 sine into the IN terminal, scope 1+ on IN, 2+ on AUDIO_OUT; coherent FFT → level, gain, H2–H6, THD, THD+N as JSON. `--cv` holds W2 DC into CV EXT (JP_CV on EXT; pin 1 ≈ W2/2). Floor ~0.03 %, clips above ~1.8 Vrms |
+| `ad2_sweep.py` | Runs `ad2thd.py` over W2 −5…+5 V: gain law at 100 mVrms, then THD with the input set for ≥ 0.3 Vrms out |
+| `ad2_dclog.py` | Slow two-channel DC log (500 S/s, 16 s) with W2 holding CV — servo and offset drift |
 | `../../tools/fab.py --project testbed` | Gerbers, drill, render, manual BOM and `kit.csv` into `../production/` |
 
 ```

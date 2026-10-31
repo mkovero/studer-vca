@@ -268,7 +268,7 @@ def cv_law(out, points=(0.2, 0.35, 0.5, 0.65, 0.8)):
             dv = pin1 - rows[i - 1][1]
             slope = f'{(g - rows[i - 1][2]) / dv:8.2f}' if abs(dv) > 1e-3 else '       -'
         out.append(f'  {w:4.2f}   {pin1:+8.3f}   {g:+8.2f}   {slope}')
-    out += ['  bench: 9.6 dB/V at pin 1 (README, CV-to-gain transfer function)', '']
+    out += ['  bench: 9.6 dB/V at pin 1 (docs/bench-original.md, CV-to-gain transfer function)', '']
     return rows
 
 
