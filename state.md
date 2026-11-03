@@ -38,6 +38,14 @@ Ordering is done: 5 boards + stencil from JLCPCB (2026-09-27), parts from Mouser
 - Stencil, place, reflow on a profile. The **SOT-457 core pairs (Q4–Q7) and the replica (Q1, Q2)**
   carry the gain-setting Vbe matching on-die — reflow them, do not park hot air on them. Q2's second
   transistor is unused by design
+- **Hotplate profile** (TS391AX50, Sn63/Pb37, liquidus 183 °C; used for board #1):
+  1. preheat: plate at **150 °C**, board on for **60–90 s** until the paste goes dull grey;
+  2. reflow: set point to **230 °C**;
+  3. once every pad is shiny, hold **45–75 s**, then stop;
+  4. plate off, slide the board onto a metal or ceramic surface, leave it ~30 s.
+
+  The board lags the plate's display by 10–20 °C: judge by every joint going shiny, not the
+  number. Bridges: iron at 300–320 °C, flux, no hot air near the SOT-457 pairs
 - **First power-up check:** ~48–55 µV across R16 (1 Ω, Q4's collector) is the core idling as
   designed (~9 µV would mean a starved core). Board #1 read ~50 µV
 - **Verify U4's pinout against the part that arrived.** TL432BIDBZR: 1 REF, 2 K, 3 A. A
