@@ -60,7 +60,8 @@ Set wiper to mechanical center for initial power-up. Adjust during calibration.
 **Corrected again 2026-11-26.** The card's assembly drawing (info PDF p4) prints the front-panel
 labels: R207 = **PPM 2 GAIN**, R232 = **LIM 2 THRESHOLD**, R132 = LIM 1 THRESHOLD, R107 = PPM 1 GAIN.
 The specification (p2) lists them as threshold −15…+3 dBu and PPM gain 2.5–27 dB, both adjustable.
-R130/R230 are the internal unity trims. Nothing on the card or in the module trims distortion.
+R130/R230 are the internal unity trims, **and on the original modules they are also the H2 trim**
+(found in the card 2026-11-29; see the update at the end of this section).
 The wiper sweeps about −0.2 to −3.2 V and sets how far the audio must swing before the detector
 conducts, so it sets the threshold. The hypothesis below about ripple is superseded. See
 [in-card.md](in-card.md#the-trimmers-none-of-them-is-a-distortion-trim).
@@ -83,14 +84,21 @@ So audio reaches pin 1 only as a rectified, time-constant-smoothed envelope. R23
 detector. The owner recalls two service pots on the unit — one for 0 dB, one to "trim the
 distortion away". R230 → R229 → pin 2 is the 0 dB one: inside the module pin 2 is U1B's summing
 input into a single CV path, and simulation (`testbed/tools/harmonics.py`) shows it moves gain
-±3 dB with no effect on H2. R232 is the limiter threshold (see the correction above); the
-"distortion" pot the owner remembered does not exist on this card.
+±3 dB with no effect on H2. R232 is the limiter threshold (see the correction above).
+
+**Update 2026-11-29: the "distortion" pot is R230 (R130 on VCA 1).** Pin 2 reaches only U1B, i.e.
+the CV_NEG half of the core, so the trim shifts gain and the balance between the halves together.
+The simulation's core is perfectly matched, so it shows no H2 change; real modules have a sharp H2
+minimum at one setting. In the card, VCA 2's H2 went −85 / −69 / −80 dBc as its gain went
+−0.03 / −0.16 / −0.01 dB, and the owner found the null by turning R230. The SMD rebuild has shown no
+such null yet. See [in-card.md](in-card.md#the-unity-trim-nulls-h2-on-the-originals). When trimming
+an original, set R130/R230 for minimum H2 with LIM on, not for exact unity.
 
 Consequences:
 
-- The bench THD figures (0.025–0.033 % at unity) are the **module's own** distortion, not an
-  "untrimmed" worst case awaiting a trim that would improve them tenfold. No external network is
-  known that nulls the core's H2.
+- No external network nulls the core's H2; the pin 2 trim does, on the originals (update above).
+  The bench figures (0.025–0.033 % at unity) were taken with pin 2 on a 10 k pulldown, i.e.
+  untrimmed.
 - The testbed tests the module alone — servo, I-to-V, CV source, CV ADJ — and carries no part of
   the detector. See [`testbed/plan.md`](../testbed/plan.md).
 

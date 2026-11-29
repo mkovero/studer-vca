@@ -18,7 +18,7 @@ run and be measured.
 | Testbed | Built 2026-10-31, works. One socket, bias servo, I-to-V, CV trim and external CV input |
 | Board #1 | **Brought up 2026-10-31 (bench session 8).** Core idles as designed. Gain law is straight within ±0.05 dB over ±25 dB, unity at CV 0 V with no trim. THD 0.07–0.14 %, H2-dominated, 0–4 dB above the simulation and partly the AD2's own floor |
 | Original module | Degraded since bench 6: H2 −36…−40 dBc on the same testbed. Its healthy-session data is kept for comparison |
-| In the Dual Limiter card | **Board #1 in VCA 1 since 2026-11-26** ([docs/in-card.md](docs/in-card.md)). After an install short was fixed it regulates normally. First result, untrimmed and cold: H2 −68 dBc at the pilot against −86.5 dBc for the good original in the same slot. The full comparison run is pending |
+| In the Dual Limiter card | **Board #1 in VCA 1 since 2026-11-26** ([docs/in-card.md](docs/in-card.md)). After an install short was fixed it regulates like the original (GR depth, H3, noise match), but warm its H2 is ≈ −58 dBc flat against −80…−67 dBc for the good original in the same slot. On the originals the unity trim (R130/R230) also nulls H2; the rebuild has shown no such null yet |
 | Waiting on | A real audio analyser for frequency response, noise, overload and THD below ~0.05 %. Boards #2–#5 |
 
 ## Results
@@ -156,7 +156,7 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 | [docs/reconstruction.md](docs/reconstruction.md) | Tracing and probing, DC fingerprints, bench 7 forensics (core rails, bias network faults, references drift), simulation against bench |
 | [docs/design.md](docs/design.md) | SMD part choices, bias replica, BCM56DS core, layout, outline, sourcing |
 | [docs/external-circuit.md](docs/external-circuit.md) | Servo, I-to-V, CV trim, the parent's R232 (limiter threshold), Dual Limiter usage, 500-series notes |
-| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, first result |
+| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, warm comparison, the unity trim as H2 null |
 | [docs/bench-original.md](docs/bench-original.md) | Benches 1–6 on the original module: CV law, frequency response, noise, THD |
 | [docs/bench-8.md](docs/bench-8.md) | Bench 8: SMD board #1 and the original on the testbed |
 | [docs/build-log.md](docs/build-log.md) | Dated log of every session |

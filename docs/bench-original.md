@@ -353,7 +353,7 @@ Output files: `level-cv0-1khz-5p5mV.csv`, `level-cv1-1khz-985p85mV.csv`. Note th
 
 At +10 dB gain, THD is **3–6× lower** than at unity. The translinear log-domain core's bias current scales with gain, so the cell operates at higher Vbe and runs more linearly when amplifying. By extrapolation, the module distorts *more* under attenuation — but at heavy GR the signal level itself is reduced, so absolute distortion power at the output remains low.
 
-These are the module's own figures: the parent's R232 is the limiter's threshold trim, not a null on the module (see [external circuit](external-circuit.md#r232-is-the-limiter-threshold-not-a-distortion-trim)).
+These are the module's own figures: the parent's R232 is the limiter's threshold trim, not a null on the module (see [external circuit](external-circuit.md#r232-is-the-limiter-threshold-not-a-distortion-trim)). They were taken with pin 2 on a 10 k pulldown; in the card the pin 2 unity trim also nulls H2 on the originals ([in-card.md](in-card.md#the-unity-trim-nulls-h2-on-the-originals)).
 
 This is an unusually friendly characteristic for a compressor application: minimum distortion happens during make-up gain (when signal level is highest at the output) and during heavy attenuation the increased % THD is masked by signal-level reduction.
 

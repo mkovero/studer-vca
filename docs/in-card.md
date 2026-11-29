@@ -61,17 +61,19 @@ The schematic's font draws 1 like 4: "Q 404" is Q104, "LIM 2 ON 43" is pin 13.
   "Upper" and "lower" depend on how the card is held, and caused one mix-up during this session.
   Identify a module by the R130 / R230 next to it.
 
-### The trimmers: none of them is a distortion trim
+### The trimmers: the unity trim is also the distortion trim
 
 | Trimmer | Front panel label | What it does |
 |---|---|---|
 | R107 / R207, 10 k LIN | PPM 1 / PPM 2 GAIN | Gain of the PPM output stage (IC101.2 / IC201.2 feedback); spec 2.5–27 dB |
 | R132 / R232, 10 k | LIM 1 / LIM 2 THRESHOLD | Detector offset. Pin 19 (REF−) → R231 22 k → R232 → R233 680 Ω → 0 V; the wiper biases the rectifier input through R228. Spec −15…+3 dBu |
-| R130 / R230, 100 k | internal | Unity gain: module pin 2 (CV ADJ) via R129 330 k from a pot across REF± (pins 18/19) |
+| R130 / R230, 100 k | internal | Unity gain **and H2 null**: module pin 2 (CV ADJ) via R129 330 k from a pot across REF± (pins 18/19) |
 
-The owner remembered a "trim the distortion away" adjustment. Neither Studer's documentation nor
-the module has one. [external-circuit.md](external-circuit.md) used to call R232 the distortion
-trim; it is the threshold.
+The owner remembered a "trim the distortion away" adjustment. **It is R130 / R230** (corrected
+2026-11-29, see [The unity trim nulls H2 on the originals](#the-unity-trim-nulls-h2-on-the-originals)).
+Pin 2 enters only U1B, i.e. only the CV_NEG half, so the trim moves gain and the balance between
+the core halves together. [external-circuit.md](external-circuit.md) used to call R232 the
+distortion trim; R232 is the threshold.
 
 ### Other circuit notes
 
@@ -99,11 +101,14 @@ trim; it is the threshold.
 - **The owner replaced** C104, the 100 µ electrolytics and the 1 µ tantalums. Nothing obvious was
   wrong with them.
 
-## Ch2 (VCA 2): a steady H2 fault, cause not found
+## Ch2 (VCA 2): H2 followed its trim, not a fault
 
-On 11-23 ch2 measured H2 −85.3 dBc (1 kHz, −20 dBFS). From 11-26 it reads −69…−72 dBc, steady,
-at every level and frequency below threshold. Ch2's gain is unchanged, so the switch and the
-coupling caps are not open.
+**Resolved 2026-11-29.** This section first read as a steady fault. It is not one: ch2's H2 follows
+R230 (see [The unity trim nulls H2 on the originals](#the-unity-trim-nulls-h2-on-the-originals)).
+After a small R230 nudge, post1129 measured −79.6 dBc. The record below stands as what was tried.
+
+On 11-23 ch2 measured H2 −85.3 dBc (1 kHz, −20 dBFS). On 11-26 it read −69…−72 dBc at every level
+and frequency below threshold, with its gain −0.16 dB against −0.03 on 11-23.
 
 | Swap (11-26) | ch2 H2, 1 kHz −20 dBFS | Verdict |
 |---|---|---|
@@ -112,22 +117,14 @@ coupling caps are not open.
 | + IC201 ↔ IC101 (sw1126b) | −71.7 | not IC201 |
 | + IC202 ↔ IC102 (sw1126c) | −68.5 | not IC202 |
 
-All six op-amps were then returned to their own sockets. Still in ch2 and still suspect:
-- the VCA 2 module itself
-- Q204 and its bootstrap (C207, R223, D240, R252)
-- the passives around the I-to-V
-
-The module's DC looks normal (pin 5 −71.2 mV, pin 6 −28.4 mV, pin 17 −1.2 mV). The card's
-timeline also changed around then: connector rebuild, capacitor replacement.
-
-Cheapest test still to do: with 1 kHz running, compare the AC on Q204's gate with Q104's. Use a
-10× probe; the gate sits behind 10 M.
+All six op-amps were then returned to their own sockets. The module's DC looks normal (pin 5
+−71.2 mV, pin 6 −28.4 mV, pin 17 −1.2 mV).
 
 ## Baseline before the swap (pre1126, 11-26, ~50 min warm, chips in original sockets)
 
 ch1 / ch2. pre1123 in brackets.
 
-| Measurement | ch1 (VCA 1, good original) | ch2 (VCA 2, faulty original) |
+| Measurement | ch1 (VCA 1, good original) | ch2 (VCA 2, original, trim off its null) |
 |---|---|---|
 | Pilot gain | −0.30 (−0.52) | −0.16 (−0.03) |
 | H2 / H3, 1 kHz −20 dBFS | −79.7 / −124.5 (−88.8) | −68.9 / −116.8 (−85.3) |
@@ -151,7 +148,7 @@ ch1 / ch2. pre1123 in brackets.
 
 ## The rebuild in VCA 1
 
-The intent was to replace the faulty VCA 2 module. The owner removed the good **VCA 1** original
+The intent was to replace the VCA 2 module, then thought faulty. The owner removed the good **VCA 1** original
 instead (see *Where each module sits*). The comparison is still clean: pre1126 has the good
 original measured in that same slot.
 
@@ -209,14 +206,67 @@ fault:
 - **The good original's −86.5** matches its bench 6 figure (0.006 % ≈ −84 dBc).
 
 This looks like the core devices: NPN/PNP or log/antilog mismatch within the SOT-457 pairs, where
-the original's discrete pairs are much better balanced. There is no trim for it. Pin 2 moves gain,
-not H2, in both the simulation and on bench 8.
+the original's discrete pairs are much better balanced. The warm result below confirms the gap;
+whether R130 can null it is still open (see the next sections).
 
-### Still to run
+### Warm result (trim1129 and post1129, 11-29)
 
-1. Warm-up soak until both paths drift < 0.02 dB/min.
-2. R130 so in5 reads −0.30 dB (pre1126's value for this slot), logging H2 against the trimmer.
-3. post1126: the pre1126 programme repeated, including 45 Hz and the in-GR points. Report by path
-   against pre1126, with in6 (VCA 2, unchanged) as the day-to-day control.
-4. Optional: fit the removed good original into VCA 2. If in6 then still shows ≈ −70 dBc, VCA 2's
-   fault is on the card (Q204 and its bootstrap), not in its module.
+**trim1129:** four R130 settings, gain −1.16…+0.02 dB, gave H2 −59…−62 dBc (1 kHz −20 dBFS), with
+a shallow best near −0.13 dB. The owner left R130 at unity.
+
+**post1129:** the pre1126 programme repeated, card warm, against pre1126 for the same slot. in6
+(VCA 2, same original module) is the control.
+
+| Measurement | in5: original (pre1126) → rebuild | in6: VCA 2, pre1126 → post1129 |
+|---|---|---|
+| Gain, 1 kHz −20 dBFS | −0.30 → +0.03 | −0.16 → −0.01 |
+| H2, 1 kHz −20 dBFS | −79.7 → **−58.9** | −68.9 → −79.6 |
+| H2, 100 Hz −20 dBFS | −74.2 → −58.2 | −68.0 → −76.9 |
+| H3, 1 kHz −20 dBFS | −124.5 → −122.6 | — |
+| THD in GR, −8 dBFS, 1 kHz | −69.5 → −58.1 | −66.0 → −72.0 |
+| THD in GR, 100 Hz | −67.8 → −57.6 | −65.1 → −70.2 |
+| THD in GR, 50 Hz | −66.7 → −57.7 | −64.6 → −68.3 |
+| THD in GR, 45 Hz | −66.9 → −57.5 | −64.8 → −68.8 |
+| GR depth at −8 dBFS | 5.84 → 5.89 dB | 5.85 → 5.95 dB |
+| Noise 20 Hz–20 kHz | at the rig floor | at the rig floor |
+
+- **The rebuild regulates like the original:** GR depth, H3, gain stability and noise all match.
+- **Its H2 is ≈ −58 dBc, flat across level and frequency,** 10–21 dB above the original. Flat dBc
+  is the signature of the two core halves running at slightly different gains: −58 dBc ≈ ±0.3 %.
+- **The REF± shift did not move the threshold** enough to matter: GR depth is within 0.05 dB, so
+  the in-GR THD compares directly.
+
+## The unity trim nulls H2 on the originals
+
+The simulation said pin 2 moves gain without touching H2. That holds only for a perfectly matched
+core. The card data say otherwise:
+
+| Module | Date | Gain, 1 kHz −20 dBFS | H2 |
+|---|---|---|---|
+| VCA 2 original | 11-23 | −0.03 dB | −85.3 dBc |
+| VCA 2 original | 11-26 | −0.16 dB | −68.9 dBc |
+| VCA 2 original | 11-29, after an R230 nudge | −0.01 dB | −79.6 dBc |
+| VCA 1 original | 11-23 (cold) | −0.52 dB | −88.8 dBc |
+| VCA 1 original | 11-26 (warm) | −0.30 dB | −79.7 dBc |
+
+**The owner then confirmed a sharp H2 minimum on VCA 2 by turning R230** (11-29, own source and
+meter; numbers not logged). So on the originals R130 / R230 is the distortion trim. Pin 2 shifts
+only the CV_NEG half; with real device mismatch, H2 has a minimum at one setting, and the gain
+lands wherever that minimum is. The null is narrow: about 0.13 dB of gain separates −85 from
+−69 dBc. Studer's spec fixes gain only with LIM off (the bypass), so trimming for minimum H2 with
+LIM on costs nothing on paper.
+
+**The rebuild has shown no comparable minimum yet.** trim1129 was too coarse to rule out a null
+that narrow and never went above unity. If the rebuild's halves differ in scale (the 1 Ω sense
+resistors R16/R26 vs R25/R35, ratios inside the dual-transistor pairs) rather than by an offset, a
+single DC trim cannot null H2, and the best setting would move with level.
+
+## Still to run
+
+1. Fine R130 sweep on the rebuild: gain −0.4…+0.6 dB in ≤ 0.02 dB steps held ~6 s, then coarse to
+   ±2 dB, every point logged (H2, H3, gain). 1 kHz −20 dBFS, max −20 dBFS.
+2. If no null: H2 at −35 / −30 / −25 / −20 dBFS at the best setting, LIM on, all below threshold.
+   Flat dBc means an offset-type imbalance; a minimum that moves with level means a scale mismatch.
+3. Repeat the R230 sweep on VCA 2 with logging: null depth, width, gain at the null, wiper DC.
+4. Retrim VCA 2 for minimum H2 and re-take its baseline; consider the same for any original that is
+   refitted.
