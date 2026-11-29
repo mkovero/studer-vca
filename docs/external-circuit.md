@@ -55,7 +55,15 @@ Opamp output is the measurement point. NE5532 is the original parent choice; LF3
 
 Set wiper to mechanical center for initial power-up. Adjust during calibration.
 
-### Distortion trim (R232): part of the sidechain, not a CV-bus null
+### R232 is the limiter threshold, not a distortion trim
+
+**Corrected again 2026-11-26.** The card's assembly drawing (info PDF p4) prints the front-panel
+labels: R207 = **PPM 2 GAIN**, R232 = **LIM 2 THRESHOLD**, R132 = LIM 1 THRESHOLD, R107 = PPM 1 GAIN.
+The specification (p2) lists them as threshold −15…+3 dBu and PPM gain 2.5–27 dB, both adjustable.
+R130/R230 are the internal unity trims. Nothing on the card or in the module trims distortion.
+The wiper sweeps about −0.2 to −3.2 V and sets how far the audio must swing before the detector
+conducts, so it sets the threshold. The hypothesis below about ripple is superseded. See
+[in-card.md](in-card.md#the-trimmers-none-of-them-is-a-distortion-trim).
 
 **Corrected 2026-09-24.** Earlier versions of this section (and the testbed built from them) read
 C208/R227/R228/R232 as a passive network injecting a copy of the output audio straight into pin 1
@@ -75,10 +83,8 @@ So audio reaches pin 1 only as a rectified, time-constant-smoothed envelope. R23
 detector. The owner recalls two service pots on the unit — one for 0 dB, one to "trim the
 distortion away". R230 → R229 → pin 2 is the 0 dB one: inside the module pin 2 is U1B's summing
 input into a single CV path, and simulation (`testbed/tools/harmonics.py`) shows it moves gain
-±3 dB with no effect on H2. The working hypothesis for R232, **not verified**: it sets the
-detector's idle bias so that rectified ripple does not reach the CV at rest — audio-rate ripple on
-pin 1 modulates gain, which is distortion. That is a sidechain adjustment, not a core-symmetry
-null.
+±3 dB with no effect on H2. R232 is the limiter threshold (see the correction above); the
+"distortion" pot the owner remembered does not exist on this card.
 
 Consequences:
 

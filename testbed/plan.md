@@ -16,8 +16,8 @@ hand-built, two layers**. The reasoning for each is below.
 > the parent's C208/R227/R228/R232 as a passive network feeding output audio straight into pin 1.
 > At 400 dpi it is the limiter's own level detector: C208 couples the output into the D202/D203
 > rectifiers, the R227/R228 junction is a detector node, C209 is the detector's timing cap, and
-> pin 1 is driven by IC202.1 through D208 and R245 — no passive CV bus (docs/external-circuit.md, *Distortion trim
-> (R232)*). Reproducing that means building a limiter sidechain onto the fixture. The testbed's
+> pin 1 is driven by IC202.1 through D208 and R245 — no passive CV bus (docs/external-circuit.md, *R232 is the
+> limiter threshold*). Reproducing that means building a limiter sidechain onto the fixture. The testbed's
 > job is to compare modules — old and new — under one sane, repeatable configuration, so it
 > tests the module alone and the six null parts (`TC12`, `TR17`–`TR20`, `TRV3`) were removed.
 
@@ -143,8 +143,8 @@ them out of regulation. Set to mechanical centre for first power-up.
 
 ### No distortion null
 
-The parent's R232 "distortion trim" belongs to its sidechain detector (see the 2026-09-24 note at
-the top and docs/external-circuit.md, *Distortion trim (R232)*), so it has no place on a module fixture. Distortion
+The parent's R232 is the limiter threshold, part of its sidechain detector (see the 2026-09-24 note at
+the top and docs/external-circuit.md, *R232 is the limiter threshold*), so it has no place on a module fixture. Distortion
 is measured with the module on its own: CV ADJ set for 0 dB at CV 0 V, then THD and the
 harmonic breakdown compared between modules at the same CV, level and jumper settings.
 `tools/harmonics.py` gives the simulated reference for that comparison, for the original and the
