@@ -1,4 +1,4 @@
-# In the Dual Limiter card (2026-11-23 … 11-29)
+# In the Dual Limiter card (2026-11-23 … 12-07)
 
 The original module and the SMD rebuild measured in a real Studer 1.915.700 Dual Limiter card on the
 Fireface 400 rig. The plan was simple: measure the card as found, solder the rebuild into one channel
@@ -256,17 +256,90 @@ lands wherever that minimum is. The null is narrow: about 0.13 dB of gain separa
 −69 dBc. Studer's spec fixes gain only with LIM off (the bypass), so trimming for minimum H2 with
 LIM on costs nothing on paper.
 
-**The rebuild has shown no comparable minimum yet.** trim1129 was too coarse to rule out a null
-that narrow and never went above unity. If the rebuild's halves differ in scale (the 1 Ω sense
-resistors R16/R26 vs R25/R35, ratios inside the dual-transistor pairs) rather than by an offset, a
-single DC trim cannot null H2, and the best setting would move with level.
+**The rebuild has no such minimum** (see the next section): its H2 comes from a core offset that
+pin 2 does not reach. trim1129 was the first hint.
+It is an offset, not a scale mismatch: a single DC injection nulls it.
+
+## The rebuild's H2: a core offset, nulled by current into Q41 (11-29 … 12-07)
+
+**Result:** with R29/R32 left off and ~500 k from R17 pad 2 to module pin 19 (REF−), the rebuild
+beats the original module in limiting at every frequency (1 kHz THD −91.8 against −69.5 dBc) and
+sits level with it below threshold. R130 moves gain only on the rebuild; it is not an H2 trim there.
+
+### What the simulation said
+
+Scratch sweeps on the matched SMD model (1 kHz, 0.1 Vrms, unity), done before the card runs:
+
+- **R130/R230 (pin 2) does not null H2 on the rebuild.** It changes H2 by ≤ 2 dB, no minimum. Pin 2
+  moves gain only.
+- **H2 comes from a DC imbalance in the core.** R29/R32 (20 k from CORE_BIAS) put ~25 µA into the
+  Q52/Q62 bases, ~0.5 mV across the 20 Ω base stoppers R30/R31. The model's H2 is −66 dBc.
+- **Current into the Q41 base nulls it** (net Q4A-B1: R17 pad 2, R18 pad 2, Q4 pin 1; sits at
+  ≈ CORE_TOP, +1.08 V warm). In the model about −35 µA gives −93 dBc at unity, and −97/−103/−89 dBc
+  at −20/−10/+10 dB gain. A 0.55 mV Vbe offset on Q41 does the same.
+- **Removing R29 and R32 alone** gives −101 dBc in the model, gain moves −0.07 dB. No other single
+  resistor (R16–R35, R20/R21) moves H2 by more than 1.5 dB.
+- **Hum sensitivity** (per 50 Hz sideband): pin 1 is the touchy node (0.1 mV pk → −90 dBc), then
+  pin 2 via 330 k (10 mV pk → −76 dBc) and −15 V (10 mV pk → −88 dBc). The Q41 injection network
+  adds nothing measurable when it is fed from REF±.
+
+### What the card did
+
+All ch1 (VCA 1, in5), 1 kHz −20 dBFS for "unity", 1 kHz −8 dBFS for "limiting", card warm.
+
+| Step | Run | H2 unity | THD limiting | Note |
+|---|---|---|---|---|
+| Good original in the slot | pre1126 | −79.7 | −69.5 | not trimmed for H2 |
+| Rebuild as built | post1129 | −58.9 | −58.1 | |
+| Balance-pot bodge, nulled | post1129b | −89.2 | −75.2 | 100 k pot across pins 18/19, 82 k from wiper to R17 pad 2; null at wiper −5.08 V (≈ 75 µA) |
+| R29/R32 removed, no pot | owner's live read | −68…−72 | — | R130 had no H2 minimum, only gain |
+| + 1 M from R17 pad 2 to pin 19 | r17ref1207b | −82/−83 settled (−76.4 one capture) | −72.7 | ≈ 11 µA |
+| + 2 × 1 M (≈ 500 k) to pin 19 | r17ref1207c | −77.6 settled (−74.9 one capture) | **−91.8** | ≈ 22 µA, kept |
+
+Full r17ref1207c set against the original (pre1126) in the same slot, dBc:
+
+| Measurement | Original (pre1126) | Rebuild, 500 k (r17ref1207c) | ch2 control, pre1126 → 1207c |
+|---|---|---|---|
+| Gain, 1 kHz −20 dBFS | −0.30 dB | +0.01 dB | −0.16 → −0.07 |
+| H2 / H3, 1 kHz −20 dBFS | −79.7 / −124.5 | −74.9 / −123.0 (settled H2 −77.6) | −68.9 → −80.7 |
+| H2, 100 Hz −20 dBFS | −74.2 | −84.1 | −68.0 → −77.6 |
+| THD in GR, 1 kHz | −69.5 | **−91.8** | −66.0 → −72.6 |
+| THD in GR, 100 Hz | −67.8 | −74.8 | −65.1 → −70.4 |
+| THD in GR, 50 Hz | −66.7 | −71.1 | −64.6 → −69.1 |
+| THD in GR, 45 Hz | −66.9 | −73.0 | −64.8 → −69.2 |
+| H3 in GR, 100 Hz | −86.5 | −79.7 | |
+| GR depth at −8 dBFS | 5.84 dB | 5.82 dB | 5.85 → 5.90 |
+| 50 Hz sidebands, −20 / −8 dBFS | — | −93.4 / −109.2 | |
+
+- **The unity and limiting optima differ.** 1 M was best below threshold, 500 k is best in
+  limiting by 19 dB. The core's operating point moves with gain, and so does the offset it needs;
+  the model shows the same gain dependence. 500 k was kept because limiting is the card's job.
+- **The low-frequency floor in limiting is H3**, and the rebuild's H3 there is ~7 dB above the
+  original's. H2 is no longer the limit.
+- **H2 below threshold wanders ±4 dB on 2-second readings, on both channels at once.** Not the
+  50 Hz sidebands (they fell 10 dB from 1 M to 500 k with no change in the wander); the cause is
+  shared, supply, ground or heat. Use 5-minute power averages; a single 14 s capture can land
+  anywhere from −74 to −89 dBc.
+- **Warm-up:** H2 still improved ~1 dB per 2 min at 20 min on the 1 M run and settled from ~8 min on
+  the 500 k run.
+- Data: `~/.cache/studer-data/r17ref1207b`, `r17ref1207c` (`tones.txt`, `settled60.txt`,
+  `live.txt`, wav; read with `tone7.py` there).
+
+### The fix as fitted, and for other boards
+
+- **R29 and R32: not fitted.**
+- **470 k leaded, 1/4 W, from R17 pad 2 to module pin 19 (REF−).** The resistor stands at the R17
+  end (the Q41 base is high-impedance and picks up hum); a thin insulated wire runs from its top
+  lead to pin 19. Never a bare wire: REF− is about −10 V. 470 k and 510 k differ by ~2 µA, inside
+  the null's width.
+- **R130 at unity.**
+- Proven on board #1 only. The next board shows whether 470 k is a fixed value or a per-board
+  select. A board revision should add a footprint between Q4A-B1 and REF− and drop R29/R32.
 
 ## Still to run
 
-1. Fine R130 sweep on the rebuild: gain −0.4…+0.6 dB in ≤ 0.02 dB steps held ~6 s, then coarse to
-   ±2 dB, every point logged (H2, H3, gain). 1 kHz −20 dBFS, max −20 dBFS.
-2. If no null: H2 at −35 / −30 / −25 / −20 dBFS at the best setting, LIM on, all below threshold.
-   Flat dBc means an offset-type imbalance; a minimum that moves with level means a scale mismatch.
-3. Repeat the R230 sweep on VCA 2 with logging: null depth, width, gain at the null, wiper DC.
-4. Retrim VCA 2 for minimum H2 and re-take its baseline; consider the same for any original that is
-   refitted.
+1. Fit the 470 k leaded part in place of the stacked 2 × 1 M and re-take r17ref1207c's set.
+2. Find the shared H2 wander (both channels): DC and ripple on ±15 V, REF±, pin 1 and the card's
+   0 V, logged against H2.
+3. Logged R230 sweep on VCA 2 (null depth, width, wiper DC), then retrim it for minimum H2.
+4. Board #2 in the same slot with R29/R32 off and 470 k fitted, to see whether the value carries.

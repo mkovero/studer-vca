@@ -8,7 +8,7 @@ run and be measured.
 
 ![SMD board render](production/render.png)
 
-## Status (2026-10-31)
+## Status (2026-12-07)
 
 | Area | State |
 |---|---|
@@ -18,7 +18,7 @@ run and be measured.
 | Testbed | Built 2026-10-31, works. One socket, bias servo, I-to-V, CV trim and external CV input |
 | Board #1 | **Brought up 2026-10-31 (bench session 8).** Core idles as designed. Gain law is straight within ±0.05 dB over ±25 dB, unity at CV 0 V with no trim. THD 0.07–0.14 %, H2-dominated, 0–4 dB above the simulation and partly the AD2's own floor |
 | Original module | Degraded since bench 6: H2 −36…−40 dBc on the same testbed. Its healthy-session data is kept for comparison |
-| In the Dual Limiter card | **Board #1 in VCA 1 since 2026-11-26** ([docs/in-card.md](docs/in-card.md)). After an install short was fixed it regulates like the original (GR depth, H3, noise match), but warm its H2 is ≈ −58 dBc flat against −80…−67 dBc for the good original in the same slot. On the originals the unity trim (R130/R230) also nulls H2; the rebuild has shown no such null yet |
+| In the Dual Limiter card | **Board #1 in VCA 1 since 2026-11-26** ([docs/in-card.md](docs/in-card.md)). As built its H2 was ≈ −58 dBc, from a DC offset in the core. **Fixed 2026-12-07** with R29/R32 left off and ~500 k from R17 pad 2 to pin 19 (REF−): THD in limiting **−91.8 dBc at 1 kHz against −69.5 for the original** in the same slot, 4–7 dB better at 45–100 Hz, H2 below threshold −77.6 dBc (original −79.7), same GR depth |
 | Waiting on | A real audio analyser for frequency response, noise, overload and THD below ~0.05 %. Boards #2–#5 |
 
 ## Results
@@ -114,6 +114,10 @@ orientation of an unknown module.
   header pins soldered through 1.0 mm plated holes.
 - **Build:** stencil, hand placement and hotplate reflow in Sn63/Pb37. Don't park hot air on the
   matched pairs. Wash off the flux, because R8/R9 sit on a JFET input.
+- **H2 fix (after the PCB):** R29 and R32 unfitted, plus 470 k from R17 pad 2 to pin 19 (REF−),
+  fitted by hand. It nulls a DC offset in the core that the card's unity trim cannot reach
+  ([docs/in-card.md](docs/in-card.md#the-rebuilds-h2-a-core-offset-nulled-by-current-into-q41-11-29--12-07)).
+  Proven on board #1 only.
 
 Details and the reasoning behind each choice are in [docs/design.md](docs/design.md). The
 toolchain is described in [tools/README.md](tools/README.md) and the fab procedure in
@@ -139,6 +143,8 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
   SMD board. The aim is to compare against bench 6 and the card spec.
 - **Board #1:** the 10 kHz square-wave ringing check on U2 pin 7 at CV −20 dB (C3 margin), and
   REF± at a known board temperature. Also confirm the EXT CV divider ratio with a DMM.
+- **In the card:** fit the final 470 k leaded part, find the ±4 dB H2 wander shared by both
+  channels, and retrim VCA 2's original for minimum H2.
 - **Boards #2–#5:** build them, then check board-to-board gain and THD spread and stereo tracking
   with pin 1 tied.
 - **Original module:** find what degraded it. This needs it opened up. The pin 4 AC question
@@ -156,7 +162,7 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 | [docs/reconstruction.md](docs/reconstruction.md) | Tracing and probing, DC fingerprints, bench 7 forensics (core rails, bias network faults, references drift), simulation against bench |
 | [docs/design.md](docs/design.md) | SMD part choices, bias replica, BCM56DS core, layout, outline, sourcing |
 | [docs/external-circuit.md](docs/external-circuit.md) | Servo, I-to-V, CV trim, the parent's R232 (limiter threshold), Dual Limiter usage, 500-series notes |
-| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, warm comparison, the unity trim as H2 null |
+| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, warm comparison, the unity trim as H2 null, the rebuild's H2 fix (R29/R32 off, 500 k to REF−) |
 | [docs/bench-original.md](docs/bench-original.md) | Benches 1–6 on the original module: CV law, frequency response, noise, THD |
 | [docs/bench-8.md](docs/bench-8.md) | Bench 8: SMD board #1 and the original on the testbed |
 | [docs/build-log.md](docs/build-log.md) | Dated log of every session |
