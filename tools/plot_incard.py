@@ -6,7 +6,7 @@
 
 Numbers come from the ac2 run summaries in ~/.cache/studer-data/<run>/tones.txt,
 settled5.txt and curve-unl.txt (the wavs are not in the repo). Writes
-docs/img/incard_steps.png and docs/img/master_curve.png.
+docs/img/incard_latest.png and docs/img/master_curve.png.
 """
 from pathlib import Path
 
@@ -23,21 +23,20 @@ plt.rcParams.update({
     "figure.dpi": 150, "savefig.bbox": "tight", "lines.linewidth": 2, "lines.markersize": 6,
 })
 
-# (label, run, H2 1 kHz -20 dBFS [dBc], THD 1 kHz -8 dBFS in GR [dBc], kind)
-# H2 at -20 is the settled 5-min average where one exists, else the single capture.
-# Master card has no -20 point: its -21 dBFS curve step is used.
-STEPS = [
-    ("Original, bench card VCA 1", "pre1126", -79.7, -69.5, "org"),
-    ("Original, bench card VCA 2", "pre1126", -68.9, -66.0, "org"),
-    ("Original, master card ch1", "master1208", -73.8, -77.0, "org"),
-    ("Original, master card ch2", "master1208", -78.2, -82.5, "org"),
-    ("Board #1 as built", "post1129", -58.9, -58.1, "smd"),
-    ("Board #1, R29/R32 off + 1 M", "r17ref1207b", -82.5, -72.7, "smd"),
-    ("Board #1, + 2 × 1 M", "r17ref1207c", -77.6, -91.8, "smd"),
-    ("Board #1, + 2 × 1 M, cleaned", "r17ref1208c", -79.6, -74.4, "smd"),
-    ("Board #2, + 2 × 1 M", "r17ref1208a", -74.8, -68.7, "smd"),
-    ("Board #2, + 330 k", "r17ref1208c", -80.6, -74.7, "smd"),
+# Latest state of each module in the card, dBc. Columns: H2 1 kHz -20 dBFS (below threshold),
+# THD in limiting (-8 dBFS, ~6 dB GR) at 1 kHz, 100 Hz, 50 Hz. None = not measured.
+# Rebuilds: r17ref1208c (H2 is the settled 5-min average). Bench-card originals: pre1126.
+# Master card: master1208 unlinked curve (no -20 point: the -21 dBFS step; 1 kHz only).
+LATEST = [
+    ("Original, master card ch1", -73.8, -77.0, None, None, "org"),
+    ("Original, master card ch2", -78.2, -82.5, None, None, "org"),
+    ("Original, bench card VCA 1", -79.7, -69.5, -67.8, -66.7, "org"),
+    ("Original, bench card VCA 2", -68.9, -66.0, -65.1, -64.6, "org"),
+    ("SMD board #1 (≈ 500 k)", -79.6, -74.4, -73.4, -71.4, "smd"),
+    ("SMD board #2 (330 k)", -80.6, -74.7, -73.6, -70.8, "smd"),
 ]
+COLS = ["H2 below threshold\n1 kHz, −20 dBFS", "THD in limiting\n1 kHz", "THD in limiting\n100 Hz",
+        "THD in limiting\n50 Hz"]
 
 # master1208 unlinked 1 kHz curve: input dBFS, gain ch1 (in5), gain ch2 (in6), H2 ch1, H2 ch2
 CURVE = [
@@ -51,34 +50,31 @@ CURVE = [
 ]
 
 
-def steps():
-    fig, (a, b) = plt.subplots(1, 2, figsize=(9, 4.6), sharey=True)
-    ys = list(range(len(STEPS)))[::-1]
-    for ax, idx, title in ((a, 2, "H2 below threshold\n1 kHz, −20 dBFS"),
-                           (b, 3, "THD in limiting (~6 dB GR)\n1 kHz, −8 dBFS")):
-        for y, s in zip(ys, STEPS):
-            col = ORG if s[4] == "org" else SMD
-            lucky = s[1] == "r17ref1207c" and idx == 3
-            ax.plot([s[idx]], [y], "o", color=col, mec="white", mew=1.5, ms=8,
-                    alpha=0.45 if lucky else 1)
-            ax.annotate(f"{s[idx]:.1f}".replace("-", "−") + (" *" if lucky else ""),
-                        (s[idx], y), xytext=(7, 0), textcoords="offset points",
-                        va="center", fontsize=8, color=INK)
+def latest():
+    fig, axs = plt.subplots(1, 4, figsize=(11, 3.6), sharey=True)
+    ys = list(range(len(LATEST)))[::-1]
+    for i, (ax, title) in enumerate(zip(axs, COLS)):
+        for y, row in zip(ys, LATEST):
+            v = row[1 + i]
+            if v is None:
+                ax.text(-66, y, "not measured", va="center", fontsize=8, color=MUTED)
+                continue
+            ax.plot([v], [y], "o", color=ORG if row[5] == "org" else SMD, mec="white", mew=1.5, ms=8)
+            ax.annotate(f"{v:.1f}".replace("-", "−"), (v, y), xytext=(7, 0),
+                        textcoords="offset points", va="center", fontsize=8, color=INK)
+        ax.axhline(1.5, color=MUTED, lw=0.8)
         ax.set_title(title, loc="left", color=INK, fontsize=10)
-        ax.set_xlim(-96, -54)
-        ax.invert_xaxis()
-        ax.set_xlabel("dBc (right is better)")
-    a.set_yticks(ys, [s[0] for s in STEPS])
-    a.axhline(5.5, color=MUTED, lw=0.8)
-    b.axhline(5.5, color=MUTED, lw=0.8)
-    a.plot([], [], "o", color=ORG, label="Original module")
-    a.plot([], [], "o", color=SMD, label="SMD rebuild")
-    fig.legend(loc="lower center", ncol=2, bbox_to_anchor=(0.6, -0.1))
-    fig.text(0.99, -0.12, "* single 17 s capture, not repeated (later runs −74…−76)",
-             ha="right", fontsize=8, color=MUTED)
-    fig.suptitle("Dual Limiter card, Fireface rig: originals vs. SMD rebuild", x=0.02, y=1.05,
-                 ha="left", color=INK, fontsize=11)
-    fig.savefig(OUT / "incard_steps.png")
+        ax.set_xlim(-62, -88)
+        ax.set_xticks([-65, -70, -75, -80, -85])
+        ax.set_xticklabels([f"{t}".replace("-", "−") for t in (-65, -70, -75, -80, -85)])
+    axs[0].set_yticks(ys, [r[0] for r in LATEST])
+    fig.supxlabel("dBc (right is better); limiting = −8 dBFS in, ~6 dB GR", fontsize=9, color=MUTED)
+    axs[0].plot([], [], "o", color=ORG, label="Original module")
+    axs[0].plot([], [], "o", color=SMD, label="SMD rebuild")
+    fig.legend(loc="upper right", ncol=2, bbox_to_anchor=(1.0, 1.1))
+    fig.suptitle("Dual Limiter card on the Fireface rig, 2026-12-08", x=0.02, y=1.07, ha="left",
+                 color=INK, fontsize=11)
+    fig.savefig(OUT / "incard_latest.png")
     plt.close(fig)
 
 
@@ -106,5 +102,5 @@ def master():
 
 
 if __name__ == "__main__":
-    steps()
+    latest()
     master()

@@ -7,7 +7,7 @@ SMD board #1 (hand-placed, stencil, hotplate reflow in Sn63/Pb37, J1 hand-solder
 testbed, at default jumpers unless noted. Analog Discovery 2 driven remotely
 (`testbed/tools/ad2thd.py`, `ad2_sweep.py`, `ad2_dclog.py`): W1 into the IN terminal, scope 1+ on
 the IN terminal, 2+ on AUDIO_OUT; for CV sweeps JP_CV on EXT and W2 into CV EXT. Raw output in
-`testbed/bench/2026-10-31/`, plots against the original and the simulation by `plot_compare.py` there (in the [README](../README.md#results)).
+`testbed/bench/2026-10-31/`. `plot_compare.py` there draws the plots against the original and the simulation (not kept in the repo; run it to regenerate).
 
 **Testbed build deviations.** TC7 is a Vishay BC 2527 10 µ axial electrolytic (negative to pad 1,
 BIAS_OUT) in place of the WIMA MKS4C051004J film part the board was drawn for. TR3/TR4 (LED

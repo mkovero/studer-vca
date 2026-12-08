@@ -12,81 +12,51 @@ run and be measured.
 
 | Area | State |
 |---|---|
-| Schematic | Matches the traced and probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap) |
-| Simulation | Matches the bench on gain law, the whole DC bias loop, supply current and THD (0.049 % against ~0.03 %) |
-| SMD board | 60.25 × 24.30 mm, single-sided, 0603. BCM56DS/BCM53DS matched-pair core with a same-die bias replica. 5 boards and a stencil from JLCPCB, parts from Mouser; boards #1 and #2 built |
-| Testbed | Built 2026-10-31, works. One socket, bias servo, I-to-V, CV trim and external CV input |
-| Board #1 | **Brought up 2026-10-31 (bench session 8).** Core idles as designed. Gain law is straight within ±0.05 dB over ±25 dB, unity at CV 0 V with no trim. THD 0.07–0.14 %, H2-dominated, 0–4 dB above the simulation and partly the AD2's own floor |
-| Original module | Degraded since bench 6: H2 −36…−40 dBc on the same testbed. Its healthy-session data is kept for comparison |
-| In the Dual Limiter card | **Boards #1 and #2 in both slots since 2026-12-08** ([docs/in-card.md](docs/in-card.md)). As built the rebuild's H2 was ≈ −58 dBc, from a DC offset in the core. **Fixed** with R29/R32 left off and a resistor from R17 pad 2 to pin 19 (REF−), selected per board (≈ 500 k on #1, 330 k on #2). Repeatable result, 1 kHz: H2 below threshold −80 dBc settled, THD in limiting −74…−75 dBc. That beats the bench card's untrimmed originals (−66…−70) and sits a few dB behind the owner's master card (−77 / −83). The owner's listening verdict: they sound really good |
-| Waiting on | A real audio analyser for frequency response, noise, overload and THD below ~0.05 %. Boards #3–#5 |
+| SMD boards | **#1 and #2 built and running in a Dual Limiter card**, one in each slot. #3–#5 still to build. 60.25 × 24.30 mm, single-sided 0603, BCM56DS/BCM53DS matched-pair core with a same-die bias replica |
+| Distortion in the card | H2 below threshold **−80 dBc** (settled), THD in limiting **−74…−75 dBc** at 1 kHz, on both boards. Better than the originals that came out of the same card, a few dB behind the owner's master-card originals (below) |
+| Post-PCB fix | R29/R32 left off, plus a resistor from R17 pad 2 to pin 19 (REF−), **selected per board** (≈ 500 k on #1, 330 k on #2). Without it H2 is ≈ −58 dBc |
+| Stereo | The two boards differ by 0.16 dB of gain reduction at ~6 dB GR, linked or not |
+| Listening | The owner: "they sound really good" |
+| Next | Master card's linked run on the rig, then the bench card with the rebuilds goes into the console |
+| Not yet measured | Frequency response, noise, overload, CV feedthrough |
+| Schematic | Matches the traced and probed original on every net (`overlay/compare.txt`) |
 
-## Results
+## Results: in the Dual Limiter card
 
-SMD board #1 (bench 8, Analog Discovery 2) against the original module from its healthy sessions
-(benches 3, 5 and 6) and against the simulation. The plots are made by
-`testbed/bench/2026-10-31/plot_compare.py`, and an
-[interactive version](https://claude.ai/artifact/ANZ38FY5FP1uak1VuYgaXD) is online.
+All on the RME Fireface rig in a 1.915.700 card, 1 kHz unless marked, card warm. "Limiting" is
+−8 dBFS in, ~6 dB of gain reduction. The plots are made by `tools/plot_incard.py`; the runs are
+in [docs/in-card.md](docs/in-card.md).
 
-![Gain law](docs/img/cmp_gain_law.png)
+![Rebuilds against originals in the card](docs/img/incard_latest.png)
 
-**Gain law.** 9.95 dB/V, straight within ±0.05 dB from −25 to +25 dB. The simulation predicts
-10.02 dB/V. The original measured 9.74 dB/V (+1…+4 V). Its points sit ~0.25 V to the right because, with its
-trim as set, its unity point was at pin 1 ≈ +0.23 V.
-
-![THD vs. level](docs/img/cmp_thd_vs_level.png)
-
-![THD vs. gain](docs/img/cmp_thd_vs_gain.png)
-
-**Distortion.** The SMD board follows the simulation's shape: H2-dominated, rising slowly with
-level, and lowest under gain reduction. It reads 0–4 dB above the simulation, and the AD2's own
-floor (0.03–0.07 %) is part of that. The original read 0.025–0.033 % at unity and 0.0055–0.013 %
-at +10 dB on the Fireface rig in bench 6. Whether the SMD board reaches that cannot be measured
-with the AD2.
-
-![Harmonics](docs/img/cmp_harmonics.png)
-
-**Harmonics.** H2 is within 3 dB of the model. H3–H5 sit at −76…−83 dBc. That is at or near the
-AD2's own floor (the 33250A alone reads −71…−77 dBc), so they cannot be put on the board.
-
-### In the Dual Limiter card (Fireface rig, 2026-11-26 … 12-08)
-
-Both SMD boards now run in a 1.915.700 card on the RME Fireface rig, against the originals that
-came out of the same slots and against the owner's master-section card, which still has its
-originals. The plots are made by `tools/plot_incard.py`; the runs and the fix are in
-[docs/in-card.md](docs/in-card.md).
-
-![In-card steps](docs/img/incard_steps.png)
-
-**The H2 fix.** As built, the rebuild's H2 was ≈ −58 dBc in the card, from a DC offset in the core
-that the card's unity trim cannot reach. With R29/R32 off and current fed into the Q41 base from
-REF−, both boards settle near −80 dBc below threshold and −74…−75 dBc in limiting. The resistor
-is a per-board select: 2 × 1 M (≈ 500 k) is right for board #1, but on board #2 it gave −68.7 in
-limiting and 330 k was needed. The −91.8 dBc reading on board #1 (r17ref1207c) was one
-17-second capture and has not been repeated; H2 here wanders ±4 dB on 2-second readings, so only
-5-minute averages count. The two boards' GR depth differs by 0.16 dB, linked or not (module scale,
-not the card).
+- **The rebuilds against the originals.** Both boards land within 1 dB of each other everywhere.
+  They beat the bench card's originals in limiting by 5–9 dB at every frequency. The owner's
+  master card has the best originals measured: −77.0 / −82.5 dBc in limiting at 1 kHz, 3–8 dB
+  ahead of the rebuilds. Original-to-original spread is as large as the gap to the rebuilds.
+- **Below threshold** the rebuilds and the best originals are level at −78…−81 dBc H2. The master
+  card's points are from its −21 dBFS curve step, not a 5-minute average.
+- **Measure with 5-minute averages.** H2 here wanders ±4 dB on 2-second readings, on both channels
+  at once, and settles over the first ~10 minutes after power-on.
 
 ![Master card transfer curve](docs/img/master_curve.png)
 
-**The owner's master card (originals).** Both channels start limiting at −15…−12 dBFS in and hold
-the output at ≈ −14 dBFS (≈ +5 dBu), the top of the card's −15…+3 dBu threshold range. Below
-threshold the gain is −0.55 / −0.49 dB. Its originals measure better in limiting (−77 / −82.5 dBc)
-than the bench card's originals did (−69.5 / −66), so module-to-module and trim-to-trim spread is
-as large as the gap between original and rebuild.
+**The owner's master card (originals).** Both channels limit from −15…−12 dBFS in and hold the
+output at ≈ −14 dBFS (≈ +5 dBu), the top of the card's −15…+3 dBu threshold range. Its VCA 2
+threshold is fixed wiring that parks it there, so the external pot on VCA 1 sets the linked pair.
+The bench card gets the same wiring before it goes into the console.
 
 ### Against the Dual Limiter card's specification
 
 Studer's datasheet (`studer_component_1.915.700_info.pdf`) specifies the whole limiter card, not
-the module. It is the only published target:
+the module:
 
-| Card spec | Value | SMD board #1 | Original (bench 1–6) |
-|---|---|---|---|
-| Frequency response | +0/−0.5 dB 30 Hz–15 kHz; −3 dB 2 Hz–200 kHz | not measured | ±0.5 dB 100 Hz–12 kHz (rig-limited below 100 Hz) |
-| Noise | −102 dBu (−106 dBu weighted) | not measured | ~140 µV (−75 dBu) at the I-to-V output, module alone |
-| Overload | +20 dBu | not measured | +10.5 dBu, limited by the rig's I-to-V, not the module |
-| Distortion | "negligible" | 0.07–0.14 % (AD2 floor ~0.05 %) | 0.025–0.033 % at unity |
-| Supply | ±15 V, 100 mA (card) | ~29 mA per rail (module) | ~24 mA per rail |
+| Card spec | Value | SMD rebuild in the card |
+|---|---|---|
+| Frequency response | +0/−0.5 dB 30 Hz–15 kHz; −3 dB 2 Hz–200 kHz | not measured |
+| Noise | −102 dBu (−106 dBu weighted) | not measured |
+| Overload | +20 dBu | not measured |
+| Distortion | "negligible" | THD −81 dBc (0.009 %) below threshold, −74…−75 dBc (0.018 %) in limiting |
+| Supply | ±15 V, 100 mA (card) | ~29 mA per rail per module |
 
 ## The module
 
@@ -167,21 +137,15 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 
 ## Open items
 
-- **Needs an audio analyser:** frequency response, noise, overload, and THD below ~0.05 % on the
-  SMD board. The aim is to compare against bench 6 and the card spec.
-- **Board #1:** the 10 kHz square-wave ringing check on U2 pin 7 at CV −20 dB (C3 margin), and
-  REF± at a known board temperature. Also confirm the EXT CV divider ratio with a DMM.
-- **In the card:** fit a leaded part for board #1's 2 × 1 M, find the ±4 dB H2 wander shared by
-  both channels, and the linked run on the master card. Then the bench card goes into the console.
-- **Boards #3–#5:** build them, with the select resistor tuned per board in the card. Boards #1/#2
-  track within 0.16 dB of GR linked.
-- **Original module:** find what degraded it. This needs it opened up. The pin 4 AC question
-  ([open question 2](docs/reconstruction.md#questions-the-reconstruction-raised)) belongs to it
-  alone.
-- **Not yet measured on any board:** CV feedthrough, behaviour under fast CV steps, and fully
-  differential drive on pins 3/4.
-- **Offered, not started:** thermal and mismatch simulations (CV slope drift with temperature,
-  intra-loop ΔT, Is mismatch).
+- **Master card linked run**, then the bench card into the console with the master's threshold
+  wiring.
+- **Board #1:** a leaded part in place of the stacked 2 × 1 M 0603.
+- **The shared H2 wander** (±4 dB, both channels at once): log ±15 V, REF±, pin 1 and card 0 V
+  against H2.
+- **Boards #3–#5:** build them and select each one's REF− resistor in the card.
+- **Not measured on any board:** frequency response, noise, overload, CV feedthrough, fast CV
+  steps.
+- **A board revision** should drop R29/R32 and add a footprint for the select resistor.
 
 ## Documentation
 
