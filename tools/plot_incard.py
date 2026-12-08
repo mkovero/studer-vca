@@ -26,12 +26,9 @@ plt.rcParams.update({
 # Latest state of each module in the card, dBc. Columns: H2 1 kHz -20 dBFS (below threshold),
 # THD in limiting (-8 dBFS, ~6 dB GR) at 1 kHz, 100 Hz, 50 Hz. None = not measured.
 # Rebuilds: r17ref1208c (H2 is the settled 5-min average). Bench-card originals: pre1126.
-# Master card: master1208 unlinked curve (no -20 point: the -21 dBFS step; 1 kHz only).
 LATEST = [
-    ("Original, master card ch1", -73.8, -77.0, None, None, "org"),
-    ("Original, master card ch2", -78.2, -82.5, None, None, "org"),
-    ("Original, bench card VCA 1", -79.7, -69.5, -67.8, -66.7, "org"),
-    ("Original, bench card VCA 2", -68.9, -66.0, -65.1, -64.6, "org"),
+    ("Original, VCA 1 slot", -79.7, -69.5, -67.8, -66.7, "org"),
+    ("Original, VCA 2 slot", -68.9, -66.0, -65.1, -64.6, "org"),
     ("SMD board #1 (≈ 500 k)", -79.6, -74.4, -73.4, -71.4, "smd"),
     ("SMD board #2 (330 k)", -80.6, -74.7, -73.6, -70.8, "smd"),
 ]

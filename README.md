@@ -13,11 +13,11 @@ run and be measured.
 | Area | State |
 |---|---|
 | SMD boards | **#1 and #2 built and running in a Dual Limiter card**, one in each slot. #3–#5 still to build. 60.25 × 24.30 mm, single-sided 0603, BCM56DS/BCM53DS matched-pair core with a same-die bias replica |
-| Distortion in the card | H2 below threshold **−80 dBc** (settled), THD in limiting **−74…−75 dBc** at 1 kHz, on both boards. Better than the originals that came out of the same card, a few dB behind the owner's master-card originals (below) |
+| Distortion in the card | H2 below threshold **−80 dBc** (settled), THD in limiting **−74…−75 dBc** at 1 kHz, on both boards. 5–9 dB better in limiting than the originals that came out of the same card |
 | Post-PCB fix | R29/R32 left off, plus a resistor from R17 pad 2 to pin 19 (REF−), **selected per board** (≈ 500 k on #1, 330 k on #2). Without it H2 is ≈ −58 dBc |
 | Stereo | The two boards differ by 0.16 dB of gain reduction at ~6 dB GR, linked or not |
 | Listening | The owner: "they sound really good" |
-| Next | Master card's linked run on the rig, then the bench card with the rebuilds goes into the console |
+| Next | The card with both rebuilds is in the console. Frequency response, noise and overload of the rebuilds are still to measure |
 | Not yet measured | Frequency response, noise, overload, CV feedthrough |
 | Schematic | Matches the traced and probed original on every net (`overlay/compare.txt`) |
 
@@ -29,21 +29,12 @@ in [docs/in-card.md](docs/in-card.md).
 
 ![Rebuilds against originals in the card](docs/img/incard_latest.png)
 
-- **The rebuilds against the originals.** Both boards land within 1 dB of each other everywhere.
-  They beat the bench card's originals in limiting by 5–9 dB at every frequency. The owner's
-  master card has the best originals measured: −77.0 / −82.5 dBc in limiting at 1 kHz, 3–8 dB
-  ahead of the rebuilds. Original-to-original spread is as large as the gap to the rebuilds.
-- **Below threshold** the rebuilds and the best originals are level at −78…−81 dBc H2. The master
-  card's points are from its −21 dBFS curve step, not a 5-minute average.
+- **The rebuilds against the originals** from the same slots: both boards land within 1 dB of
+  each other everywhere, and beat the originals in limiting by 5–9 dB at every frequency.
+- **Below threshold** board #1 and the VCA 1 original are level (−79.6 / −79.7 dBc H2); board #2
+  is 12 dB ahead of the VCA 2 original, which was never trimmed for H2.
 - **Measure with 5-minute averages.** H2 here wanders ±4 dB on 2-second readings, on both channels
   at once, and settles over the first ~10 minutes after power-on.
-
-![Master card transfer curve](docs/img/master_curve.png)
-
-**The owner's master card (originals).** Both channels limit from −15…−12 dBFS in and hold the
-output at ≈ −14 dBFS (≈ +5 dBu), the top of the card's −15…+3 dBu threshold range. Its VCA 2
-threshold is fixed wiring that parks it there, so the external pot on VCA 1 sets the linked pair.
-The bench card gets the same wiring before it goes into the console.
 
 ### Against the Dual Limiter card's specification
 
@@ -137,14 +128,12 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 
 ## Open items
 
-- **Master card linked run**, then the bench card into the console with the master's threshold
-  wiring.
+- **Frequency response, noise and overload of the rebuilds** in the card, against the card spec.
 - **Board #1:** a leaded part in place of the stacked 2 × 1 M 0603.
 - **The shared H2 wander** (±4 dB, both channels at once): log ±15 V, REF±, pin 1 and card 0 V
   against H2.
 - **Boards #3–#5:** build them and select each one's REF− resistor in the card.
-- **Not measured on any board:** frequency response, noise, overload, CV feedthrough, fast CV
-  steps.
+- **Not measured on any board:** CV feedthrough, fast CV steps.
 - **A board revision** should drop R29/R32 and add a footprint for the select resistor.
 
 ## Documentation
@@ -154,7 +143,7 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 | [docs/reconstruction.md](docs/reconstruction.md) | Tracing and probing, DC fingerprints, bench 7 forensics (core rails, bias network faults, references drift), simulation against bench |
 | [docs/design.md](docs/design.md) | SMD part choices, bias replica, BCM56DS core, layout, outline, sourcing |
 | [docs/external-circuit.md](docs/external-circuit.md) | Servo, I-to-V, CV trim, the parent's R232 (limiter threshold), Dual Limiter usage, 500-series notes |
-| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, warm comparison, the unity trim as H2 null, the rebuild's H2 fix (R29/R32 off, per-board resistor to REF−), board #2, the master card |
+| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, warm comparison, the unity trim as H2 null, the rebuild's H2 fix (R29/R32 off, per-board resistor to REF−), board #2, the owner's master card |
 | [docs/bench-original.md](docs/bench-original.md) | Benches 1–6 on the original module: CV law, frequency response, noise, THD |
 | [docs/bench-8.md](docs/bench-8.md) | Bench 8: SMD board #1 and the original on the testbed |
 | [docs/build-log.md](docs/build-log.md) | Dated log of every session |

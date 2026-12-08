@@ -387,6 +387,8 @@ that the bench card can be set to match it before it goes into the console.
   at −8 dBFS: **−77.0 / −82.5 dBc**, better than this card's originals (−69.5 / −66.0) and a few dB
   better than the rebuilds (−74…−75).
 - GR at −8 dBFS: 5.98 / 6.17 dB, a 0.19 dB channel mismatch, the same size as the rebuilds' 0.16.
+![Master card transfer curve](img/master_curve.png)
+
 - Data: `~/.cache/studer-data/master1208/curve-unl.txt`. Linked curve not run yet.
 
 ## Still to run
