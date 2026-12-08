@@ -1,5 +1,9 @@
 # In the Dual Limiter card (2026-11-23 … 12-08)
 
+> **History, not results.** These runs were ad hoc, and the threshold trimmers and pots on both
+> cards changed between and after them, so their numbers do not compare with each other or with the
+> datasheet. Comparable numbers come only from [test-set.md](test-set.md) runs.
+
 The original module and the SMD rebuild measured in a real Studer 1.915.700 Dual Limiter card on the
 Fireface 400 rig. The plan was simple: measure the card as found, solder the rebuild into one channel
 in place of its original, and compare the two in the same slot, with the other channel as the

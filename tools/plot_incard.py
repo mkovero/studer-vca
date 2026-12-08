@@ -6,7 +6,7 @@
 
 Numbers come from the ac2 run summaries in ~/.cache/studer-data/<run>/tones.txt,
 settled5.txt and curve-unl.txt (the wavs are not in the repo). Writes
-docs/img/incard_latest.png and docs/img/master_curve.png.
+docs/img/master_curve.png (history: master1208, before the test set).
 """
 from pathlib import Path
 
@@ -23,18 +23,6 @@ plt.rcParams.update({
     "figure.dpi": 150, "savefig.bbox": "tight", "lines.linewidth": 2, "lines.markersize": 6,
 })
 
-# Latest state of each module in the card, dBc. Columns: H2 1 kHz -20 dBFS (below threshold),
-# THD in limiting (-8 dBFS, ~6 dB GR) at 1 kHz, 100 Hz, 50 Hz. None = not measured.
-# Rebuilds: r17ref1208c (H2 is the settled 5-min average). Bench-card originals: pre1126.
-LATEST = [
-    ("Original, VCA 1 slot", -79.7, -69.5, -67.8, -66.7, "org"),
-    ("Original, VCA 2 slot", -68.9, -66.0, -65.1, -64.6, "org"),
-    ("SMD board #1 (≈ 500 k)", -79.6, -74.4, -73.4, -71.4, "smd"),
-    ("SMD board #2 (330 k)", -80.6, -74.7, -73.6, -70.8, "smd"),
-]
-COLS = ["H2 below threshold\n1 kHz, −20 dBFS", "THD in limiting\n1 kHz", "THD in limiting\n100 Hz",
-        "THD in limiting\n50 Hz"]
-
 # master1208 unlinked 1 kHz curve: input dBFS, gain ch1 (in5), gain ch2 (in6), H2 ch1, H2 ch2
 CURVE = [
     (-45, -0.55, -0.49, -91.4, -89.3), (-42, -0.55, -0.49, -93.1, -87.3),
@@ -45,34 +33,6 @@ CURVE = [
     (-15, -0.57, -0.51, -77.1, -80.7), (-12, -1.99, -2.18, -82.3, -88.4),
     (-9, -4.99, -5.18, -79.4, -87.0), (-8, -5.98, -6.17, -77.0, -82.5),
 ]
-
-
-def latest():
-    fig, axs = plt.subplots(1, 4, figsize=(11, 3.6), sharey=True)
-    ys = list(range(len(LATEST)))[::-1]
-    for i, (ax, title) in enumerate(zip(axs, COLS)):
-        for y, row in zip(ys, LATEST):
-            v = row[1 + i]
-            if v is None:
-                ax.text(-66, y, "not measured", va="center", fontsize=8, color=MUTED)
-                continue
-            ax.plot([v], [y], "o", color=ORG if row[5] == "org" else SMD, mec="white", mew=1.5, ms=8)
-            ax.annotate(f"{v:.1f}".replace("-", "−"), (v, y), xytext=(7, 0),
-                        textcoords="offset points", va="center", fontsize=8, color=INK)
-        ax.axhline(1.5, color=MUTED, lw=0.8)
-        ax.set_title(title, loc="left", color=INK, fontsize=10)
-        ax.set_xlim(-62, -88)
-        ax.set_xticks([-65, -70, -75, -80, -85])
-        ax.set_xticklabels([f"{t}".replace("-", "−") for t in (-65, -70, -75, -80, -85)])
-    axs[0].set_yticks(ys, [r[0] for r in LATEST])
-    fig.supxlabel("dBc (right is better); limiting = −8 dBFS in, ~6 dB GR", fontsize=9, color=MUTED)
-    axs[0].plot([], [], "o", color=ORG, label="Original module")
-    axs[0].plot([], [], "o", color=SMD, label="SMD rebuild")
-    fig.legend(loc="upper right", ncol=2, bbox_to_anchor=(1.0, 1.1))
-    fig.suptitle("Dual Limiter card on the Fireface rig, 2026-12-08", x=0.02, y=1.07, ha="left",
-                 color=INK, fontsize=11)
-    fig.savefig(OUT / "incard_latest.png")
-    plt.close(fig)
 
 
 def master():
@@ -99,5 +59,4 @@ def master():
 
 
 if __name__ == "__main__":
-    latest()
     master()
