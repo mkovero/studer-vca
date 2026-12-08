@@ -8,18 +8,18 @@ run and be measured.
 
 ![SMD board render](production/render.png)
 
-## Status (2026-12-07)
+## Status (2026-12-08)
 
 | Area | State |
 |---|---|
 | Schematic | Matches the traced and probed board on every net (`overlay/compare.txt`: 0 add / 0 conflict / 0 gap) |
 | Simulation | Matches the bench on gain law, the whole DC bias loop, supply current and THD (0.049 % against ~0.03 %) |
-| SMD board | 60.25 × 24.30 mm, single-sided, 0603. BCM56DS/BCM53DS matched-pair core with a same-die bias replica. 5 boards and a stencil from JLCPCB, parts from Mouser; board #1 built |
+| SMD board | 60.25 × 24.30 mm, single-sided, 0603. BCM56DS/BCM53DS matched-pair core with a same-die bias replica. 5 boards and a stencil from JLCPCB, parts from Mouser; boards #1 and #2 built |
 | Testbed | Built 2026-10-31, works. One socket, bias servo, I-to-V, CV trim and external CV input |
 | Board #1 | **Brought up 2026-10-31 (bench session 8).** Core idles as designed. Gain law is straight within ±0.05 dB over ±25 dB, unity at CV 0 V with no trim. THD 0.07–0.14 %, H2-dominated, 0–4 dB above the simulation and partly the AD2's own floor |
 | Original module | Degraded since bench 6: H2 −36…−40 dBc on the same testbed. Its healthy-session data is kept for comparison |
-| In the Dual Limiter card | **Board #1 in VCA 1 since 2026-11-26** ([docs/in-card.md](docs/in-card.md)). As built its H2 was ≈ −58 dBc, from a DC offset in the core. **Fixed 2026-12-07** with R29/R32 left off and ~500 k from R17 pad 2 to pin 19 (REF−): THD in limiting **−91.8 dBc at 1 kHz against −69.5 for the original** in the same slot, 4–7 dB better at 45–100 Hz, H2 below threshold −77.6 dBc (original −79.7), same GR depth |
-| Waiting on | A real audio analyser for frequency response, noise, overload and THD below ~0.05 %. Boards #2–#5 |
+| In the Dual Limiter card | **Boards #1 and #2 in both slots since 2026-12-08** ([docs/in-card.md](docs/in-card.md)). As built the rebuild's H2 was ≈ −58 dBc, from a DC offset in the core. **Fixed** with R29/R32 left off and a resistor from R17 pad 2 to pin 19 (REF−), selected per board (≈ 500 k on #1, 330 k on #2). Repeatable result, 1 kHz: H2 below threshold −80 dBc settled, THD in limiting −74…−75 dBc. That beats the bench card's untrimmed originals (−66…−70) and sits a few dB behind the owner's master card (−77 / −83). The owner's listening verdict: they sound really good |
+| Waiting on | A real audio analyser for frequency response, noise, overload and THD below ~0.05 %. Boards #3–#5 |
 
 ## Results
 
@@ -48,6 +48,32 @@ with the AD2.
 
 **Harmonics.** H2 is within 3 dB of the model. H3–H5 sit at −76…−83 dBc. That is at or near the
 AD2's own floor (the 33250A alone reads −71…−77 dBc), so they cannot be put on the board.
+
+### In the Dual Limiter card (Fireface rig, 2026-11-26 … 12-08)
+
+Both SMD boards now run in a 1.915.700 card on the RME Fireface rig, against the originals that
+came out of the same slots and against the owner's master-section card, which still has its
+originals. The plots are made by `tools/plot_incard.py`; the runs and the fix are in
+[docs/in-card.md](docs/in-card.md).
+
+![In-card steps](docs/img/incard_steps.png)
+
+**The H2 fix.** As built, the rebuild's H2 was ≈ −58 dBc in the card, from a DC offset in the core
+that the card's unity trim cannot reach. With R29/R32 off and current fed into the Q41 base from
+REF−, both boards settle near −80 dBc below threshold and −74…−75 dBc in limiting. The resistor
+is a per-board select: 2 × 1 M (≈ 500 k) is right for board #1, but on board #2 it gave −68.7 in
+limiting and 330 k was needed. The −91.8 dBc reading on board #1 (r17ref1207c) was one
+17-second capture and has not been repeated; H2 here wanders ±4 dB on 2-second readings, so only
+5-minute averages count. The two boards' GR depth differs by 0.16 dB, linked or not (module scale,
+not the card).
+
+![Master card transfer curve](docs/img/master_curve.png)
+
+**The owner's master card (originals).** Both channels start limiting at −15…−12 dBFS in and hold
+the output at ≈ −14 dBFS (≈ +5 dBu), the top of the card's −15…+3 dBu threshold range. Below
+threshold the gain is −0.55 / −0.49 dB. Its originals measure better in limiting (−77 / −82.5 dBc)
+than the bench card's originals did (−69.5 / −66), so module-to-module and trim-to-trim spread is
+as large as the gap between original and rebuild.
 
 ### Against the Dual Limiter card's specification
 
@@ -114,10 +140,12 @@ orientation of an unknown module.
   header pins soldered through 1.0 mm plated holes.
 - **Build:** stencil, hand placement and hotplate reflow in Sn63/Pb37. Don't park hot air on the
   matched pairs. Wash off the flux, because R8/R9 sit on a JFET input.
-- **H2 fix (after the PCB):** R29 and R32 unfitted, plus 470 k from R17 pad 2 to pin 19 (REF−),
-  fitted by hand. It nulls a DC offset in the core that the card's unity trim cannot reach
+- **H2 fix (after the PCB):** R29 and R32 unfitted, plus a resistor from R17 pad 2 to pin 19
+  (REF−), fitted by hand and selected per board (≈ 500 k on #1, 330 k on #2). It nulls a DC
+  offset in the core that the card's unity trim cannot reach
   ([docs/in-card.md](docs/in-card.md#the-rebuilds-h2-a-core-offset-nulled-by-current-into-q41-11-29--12-07)).
-  Proven on board #1 only.
+  Clean the flux off that node: the Q41 base is high-impedance and residue there brought in 50 Hz
+  hum.
 
 Details and the reasoning behind each choice are in [docs/design.md](docs/design.md). The
 toolchain is described in [tools/README.md](tools/README.md) and the fab procedure in
@@ -143,10 +171,10 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
   SMD board. The aim is to compare against bench 6 and the card spec.
 - **Board #1:** the 10 kHz square-wave ringing check on U2 pin 7 at CV −20 dB (C3 margin), and
   REF± at a known board temperature. Also confirm the EXT CV divider ratio with a DMM.
-- **In the card:** fit the final 470 k leaded part, find the ±4 dB H2 wander shared by both
-  channels, and retrim VCA 2's original for minimum H2.
-- **Boards #2–#5:** build them, then check board-to-board gain and THD spread and stereo tracking
-  with pin 1 tied.
+- **In the card:** fit a leaded part for board #1's 2 × 1 M, find the ±4 dB H2 wander shared by
+  both channels, and the linked run on the master card. Then the bench card goes into the console.
+- **Boards #3–#5:** build them, with the select resistor tuned per board in the card. Boards #1/#2
+  track within 0.16 dB of GR linked.
 - **Original module:** find what degraded it. This needs it opened up. The pin 4 AC question
   ([open question 2](docs/reconstruction.md#questions-the-reconstruction-raised)) belongs to it
   alone.
@@ -162,7 +190,7 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 | [docs/reconstruction.md](docs/reconstruction.md) | Tracing and probing, DC fingerprints, bench 7 forensics (core rails, bias network faults, references drift), simulation against bench |
 | [docs/design.md](docs/design.md) | SMD part choices, bias replica, BCM56DS core, layout, outline, sourcing |
 | [docs/external-circuit.md](docs/external-circuit.md) | Servo, I-to-V, CV trim, the parent's R232 (limiter threshold), Dual Limiter usage, 500-series notes |
-| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, warm comparison, the unity trim as H2 null, the rebuild's H2 fix (R29/R32 off, 500 k to REF−) |
+| [docs/in-card.md](docs/in-card.md) | Original and SMD board in the Dual Limiter card on the Fireface rig: card pin map and trimmers, card faults, op-amp swaps, pre1126 baseline, install short, warm comparison, the unity trim as H2 null, the rebuild's H2 fix (R29/R32 off, per-board resistor to REF−), board #2, the master card |
 | [docs/bench-original.md](docs/bench-original.md) | Benches 1–6 on the original module: CV law, frequency response, noise, THD |
 | [docs/bench-8.md](docs/bench-8.md) | Bench 8: SMD board #1 and the original on the testbed |
 | [docs/build-log.md](docs/build-log.md) | Dated log of every session |

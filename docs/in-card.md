@@ -1,4 +1,4 @@
-# In the Dual Limiter card (2026-11-23 … 12-07)
+# In the Dual Limiter card (2026-11-23 … 12-08)
 
 The original module and the SMD rebuild measured in a real Studer 1.915.700 Dual Limiter card on the
 Fireface 400 rig. The plan was simple: measure the card as found, solder the rebuild into one channel
@@ -262,9 +262,11 @@ It is an offset, not a scale mismatch: a single DC injection nulls it.
 
 ## The rebuild's H2: a core offset, nulled by current into Q41 (11-29 … 12-07)
 
-**Result:** with R29/R32 left off and ~500 k from R17 pad 2 to module pin 19 (REF−), the rebuild
-beats the original module in limiting at every frequency (1 kHz THD −91.8 against −69.5 dBc) and
-sits level with it below threshold. R130 moves gain only on the rebuild; it is not an H2 trim there.
+**Result:** with R29/R32 left off and a select resistor from R17 pad 2 to module pin 19 (REF−),
+the rebuild settles near −80 dBc H2 below threshold and −74…−75 dBc THD in limiting (1 kHz,
+5-minute and repeated runs, 12-08). That beats this card's originals in limiting (−69.5 / −66.0)
+and sits level with them below threshold. The −91.8 dBc limiting figure first reported from
+r17ref1207c was a single capture and did not repeat; see *12-08* below. R130 moves gain only on the rebuild; it is not an H2 trim there.
 
 ### What the simulation said
 
@@ -294,7 +296,7 @@ All ch1 (VCA 1, in5), 1 kHz −20 dBFS for "unity", 1 kHz −8 dBFS for "limitin
 | Balance-pot bodge, nulled | post1129b | −89.2 | −75.2 | 100 k pot across pins 18/19, 82 k from wiper to R17 pad 2; null at wiper −5.08 V (≈ 75 µA) |
 | R29/R32 removed, no pot | owner's live read | −68…−72 | — | R130 had no H2 minimum, only gain |
 | + 1 M from R17 pad 2 to pin 19 | r17ref1207b | −82/−83 settled (−76.4 one capture) | −72.7 | ≈ 11 µA |
-| + 2 × 1 M (≈ 500 k) to pin 19 | r17ref1207c | −77.6 settled (−74.9 one capture) | **−91.8** | ≈ 22 µA, kept |
+| + 2 × 1 M (≈ 500 k) to pin 19 | r17ref1207c | −77.6 settled (−74.9 one capture) | −91.8 (one capture; −74.4 on 12-08) | ≈ 22 µA, kept |
 
 Full r17ref1207c set against the original (pre1126) in the same slot, dBc:
 
@@ -303,7 +305,7 @@ Full r17ref1207c set against the original (pre1126) in the same slot, dBc:
 | Gain, 1 kHz −20 dBFS | −0.30 dB | +0.01 dB | −0.16 → −0.07 |
 | H2 / H3, 1 kHz −20 dBFS | −79.7 / −124.5 | −74.9 / −123.0 (settled H2 −77.6) | −68.9 → −80.7 |
 | H2, 100 Hz −20 dBFS | −74.2 | −84.1 | −68.0 → −77.6 |
-| THD in GR, 1 kHz | −69.5 | **−91.8** | −66.0 → −72.6 |
+| THD in GR, 1 kHz | −69.5 | −91.8 (one capture, not repeated) | −66.0 → −72.6 |
 | THD in GR, 100 Hz | −67.8 | −74.8 | −65.1 → −70.4 |
 | THD in GR, 50 Hz | −66.7 | −71.1 | −64.6 → −69.1 |
 | THD in GR, 45 Hz | −66.9 | −73.0 | −64.8 → −69.2 |
@@ -336,10 +338,61 @@ Full r17ref1207c set against the original (pre1126) in the same slot, dBc:
 - Proven on board #1 only. The next board shows whether 470 k is a fixed value or a per-board
   select. A board revision should add a footprint between Q4A-B1 and REF− and drop R29/R32.
 
+## 12-08: board #2 in VCA 2, both slots rebuilt
+
+Board #2 built the same way (R29/R32 off) and fitted in VCA 2, so the card has a rebuild in both
+slots. 1 kHz unless noted, card warm.
+
+| Run | ch1 (VCA 1, board #1) | ch2 (VCA 2, board #2) |
+|---|---|---|
+| r17ref1208a, both 2 × 1 M | acted like 1 M (a fumbled parallel part suspected); flux on the Q41 node, 50 Hz sidebands −76.5 | H2 −74.8 settled; THD in GR −68.7 |
+| r17ref1208c: #1 2 × 1 M cleaned, #2 330 k 0805 | H2 −79.6 settled 5 min; THD in GR −74.4 | H2 −80.6 settled 5 min; THD in GR −74.7 |
+| r17ref1208c, other points | THD −81.1 at −20; 100 Hz in GR −73.4; sidebands −95.5 | THD −81.1 at −20; 100 Hz in GR −73.6; sidebands −101.0 |
+| link1208 (after unity trim, LINK on) | THD in GR −74.5, 100 Hz −70.2 | THD in GR −85.6, 100 Hz −76.0 |
+| GR depth at −8 dBFS (both runs) | 5.81 | 5.66 / 5.65 |
+
+- **The resistor is a per-board select.** 2 × 1 M on board #2 left it at −68.7 in limiting; 330 k
+  brought it to −74.7. Board #1 stays at ≈ 500 k.
+- **Clean the Q41 node.** It is high-impedance; flux residue there brought in 50 Hz hum
+  (sidebands −76.5 dBc). IPA cleared it (−95.5).
+- **Warm drift:** H2 below threshold reads −86 / −90 at 4 min and settles at −80 by 10 min, on
+  both channels. Take settled numbers only.
+- **The 0.16 dB GR mismatch** stays the same linked: pins 28/8 read −664 / −667 mV, so it sits in
+  the modules (dB/V scale or CV offset after the pin), not the card. The threshold trimmer cannot
+  fix it when linked. In the simulation the Q41 injection does not change the slope.
+- **The owner's listening verdict:** the rebuilds sound really good, and the fix is the right one.
+- Data: `~/.cache/studer-data/r17ref1208a`, `r17ref1208c`, `link1208`.
+
+## The owner's master card (originals, master1208)
+
+The master-section Dual Limiter, in daily use for years with its originals, went on the rig so
+that the bench card can be set to match it before it goes into the console.
+
+**Its threshold wiring (as found, origin unknown):**
+- **VCA 1:** R132 is replaced by an external 10 k Alpha pot, red lead to the R133 (ground) end,
+  black to the R131 (REF−) end, wiper to the R132 wiper pad. Its wiper contact is poor. It sat at
+  an end stop; on the rig a trimmer in R132 was set to the same end.
+- **VCA 2:** no trimmer. The R232 wiper pad is shorted to the R233 (ground) end, and a 10 k
+  (reads 7.8 k in circuit) runs from the wiper pad to the R231 end.
+- **LINK** is wired at the card edge in the console.
+
+**Unlinked 1 kHz curve (−45 … −8 dBFS in, 3 dB steps):**
+- Both channels limit from −15…−12 dBFS in, and hold the output at −14.0 (ch1) / −14.2 (ch2) dBFS,
+  ≈ +5 dBu. That is the top of the card's −15…+3 dBu threshold range, so both are at the
+  **high-threshold end.** VCA 2's wiring parks it high and leaves VCA 1's pot in charge of the
+  linked pair: the mod makes sense. (A reading of the stdlim simulation's pot orientation had
+  predicted the opposite, −13 dBu; the measurement settles it.)
+- Gain below threshold: −0.55 / −0.49 dB.
+- H2: −89…−93 dBc at −45 dBFS, rising to −74 (ch1) / −78 (ch2) around −24…−21 dBFS. THD in limiting
+  at −8 dBFS: **−77.0 / −82.5 dBc**, better than this card's originals (−69.5 / −66.0) and a few dB
+  better than the rebuilds (−74…−75).
+- GR at −8 dBFS: 5.98 / 6.17 dB, a 0.19 dB channel mismatch, the same size as the rebuilds' 0.16.
+- Data: `~/.cache/studer-data/master1208/curve-unl.txt`. Linked curve not run yet.
+
 ## Still to run
 
-1. Fit the 470 k leaded part in place of the stacked 2 × 1 M and re-take r17ref1207c's set.
-2. Find the shared H2 wander (both channels): DC and ripple on ±15 V, REF±, pin 1 and the card's
+1. Master card linked: curve, ~6 dB into limiting held 5 min, GR tracking.
+2. Board #1: a leaded part in place of the stacked 2 × 1 M, re-take the r17ref1208c set.
+3. Find the shared H2 wander (both channels): DC and ripple on ±15 V, REF±, pin 1 and the card's
    0 V, logged against H2.
-3. Logged R230 sweep on VCA 2 (null depth, width, wiper DC), then retrim it for minimum H2.
-4. Board #2 in the same slot with R29/R32 off and 470 k fitted, to see whether the value carries.
+4. Bench card into the console: VCA 2 threshold wired as on the master, external pot on VCA 1.
