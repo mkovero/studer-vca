@@ -44,7 +44,7 @@ per module.
 | "Free of pumping", regulation by energy content | — | module | 14 |
 | "Perfect tracking" of the two VCAs | — | module pair | 9 |
 | Distortion | "negligible" | module | 5, 6, 12 |
-| Supply | ±15 V, 100 mA | card | not measured (no meter on the rig) |
+| Supply | ±15 V, 100 mA | module | from the testbed: originals 23–24 mA, rebuild ≈ 29 mA per rail (benches 1, 8) |
 | PPM section: gain 2.5–27 dB, max +20 dBu, +0/−3 dB 2 Hz–200 kHz | — | card | 18 (optional) |
 
 **Rig limits, stated in every report:** 96 kHz (sweeps 10 Hz–45 kHz); output peaks at 0 dBFS =
@@ -171,7 +171,8 @@ Per run, in this order. Steps marked *once per card* run in the first run of a c
     level drop with a series resistor, output impedance from the drop under a known load.
 16. **Overload, LIM off** *(once per card)*: 1 kHz to the rig's maximum, THD at the top, and
     whether the card clips before the rig does (spec +20 dBu).
-17. *(dropped: supply current needs the bench supply's meter; the card now runs from the rig)*
+17. *(dropped: the card runs from the rig, no meter. The modules' testbed figures stand: originals
+    23–24 mA, rebuild ≈ 29 mA per rail.)*
 18. **PPM outputs** *(once per card, optional, if wired to the rig)*: gain range and frequency
     response.
 

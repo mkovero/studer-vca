@@ -43,7 +43,7 @@ same card and slots) of [docs/test-set.md](docs/test-set.md); the last column na
 | Distortion | "negligible" | pending | pending | 5, 6, 12 |
 | Stereo tracking | "perfect tracking" when linked | pending | pending | 9 |
 | No pumping; regulation by energy content | — | pending | pending | 14 |
-| Supply | ±15 V, 100 mA | not measured: the card runs from the rig, no meter | (card) | — |
+| Supply | ±15 V, 100 mA (card, both channels) | module: 23–24 mA per rail (benches 1, 8) | module: ≈ 29 mA per rail, ~2 mA of it the testbed's pots (bench 8) | testbed, not the card |
 | PPM section | gain 2.5–27 dB, max +20 dBu, +0/−3 dB 2 Hz–200 kHz | card: pending | (card) | 18 (optional) |
 
 "Card" rows don't depend on the module: with the limiter off, Q105/Q205 bypass the VCA. They get
