@@ -107,6 +107,20 @@ report comes from one.
 - 0 dBFS = +18.95 dBu. Every channel referenced to the loopback (in7).
 - Wavs kept in `~/.cache/studer-data/<run>/`, never in the repo.
 
+## Run order: one operator window
+
+The operator is on site for one known period per run, not called back across the hours. Every
+physical action falls in that window; everything else runs unattended.
+
+1. **Unattended:** warm-up (1), then the linked steps (2, 3 linked, 9 linked).
+2. **Operator window** (~50 min, clock times announced by ac2 when the warm-up ends): unlink; LIM
+   off and step 11; LIM on, threshold trimmers to the low end and step 12; trimmers back to the
+   high end. For the comparison runs the window opens right after the warm-up with the trim
+   passes, and the linked steps run inside it (~70 min in all).
+3. **Unattended:** 9 unlinked, 3, 5, 4, 6, 7, 13, 14, 6b.
+
+Module swaps between runs (R1 → O1 → R2) are their own site visit, with the card off.
+
 ## Steps
 
 Per run, in this order. Steps marked *once per card* run in the first run of a card only.
@@ -142,7 +156,7 @@ Per run, in this order. Steps marked *once per card* run in the first run of a c
 11. **LIM off, the card control.** Gain at 1 kHz −20 dBFS (spec 0 dB), frequency response at
     −20 dBFS, THD at 1 kHz −20 and −8 dBFS, noise as step 7 (spec −106 dBu). Every run.
 12. **Deep sweep, low threshold.** R132/R232 at the low end stop. 1 kHz from −45 dBFS to the
-    threshold in 3 dB steps, then 1 dB steps up to −1 dBFS (about 30 dB of GR). Per point: as step 3,
+    threshold in 3 dB steps (to 2 dB below it), 1 dB steps through the knee (to 5 dB over), then 2 dB steps up to −1 dBFS (about 30 dB of GR, ~24 points). Per point: as step 3,
     plus GRM mV on pins 28/8. Report:
     - ratio, from the slope from 6 dB over threshold upward (spec 20:1), and the knee width;
     - H2, H3, THD against GR (the modules compared deep in limiting, not just at 6 dB);
@@ -151,8 +165,8 @@ Per run, in this order. Steps marked *once per card* run in the first run of a c
       same two numbers at the high end from step 3 complete the datasheet range.
 
     Trimmers back to the high end stop afterwards.
-13. **Attack and programme-dependent release.** From −20 dBFS, 10 kHz bursts (starting at a zero
-    crossing, so the envelope resolves 1 ms) at +6 and +12 dB over threshold, each lasting 10 ms,
+13. **Attack and programme-dependent release.** From −20 dBFS, 8 kHz bursts (starting at a zero
+    crossing, so the envelope resolves 1 ms; ac2's burst carrier stops at fs/12 = 8 kHz at 96 kHz) at +6 and +12 dB over threshold, each lasting 10 ms,
     100 ms, 1 s and 5 s: eight bursts, one ac2 call, each repeated 3 times. Per burst: attack time
     (to 90 % of the settled GR in dB), overshoot (output peak above the limited level), and release
     as the time to recover 50 % and 90 % of the GR in dB, plus the release curve. Cross-check
@@ -162,7 +176,8 @@ Per run, in this order. Steps marked *once per card* run in the first run of a c
     - *Gain ripple:* 1 kHz at −30 dBFS plus 40 Hz driving ~6 dB GR. Report the 1 kHz sidebands at
       ±40 and ±80 Hz, against the same tones with the 40 Hz below threshold.
     - *Detector type* (once per card): limited output and GR with a 1 kHz sine against pink noise
-      at the same RMS, −20…−6 dBFS in 3 dB steps, 60 s windows. Pink's crest factor is ~12 dB, the
+      at the same RMS, −20…−6 dBFS in 3 dB steps, 60 s windows. ac2's pink tops out at about −19 dBFS
+      RMS, so the pink points stop there; plot both against the measured RMS. Pink's crest factor is ~12 dB, the
       sine's 3 dB. GR at the same RMS input means an RMS ("energy") detector; pink limiting ~9 dB
       earlier means a peak detector. (ac2's generator has sine and pink, no two-tone or multitone.)
     - Without a two-tone generator the gain-ripple test is "not done"; step 5's 20 and 50 Hz in
