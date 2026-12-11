@@ -6,32 +6,68 @@ schematic, checked that schematic against the working module and against simulat
 as a pin-compatible SMD board. There is also a testbed that carries everything the module needs to
 run and be measured.
 
+**It works.** Two SMD boards run in a Dual Limiter card in the owner's console. Measured through
+the full [test set](docs/test-set.md), they limit just like the originals and distort less.
+
 ![SMD board render](production/render.png)
 
-## Status (2026-12-11)
+## Rebuild against original
 
-| Area | State |
-|---|---|
-| SMD boards | **#1 and #2 built and running in the bench Dual Limiter card**, one in each slot, now in the owner's master rack with a 50k dual threshold pot (12k across each gang; [docs/in-card.md](docs/in-card.md)). #3–#5 still to build. 60.25 × 24.30 mm, single-sided 0603, BCM56DS/BCM53DS matched-pair core with a same-die bias replica |
-| Post-PCB fix | R29/R32 left off, plus a resistor from R17 pad 2 to pin 19 (REF−), **selected per board** (≈ 500 k on #1, 330 k on #2). Without it H2 is ≈ −58 dBc |
-| Measurements | **Testing closed 2026-12-11.** Final comparison, card to card: the bench card with the rebuilds (run R1, 12-10) against the owner's master card with its originals (run `master-std2`, 12-11), both through the full [test set](docs/test-set.md). Table below; full page [docs/report/cards.html](docs/report/cards.html). The in-card A-B-A (originals in the bench card's own slots) was not run |
-| Listening | The owner: "they sound really good" |
-| Schematic | Matches the traced and probed original on every net (`overlay/compare.txt`) |
+The last two runs of the test set, card to card: the bench Dual Limiter with SMD boards #1 and #2
+(run R1, 2026-12-10) against the owner's master Dual Limiter with its original modules (run
+`master-std2`, 2026-12-11). Each value is a 60 s average of 2 s blocks; 0 dBFS = +18.95 dBu. The
+full page, with every value, is [docs/report/cards.html](docs/report/cards.html), made by
+`tools/report.py`.
 
-## Against the Dual Limiter's datasheet
+These are two different cards, so card and module are not separated. With the limiter off
+(Q105/Q205 bypass the VCA) the cards themselves measure −0.17 / −0.13 dB and −0.23 / −0.20 dB,
+flat and at the rig's noise floor, so the distortion differences point to the modules.
+
+- **The limiting is the same:**
+  - threshold, ratio (28:1 and 27:1) and a hard knee;
+  - attack 1.0–1.5 ms;
+  - the same programme-dependent release;
+  - a peak-type detector;
+  - the same control law, −102 and −103 mV per dB of gain reduction.
+- **Distortion is lower on the rebuilds:**
+  - the original in the master card's ch1 rises steeply with frequency, to −61 dBc at 5 kHz;
+  - both rebuilds stay at −76…−84 dBc;
+  - on ch2 the two are close, and the original is better at low frequencies.
+- **Frequency response:** flat within 0.05 dB from 10 Hz to 45 kHz on both.
+- **Stereo link:** gain reduction tracks within 0.04 dB.
+
+![THD against frequency, rebuild against original](docs/img/cards_thd_freq.png)
+
+*THD against frequency, below threshold (−20 dBFS) and in limiting (−8 dBFS). Solid ch1, dashed
+ch2.*
+
+![Static curve at the low threshold](docs/img/cards_deep.png)
+
+*Output against input at 1 kHz. ch1 at the low threshold (R132 at its end stop) and ch2 at the high
+threshold, unlinked. The two cards' curves lie within about 0.5 dB of each other (the threshold
+settings); the knee is hard and the ratio about 27:1.*
+
+![Control law](docs/img/cards_law.png)
+
+*Gain reduction against the control voltage on pins 28/8: one straight line for all four modules,
+to 31 dB.*
+
+![Programme-dependent release](docs/img/cards_release.png)
+
+*Release after 8 kHz bursts 6 and 12 dB over threshold, 10 ms to 5 s long: the longer the
+overload, the slower the recovery, the same on both cards.*
+
+![Frequency response](docs/img/cards_fr.png)
+
+*Frequency response at −20 dBFS, relative to 1 kHz. Note the scale: ±0.06 dB.*
+
+### Against the Dual Limiter's datasheet
 
 Studer's datasheet (`studer_component_1.915.700_info.pdf`, *Technical Specifications*) specifies
-the whole card. **Two different cards:** rebuilds = the bench card (R1), originals = the owner's
-master card (`master-std2`), so card and module differences are not separated. Step 11 (limiter
-off, Q105/Q205 bypass the VCA) is each card's control: −0.17 / −0.13 dB against −0.23 / −0.20 dB.
-Values are 60 s averages of 2 s blocks ([docs/test-set.md](docs/test-set.md), *Averaging*); ch1 /
-ch2 where they differ; 0 dBFS = +18.95 dBu.
+the whole card. Where they differ, values are given as ch1 / ch2.
 
-| Datasheet figure | Value | Rebuilds (bench card, R1) | Originals (master card) | Step |
+| Datasheet figure | Value | Rebuilds (bench card) | Originals (master card) | Step |
 |---|---|---|---|---|
-| Input impedance | 5.4 kΩ balanced, 2.7 kΩ unbalanced | not measured | not measured | 15 |
-| Input overload point | +20 dBu (7.75 Vrms) | not measured | not measured | 16 (rig max +18.95 dBu) |
-| Output impedance | < 50 Ω, unbalanced | not measured | not measured | 15 |
 | Frequency response | +0/−0.5 dB 30 Hz–15 kHz | within 0.05 dB, 10 Hz–45 kHz | within 0.06 dB, 10 Hz–45 kHz | 4 |
 | | +0/−3 dB 2 Hz–200 kHz | beyond the rig's 10 Hz–45 kHz | beyond the rig's 10 Hz–45 kHz | 4 |
 | Gain, limiter off | 0 dB | −0.17 / −0.13 dB | −0.23 / −0.20 dB | 11 |
@@ -46,19 +82,22 @@ ch2 where they differ; 0 dBFS = +18.95 dBu.
 | Distortion, 1 kHz in limiting (−8 dBFS) | | −75 / −78 dBc | −72 / −80 dBc | 6 |
 | Distortion, 5 kHz −20 dBFS | | −82 / −76 dBc | −61 / −68 dBc | 5 |
 | Stereo tracking | "perfect tracking" when linked | GR within 0.04 dB; link coupling 0.99 both ways | GR within 0.03 dB; coupling 0.99 | 9b, 12L |
-| No pumping; regulation by energy content | — | peak-type: pink limits ~11 dB before a sine of the same RMS | the same | 14 |
+| No pumping; regulation by energy content | — | peak-type: pink noise limits ~11 dB before a sine of the same RMS | the same | 14 |
 | Supply | ±15 V, 100 mA (card, both channels) | module ≈ 29 mA per rail, ~2 mA of it the testbed's pots (bench 8) | module 23–24 mA per rail (benches 1, 8) | testbed, not the card |
-| PPM section | gain 2.5–27 dB, max +20 dBu, +0/−3 dB 2 Hz–200 kHz | not measured | not measured | 18 |
+| Input / output impedance, overload, PPM section | 5.4 kΩ / < 50 Ω, +20 dBu, … | not measured | not measured | 15, 16, 18 |
 
-**What the comparison shows:** the two cards limit alike. Threshold, ratio, knee, attack,
-programme-dependent release, the detector type and each module's control law (−102 / −103 mV per
-dB) match. The difference is distortion: the master card's ch1 original rises steeply with
-frequency (−61 dBc at 5 kHz), while the rebuilds stay at −76…−84 dBc. On ch2 the two are close,
-and the original is better at low frequencies (−90 dBc at 20 Hz). Both cards' noise sits at the
-rig's floor, so the −102 / −106 dBu figures can't be checked here.
+The rig's noise floor is above Studer's figures, so noise can only be given as "≤ rig floor". The
+gain-ripple test (step 14) needs a two-tone generator the rig doesn't have.
 
-**Not done:** impedances, overload and the PPM section (15, 16, 18; not asked for), the gain-ripple
-test (14; ac2 has no two-tone generator), and the power-on point (1).
+## Status (2026-12-11)
+
+| Area | State |
+|---|---|
+| SMD boards | **#1 and #2 running in the bench Dual Limiter card**, in the owner's master rack, now with one 50k dual pot as a stereo threshold (12k across each gang; [docs/in-card.md](docs/in-card.md)). #3–#5 still to build. 60.25 × 24.30 mm, single-sided 0603, BCM56DS/BCM53DS matched-pair core with a same-die bias replica |
+| Post-PCB fix | R29/R32 left off, plus a resistor from R17 pad 2 to pin 19 (REF−), **selected per board** (≈ 500 k on #1, 330 k on #2). Without it H2 is ≈ −58 dBc |
+| Measurements | Testing closed 2026-12-11 with the comparison above. Earlier ad hoc in-card runs stay in [docs/in-card.md](docs/in-card.md) as history |
+| Listening | The owner: "they sound really good" |
+| Schematic | Matches the traced and probed original on every net (`overlay/compare.txt`) |
 
 ## The module
 
@@ -171,7 +210,7 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 | `overlay/`, `pcb-*.xcf`, `studer-vca.jpeg` | Board tracing and the netlist comparison |
 | `testbed/` | Testbed schematic, PCB, simulation reports, bench data (`testbed/bench/`) |
 | `bench/original/` | Bench 3–6 CSVs of the original module, `analyze_plots.py`, its plots |
-| `docs/` | The detailed write-ups above and the comparison plots |
+| `docs/` | The detailed write-ups above, the comparison plots (`docs/img/cards_*.png`) and the final report (`docs/report/`) |
 | `audit/` | Dated DRC/ERC snapshots |
 | `chassi.dxf`, `Untitled.dxf`, `ac-main.zip` | Not this module: chassis drawings, and the source of the `ac` measurement CLI used in benches 3–6 |
 
