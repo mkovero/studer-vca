@@ -214,6 +214,16 @@ points on the main nodes. It carries none of the parent limiter's sidechain. The
 | `audit/` | Dated DRC/ERC snapshots |
 | `chassi.dxf`, `Untitled.dxf`, `ac-main.zip` | Not this module: chassis drawings, and the source of the `ac` measurement CLI used in benches 3–6 |
 
+## Licence
+
+Hardware (the module and testbed designs and fab outputs) under
+[CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt), scripts under [MIT](LICENSES/MIT.txt),
+documentation and measurement data under [CC-BY-4.0](LICENSES/CC-BY-4.0.txt). Details in
+[LICENSE](LICENSE). Studer's datasheet in this repository stays Studer's.
+
+Not affiliated with or endorsed by Studer. The name is used only to identify the module this
+design replaces.
+
 ## References
 
 - `studer_component_1.915.700_info.pdf`: Studer Dual Limiter 1.915.700 datasheet, schematic

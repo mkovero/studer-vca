@@ -1,0 +1,26 @@
+Studer 1.911.290.81 VCA: reverse-engineered and rebuilt in SMD
+Copyright (c) 2026 Markus Kovero
+
+This repository is licensed in three parts. The full texts are in LICENSES/.
+
+Hardware: CERN-OHL-S-2.0 (CERN Open Hardware Licence Version 2, Strongly Reciprocal)
+  The module and testbed designs: KiCad schematics, PCBs and rules (studer-vca.kicad_*,
+  ?-section.kicad_sch, testbed/), and the fabrication outputs (production/,
+  testbed/production/). Source location: https://github.com/mkovero/studer-vca
+
+Software: MIT
+  Scripts and generators: tools/, testbed/tools/, bench/original/*.py, and any other
+  source code.
+
+Documentation and data: CC-BY-4.0
+  README.md, docs/, the measurement data and plots, the board tracing (overlay/, pcb-*.xcf,
+  studer-vca.jpeg) and the rendered schematic PDF (studer-vca-dark.pdf).
+
+Not covered by these licences:
+  studer_component_1.915.700_info.pdf is Studer's own documentation, included for
+  reference; its copyright stays with its owner.
+  ac-main.zip is the source of the author's earlier `ac` measurement tool, under its own
+  MIT licence inside the archive.
+
+This project is not affiliated with or endorsed by Studer. "Studer" is used only to
+identify the module this design is compatible with.
