@@ -18,8 +18,9 @@ under which conditions, and in what form it is reported. Reviewed by a second mo
 4. **How the limiter behaves:** static curve and knee, ratio, attack, programme-dependent release,
    detector type, gain ripple, the stereo link.
 
-The owner's master card is measured with the same set as a separate reference. It is never mixed
-into report 1.
+The owner's master card is measured with the same set, and the bench card is compared with it
+card to card on its own page (owner, 12-10: comparing the two cards is what this plan is for). It
+is never mixed into report 1, the rebuild-against-original comparison inside the bench card.
 
 ## Datasheet figures and the step that measures each
 
@@ -97,6 +98,11 @@ report comes from one.
 - **Rebuild configuration frozen** before report 1: each board's REF− resistor fitted in its final
   form, flux cleaned. No changes between the runs that are compared.
 - **A-B-A order:** rebuilds (R1), originals (O1), rebuilds again (R2).
+- **Bench card threshold pot changed after R1** (12-11): R132/R232 replaced by one 50k dual pot,
+  12k across each gang (docs/in-card.md). The end points move by about 0.2 dB against the stock
+  trimmers' end stops, so R1 is not the A of the A-B-A any more. Run **R1b** (rebuilds, dual pot)
+  before O1. R1 stays as the stock-trimmer reference. With the dual pot, "high end stop" and "low
+  end stop" mean the pot's end stops, and both channels move together.
 - **Linked steps first,** then the operator unlinks, so LINK changes once per run.
 
 ## Conditions, recorded with every run
@@ -113,10 +119,10 @@ The operator is on site for one known period per run, not called back across the
 physical action falls in that window; everything else runs unattended.
 
 1. **Unattended:** warm-up (1), then the linked steps (2, 3 linked, 9 linked).
-2. **Operator window** (~50 min, clock times announced by ac2 when the warm-up ends): unlink; LIM
-   off and step 11; LIM on, threshold trimmers to the low end and step 12; trimmers back to the
-   high end. For the comparison runs the window opens right after the warm-up with the trim
-   passes, and the linked steps run inside it (~70 min in all).
+2. **Operator window** (~65 min, clock times announced by ac2 when the warm-up ends): unlink; LIM
+   off and step 11; LIM on, R132 to the low end (R232 stays at the high end stop) and step 12;
+   LINK on and 12L; R132 back to the high end. For the comparison runs the window opens right
+   after the warm-up with the trim passes, and the linked steps run inside it (~85 min in all).
 3. **Unattended:** 9 unlinked, 3, 5, 4, 6, 7, 13, 14, 6b.
 
 Module swaps between runs (R1 → O1 → R2) are their own site visit, with the card off.
@@ -147,15 +153,30 @@ Per run, in this order. Steps marked *once per card* run in the first run of a c
    A-weighted, in dBFS and dBu, plus the 50/100/150 Hz lines. The in7 floor in the same capture.
    Report "≤ rig floor" unless the card reads ≥ 3 dB above it.
 8. *(merged into 13)*
-9. **Stereo link.** With equal drive LINK shows nothing (master1208: linked = unlinked within
-   0.01 dB), so: drive ch1 only at 1 kHz −8 dBFS, ch2's input silent, linked and then unlinked.
+9. **Stereo link.** With equal drive LINK shows nothing, so: drive ch1 only at 1 kHz −8 dBFS, ch2's input silent, linked and then unlinked.
    Read ch2's control voltage as the pin 8 delta on the AD2 (and ch1's on pin 28); linked, ch2's
    should follow ch1's. Then the reverse. Plus the GR difference with both driven at −8 dBFS (this
    is the modules' scale mismatch, not the link) and the magnitude/phase difference from step 4.
+   - **9b, link test with a pilot:** ac2 plays one signal on all outs, so the pilot comes from the
+     FF400 output fader: one channel's out trimmed ~22 dB (output-volume 2603 of 32768; never the
+     loopback's out), 1 kHz at −8 dBFS gen, so the driven channel sits in ~6 dB GR and the pilot
+     ~16 dB below threshold. Points: P0 (no trim, −30, unlinked, pilot reference), then pilot = ch2
+     and pilot = ch1, each linked and unlinked; 60 s windows. Coupling = pilot GR linked / driven
+     GR: ≈1 means the link works, ≈0 means no link. GRM on both pins as a cross-check. Fader back
+     to unity in a trap, read back.
+   - **Check the link wiring first.** On 12-10 the LINK switch wire was found broken at the switch
+     (LINK then made by a hand short). R1 linked: coupling 0.99 both ways. master-std's "linked"
+     steps showed zero coupling, so they were most likely unlinked; the master card's link is
+     unmeasured.
 10. *(merged into 6)*
 11. **LIM off, the card control.** Gain at 1 kHz −20 dBFS (spec 0 dB), frequency response at
     −20 dBFS, THD at 1 kHz −20 and −8 dBFS, noise as step 7 (spec −106 dBu). Every run.
-12. **Deep sweep, low threshold.** R132/R232 at the low end stop. 1 kHz from −45 dBFS to the
+12. **Deep sweep, low threshold.** *Bench card from R1b on:* the dual pot to its low end stop
+    puts both channels at the low threshold; both driven, unlinked, then 12L linked as below
+    (12L ch2-alone now limits at the same low threshold). *Cards with separate trimmers (R1,
+    master):* use case (owner, 12-10): R232 stays at the high end stop and
+    the threshold is set with R132, linked. So R132 goes to the low end stop and R232 stays high;
+    both channels are driven, unlinked, and ch2 is the high-threshold reference sweep. 1 kHz from −45 dBFS to the
     threshold in 3 dB steps (to 2 dB below it), 1 dB steps through the knee (to 5 dB over), then 2 dB steps up to −1 dBFS (about 30 dB of GR, ~24 points). Per point: as step 3,
     plus GRM mV on pins 28/8. Report:
     - ratio, from the slope from 6 dB over threshold upward (spec 20:1), and the knee width;
@@ -164,7 +185,12 @@ Per run, in this order. Steps marked *once per card* run in the first run of a c
     - threshold and limited output at this end (spec −15 dBu and −14 dBu). *Once per card:* the
       same two numbers at the high end from step 3 complete the datasheet range.
 
-    Trimmers back to the high end stop afterwards.
+    - **12L, linked deep block:** R132 low, R232 high, LINK on. Both channels driven at a few
+      levels, then ch2 alone at the same levels. Expected: with both driven, ch2 follows ch1's
+      low threshold; ch2 alone limits only at R232's high threshold (a check that the link does
+      not pull the high side down on its own).
+
+    R132 back to the high end stop afterwards. O1 and R2 repeat exactly this.
 13. **Attack and programme-dependent release.** From −20 dBFS, 8 kHz bursts (starting at a zero
     crossing, so the envelope resolves 1 ms; ac2's burst carrier stops at fs/12 = 8 kHz at 96 kHz) at +6 and +12 dB over threshold, each lasting 10 ms,
     100 ms, 1 s and 5 s: eight bursts, one ac2 call, each repeated 3 times. Per burst: attack time
@@ -209,13 +235,27 @@ in a report is typed by hand.
 
 ## Sequence
 
+**Closed 12-11 (owner): `master-std2` is the last run.** Steps 3 and 4 (O1, R2) and the R1b
+rerun with the dual pot were not run; the bench card does not come back to the rig. The final
+comparison is R1 (bench card, SMD rebuilds) against `master-std2` (master card, originals): two
+different cards, so card and module differences are not separated. Step 11 (LIM off, the VCA
+bypassed) on each card is the only measure of how much is the card.
+
+
 1. **Master card (on the rig now, linked):** the full set as `master-std`, also the dry run of the
    plan and the scripts. Its VCA 2 threshold is fixed wiring, so step 12 runs on ch1 only.
+   Not comparable as it stands: the LINK wire was broken (its linked steps were unlinked; no 9b,
+   no 12L) and step 13 got no data (10 kHz carrier refused; ac2's limit is fs/12 = 8 kHz).
 2. **Bench card back on the rig, rebuilds in both slots, frozen:** run `R1`, with the once-per-card
    steps.
 3. **The bench card's originals into the same slots:** run `O1`.
 4. **Rebuilds back:** run `R2`.
-5. **Reports 1, 3 and 4** from R1, O1 and R2. The master card gets its own page.
+5. **Master card again, after the bench card's runs:** the full set as `master-std2`, with the
+   link wiring checked first and the current steps (9b, 12 with both channels driven, 12L, 13 at
+   8 kHz). Its fixed 10k in R232's place equals the bench card's R232 at the high end stop, so
+   steps 12/12L compare directly. master-std stays as the dry run only.
+6. **Reports 1, 3 and 4** from R1, O1 and R2. The card-to-card page from R1 (or R2) and
+   `master-std2`.
 
 Rig time per run is about 4 h with the warm-up and averaging; the once-per-card steps add about
 1 h to R1.

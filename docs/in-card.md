@@ -79,6 +79,24 @@ Pin 2 enters only U1B, i.e. only the CV_NEG half, so the trim moves gain and the
 the core halves together. [external-circuit.md](external-circuit.md) used to call R232 the
 distortion trim; R232 is the threshold.
 
+### Stereo threshold: one dual pot (fitted 12-11, owner: works)
+
+Each channel's detector compares its own output with its own threshold divider; LINK joins only
+the gain-control drive after the detectors (R1 12L: ch2 alone limits at R232's setting, not
+R132's). So one threshold for a linked pair needs both dividers moved together. Fitted: a 50KBX2
+(50k linear dual) in place of R132 and R232, gang 1 on ch1's pads and gang 2 on ch2's, wired as
+the stock pots (the R231 end is the high threshold). Put a 12k 1 % across each gang's outer lugs
+(50k ∥ 12k = 9.7k) to bring the range back to about the stock −15…+3 dBu. The higher wiper
+impedance (up to ~12k against R228's 10k load) bends the mid-rotation law a few dB lower than a
+stock pot. Check on the rig when fitted: ends and middle, both channels.
+
+**Pad orientation: the schematic and the PCB differ** (owner, 12-11). Which pot end goes to R131
+(R231) and which to R133 (R233) is not the same on the schematic as on the board. Before wiring
+an external pot, trace or ohm out the pads on the card itself (R133/R233 end: 680 Ω to 0 V);
+don't go by the schematic. Fit the 12k across the pot's outer lugs, at the pot. Use one thin XLR
+cable per channel: shield to the R133/R233 end, the wiper and the R131/R231 end on the twisted
+cores.
+
 ### Other circuit notes
 
 - **The series switch in each signal path is Q104 / Q204** (J112), not Q101 / Q201:
@@ -393,7 +411,7 @@ that the bench card can be set to match it before it goes into the console.
 - GR at −8 dBFS: 5.98 / 6.17 dB, a 0.19 dB channel mismatch, the same size as the rebuilds' 0.16.
 ![Master card transfer curve](img/master_curve.png)
 
-- Data: `~/.cache/studer-data/master1208/curve-unl.txt`. Linked curve not run yet.
+- Data: `~/.cache/studer-data/master1208/curve-unl.txt`. Linked curve not run yet. master-std (12-08) "linked" steps showed zero coupling: the LINK switch wire was found broken on 12-10, so they were most likely unlinked and the master card's link is unmeasured.
 
 ## Still to run
 

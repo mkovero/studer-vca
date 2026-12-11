@@ -170,6 +170,10 @@ def fitted_ratio(run, ch):
 
 
 def datasheet(runs):
+    def ch1only(fn):
+        # step 12 runs R132 (ch1) at the low end; R232 stays high, so ch2 is not a low-end figure
+        return ["ch1: " + fn(r, "ch1") for r in runs]
+
     def per(fn):
         return ["ch1: " + fn(r, "ch1") + "\nch2: " + fn(r, "ch2") for r in runs]
 
@@ -189,17 +193,23 @@ def datasheet(runs):
          per(lambda r, ch: f"{fmt(r.v(f'7.{ch}.unw_dbu'), '', 1)}, {fmt(r.v(f'7.{ch}.a_dbu'), 'dBu', 1)}")),
         ("Output noise, limiter off (unweighted / A)", "−106 dBu",
          per(lambda r, ch: f"{fmt(r.v(f'11.{ch}.unw_dbu'), '', 1)}, {fmt(r.v(f'11.{ch}.a_dbu'), 'dBu', 1)}")),
-        ("Limiting ratio (deep sweep)", "20:1",
-         per(lambda r, ch: ("—" if r.v(f"12.{ch}.ratio") is None else f"{r.v(f'12.{ch}.ratio'):.0f}:1")
+        ("Limiting ratio (deep sweep, ch1 at R132 low)", "20:1",
+         ch1only(lambda r, ch: ("—" if r.v(f"12.{ch}.ratio") is None else f"{r.v(f'12.{ch}.ratio'):.0f}:1")
              + ("" if fitted_ratio(r, ch) is None else f" (fit {fitted_ratio(r, ch):.0f}:1)"))),
         ("Threshold, high end (input)", "+3 dBu", per(k("3.unlinked.{ch}.threshold_in", "dBu", 1, DBU))),
-        ("Threshold, low end (input)", "−15 dBu", per(k("12.{ch}.threshold_in", "dBu", 1, DBU))),
+        ("Threshold, low end (input; R132, ch1)", "−15 dBu",
+         ch1only(k("12.{ch}.threshold_in", "dBu", 1, DBU))),
         ("Limited output, high end", "+4 dBu", per(k("3.unlinked.{ch}.limited_out", "dBu", 1, DBU))),
-        ("Limited output, low end", "−14 dBu", per(k("12.{ch}.limited_out", "dBu", 1, DBU))),
+        ("Limited output, low end (ch1)", "−14 dBu", ch1only(k("12.{ch}.limited_out", "dBu", 1, DBU))),
         ("Attack time (90 % of GR)", "1 ms", per(lambda r, ch: fmt(burst_stat(r, ch, 2), "ms", 1))),
-        ("Release, 90 % recovered", "50 ms…5 s", per(lambda r, ch: fmt(burst_stat(r, ch, 5), "ms", 0))),
+        ("Release, 50 % recovered (shortest…longest burst)", "50 ms…5 s",
+         per(lambda r, ch: fmt(burst_stat(r, ch, 4), "ms", 0))),
+        ("Release, 90 % recovered", "—", per(lambda r, ch: fmt(burst_stat(r, ch, 5), "ms", 0))),
         ("THD, 1 kHz below threshold / in limiting", "“negligible”",
          per(lambda r, ch: f"{fmt(r.v(f'6.{ch}.thd_1k_-20'), '', 1)}, {fmt(r.v(f'6.{ch}.thd_1k_-8'), 'dBc', 1)}")),
+        ("Stereo link: pilot GR / driven GR (9b; 1 = linked)", "linked",
+         [f"ch1 drives: {fmt(r.v('9b.A.coupling'), '', 2)}\nch2 drives: {fmt(r.v('9b.B.coupling'), '', 2)}"
+          for r in runs]),
     ]
     return rows
 
@@ -280,22 +290,30 @@ def plot_release(runs):
     drawn = False
     for i, r in enumerate(runs):
         for ch in CHANNELS:
-            for over, mk in ((6, "o"), (12, "s")):
-                pts = [(row[1], row[5]) for row in r.rows(f"13.{ch}.bursts")
-                       if len(row) > 5 and row[0] == over and row[5] is not None]
-                if pts:
-                    ax.plot(*zip(*sorted(pts)), marker=mk, label=f"{r.label} {ch} +{over} dB", **style(i, ch))
-                    drawn = True
+            rows = [row for row in r.rows(f"13.{ch}.bursts") if len(row) > 5 and row[0] is not None]
+            for over in sorted({round(row[0]) for row in rows}):
+                for col, mk, ls, what in ((4, "o", ":", "50 %"), (5, "s", "-", "90 %")):
+                    by_len = {}
+                    for row in rows:  # mean over the repeats
+                        if round(row[0]) == over and row[col] is not None:
+                            by_len.setdefault(row[1], []).append(row[col])
+                    pts = sorted((k, sum(v) / len(v)) for k, v in by_len.items())
+                    if pts:
+                        st = style(i, ch)
+                        st["ls"] = ls
+                        ax.plot(*zip(*pts), marker=mk, alpha=1 if over > 9 else 0.55,
+                                label=f"{r.label} {ch} +{over} dB, {what}", **st)
+                        drawn = True
     if not drawn:
         plt.close(fig)
         return None
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_title("Programme-dependent release: time to 90 % recovery against overload length",
-                 loc="left", color=INK)
+    ax.set_title("Programme-dependent release: time to 50 % (dotted) and 90 % (solid) recovery",
+                 loc="left", color=INK, fontsize=9)
     ax.set_xlabel("Overload length (ms)")
-    ax.set_ylabel("Release to 90 % (ms)")
-    ax.legend(ncol=2, fontsize=7)
+    ax.set_ylabel("Recovery time (ms)")
+    ax.legend(ncol=2, fontsize=6, loc="upper center", bbox_to_anchor=(0.5, -0.18), frameon=False)
     return png(fig)
 
 
@@ -323,6 +341,33 @@ def plot_detector(runs):
     return png(fig)
 
 
+def plot_12l(runs):
+    fig, ax = plt.subplots(figsize=(7.2, 3.8))
+    drawn = False
+    for i, r in enumerate(runs):
+        for n, (key, name, ls, mk) in enumerate((("12L.both.ch1.steps", "both driven, ch1", "-", "o"),
+                                  ("12L.both.ch2.steps", "both driven, ch2", "--", "o"),
+                                  ("12L.ch2only.ch2.steps", "ch2 alone", ":", "s"))):
+            pts = [(row[0], row[1]) for row in r.rows(key)
+                   if len(row) > 1 and row[0] is not None and row[1] is not None]
+            if pts:
+                # one card: a hue per trace; several runs: a hue per run, traces by line style
+                color = COLORS[i % len(COLORS)] if NRUNS > 1 else COLORS[n]
+                ax.plot(*zip(*pts), marker=mk, ls=ls, color=color, label=f"{r.label} {name}")
+                drawn = True
+    if not drawn:
+        plt.close(fig)
+        return None
+    lo, hi = ax.get_xlim()
+    ax.plot([lo, hi], [lo, hi], ":", color=MUTED, lw=1)
+    ax.set_title("Output against input, LINK on: ch2 should follow ch1 only when ch1 is driven",
+                 loc="left", color=INK, fontsize=9)
+    ax.set_xlabel("Input (dBFS)")
+    ax.set_ylabel("Output (dBFS)")
+    ax.legend(ncol=2, fontsize=7)
+    return png(fig)
+
+
 def plots(runs):
     out = [
         ("Static curve, high threshold (step 3)",
@@ -343,6 +388,7 @@ def plots(runs):
         ("Frequency response in limiting (step 4)",
          plot_lines(runs, "Magnitude at −8 dBFS, absolute (threshold against frequency)",
                     "4.{ch}.fr_-8_abs", 0, 1, "Frequency (Hz)", "dB", logx=True)),
+        ("Linked, R132 low and R232 high (step 12L)", plot_12l(runs)),
         ("Distortion against frequency (step 5)", plot_thd_freq(runs)),
         ("Release (step 13)", plot_release(runs)),
         ("Detector type (step 14)", plot_detector(runs)),
@@ -361,12 +407,14 @@ td.wrap{white-space:normal}td.sig{font-weight:600}td.no{color:#6b6b6b}.note{colo
 .warn{background:#fff3cd;padding:8px 12px;border-radius:4px}img{max-width:100%}"""
 
 
-def build(runs, repeat, synthetic=False):
+def build(runs, repeat, synthetic=False, note=None):
     e = html.escape
     ref = runs[0]
     parts = [f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Dual Limiter test-set report</title>"
              f"<style>{CSS}</style></head><body>"]
     parts.append(f"<h1>Dual Limiter test-set report: {' · '.join(e(r.label) for r in runs)}</h1>")
+    if note:
+        parts.append(f"<p class='warn'>{e(note)}</p>")
     if synthetic:
         parts.append("<p class='warn'><b>SYNTHETIC DATA.</b> Made by <code>report.py --selftest</code> "
                      "to check the script. No value here is a measurement.</p>")
@@ -439,6 +487,7 @@ def synthetic_run(label, seed, h2_off, thr=-13.5):
         d[f"12.{ch}.ratio"] = 19 + rnd.random() * 2
         d[f"12.{ch}.threshold_in"] = -32
         d[f"12.{ch}.limited_out"] = -32.5
+        d[f"12L.both.{ch}.steps"] = curve(-32, -40, -8, 4)
         d[f"4.{ch}.fr_-20"] = [[f, -0.02 * (30 / f) ** 2 - 0.02 * (f / 20000) ** 2, 0] for f in
                                (10, 20, 30, 50, 100, 1e3, 5e3, 10e3, 15e3, 20e3, 40e3)]
         d[f"4.{ch}.fr_-8_abs"] = [[f, -6 - 0.1 * (30 / f), 0] for f in (10, 20, 50, 100, 1e3, 10e3, 20e3)]
@@ -459,6 +508,9 @@ def synthetic_run(label, seed, h2_off, thr=-13.5):
                                 for L in (10, 100, 1000, 5000)]
         d[f"14.{ch}.detector.pink"] = [[x, x - 1, max(0, x - thr) * 0.95] for x in range(-20, -5, 3)]
         d[f"14.{ch}.detector.sine"] = [[x, x - 1, max(0, x - thr) * 0.95] for x in range(-20, -5, 3)]
+    d["12L.ch2only.ch2.steps"] = curve(thr, -40, -8, 4)
+    d["9b.A.coupling"] = 0.99
+    d["9b.B.coupling"] = 0.98
     return d
 
 
@@ -467,6 +519,7 @@ def main():
     ap.add_argument("runs", nargs="*", help="run directories or summary.json files, LABEL=PATH allowed")
     ap.add_argument("--out", default="report.html")
     ap.add_argument("--repeat", nargs=2, metavar=("A", "B"), help="labels of a same-configuration pair")
+    ap.add_argument("--note", help="caveat shown at the top of the page")
     ap.add_argument("--selftest", action="store_true", help="synthetic runs, to check the script")
     a = ap.parse_args()
 
@@ -489,7 +542,7 @@ def main():
             ap.error(f"--repeat: no run labelled {', '.join(missing)}")
         repeat = (by[a.repeat[0]], by[a.repeat[1]])
 
-    page, rows = build(runs, repeat, synthetic=a.selftest)
+    page, rows = build(runs, repeat, synthetic=a.selftest, note=a.note)
     out = Path(a.out)
     out.write_text(page)
     with out.with_suffix(".csv").open("w", newline="") as f:
